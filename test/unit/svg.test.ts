@@ -1,0 +1,52 @@
+import { describe, it, expect } from 'vitest';
+import { Resvg } from '@resvg/resvg-js';
+import { PROFILES } from '../fixtures/snapshots';
+import { computeState } from '../../src/engine/state';
+import { renderAquarium } from '../../src/render/aquarium';
+import { renderCollection } from '../../src/render/collection';
+import { renderNotice } from '../../src/render/notices';
+
+function checks(svg: string, maxBytes: number) {
+  expect(svg.startsWith('<svg')).toBe(true);
+  expect(svg).not.toMatch(/<script|\son[a-z]+=|javascript:/i);
+  for (const m of svg.matchAll(/href="([^"]*)"/g)) expect(m[1]).toMatch(/^data:image\/png;base64,|^#/);
+  expect(svg).toContain('image{image-rendering:pixelated');
+  expect(svg).toContain('prefers-reduced-motion');
+  expect(new TextEncoder().encode(svg).length).toBeLessThanOrEqual(maxBytes);
+  // Elements moved by CSS transform animations must not carry their own transform attribute (it would be overridden).
+  const moving = new Set([...svg.matchAll(/@keyframes ([\w-]+)\{((?:[^{}]*\{[^{}]*\})*)\}/g)].filter((m) => m[2].includes('transform')).map((m) => m[1]));
+  const animated = new Set([...svg.matchAll(/\.([a-z][\w-]*)\{animation:([\w-]+)/g)].filter((m) => moving.has(m[2])).map((m) => m[1]));
+  expect(moving.size).toBeGreaterThan(0);
+  for (const m of svg.matchAll(/<[a-z]+ [^>]*class="([^"]+)"[^>]*>/g)) {
+    if (m[1].split(' ').some((c) => animated.has(c))) expect(m[0]).not.toMatch(/ transform="/);
+  }
+  const png = new Resvg(svg).render(); // throws on invalid XML
+  expect(png.width).toBeGreaterThan(0);
+}
+
+describe('svg', () => {
+  for (const [key, p] of Object.entries(PROFILES)) {
+    const s = computeState(p.snap, p.today);
+    for (const theme of ['day', 'night'] as const) {
+      it(`${key} ${theme}: aquarium`, () => checks(renderAquarium(s, { theme, scale: 2, seedId: p.snap.id }).svg, 120_000));
+      it(`${key} ${theme}: collection`, () => checks(renderCollection(s, { theme, scale: 2, seedId: p.snap.id }), 250_000));
+    }
+  }
+  it('same state, same picture', () => {
+    const p = PROFILES.veteran; const s = computeState(p.snap, p.today);
+    expect(renderAquarium(s, { theme: 'day', scale: 3, seedId: 1 }).svg).toBe(renderAquarium(s, { theme: 'day', scale: 3, seedId: 1 }).svg);
+  });
+  it('scale only changes width/height', () => {
+    const p = PROFILES.student; const s = computeState(p.snap, p.today);
+    const a = renderAquarium(s, { theme: 'day', scale: 2, seedId: 1 }).svg;
+    const b = renderAquarium(s, { theme: 'day', scale: 4, seedId: 1 }).svg;
+    expect(a).toMatch(/width="496" height="272"/); expect(b).toMatch(/width="992" height="544"/);
+    expect(a.replace(/width="\d+" height="\d+"/, '')).toBe(b.replace(/width="\d+" height="\d+"/, ''));
+  });
+  it('notices are valid pictures', () => {
+    for (const k of ['notFound', 'outage'] as const) for (const t of ['day', 'night'] as const) {
+      const svg = renderNotice(k, t, 2);
+      expect(new Resvg(svg).render().width).toBe(496);
+    }
+  });
+});

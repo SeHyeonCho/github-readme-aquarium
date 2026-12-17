@@ -1,0 +1,11 @@
+{
+  // Free plan Worker. The GitHub token is a secret: `npx wrangler secret put GITHUB_TOKEN`.
+  // Never put it in this file. For local dev, copy .dev.vars.example to .dev.vars.
+  "name": "github-readme-aquarium",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "observability": { "enabled": true },
+  // Workers Cache in front of the Worker (05): a cached image costs no CPU. Keep cross_version_cache off so a deploy
+  // shows new pictures at once.
+  "cache": { "enabled": true, "cross_version_cache": false }
+}

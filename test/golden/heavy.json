@@ -1,0 +1,136 @@
+{
+ "note": "100,000 contributions (CPU worst case)",
+ "tier": 4,
+ "water": "clear",
+ "numbers": {
+  "total": 100000,
+  "thisYear": 5573,
+  "species": 47,
+  "speciesMax": 49,
+  "lucky": 24,
+  "toNextFish": 5
+ },
+ "buddy": {
+  "name": "Coco",
+  "stage": "adult",
+  "look": "3093",
+  "pair": 9,
+  "lucky": 4
+ },
+ "byRarity": [
+  {
+   "got": 10,
+   "total": 10
+  },
+  {
+   "got": 13,
+   "total": 13
+  },
+  {
+   "got": 20,
+   "total": 21
+  },
+  {
+   "got": 4,
+   "total": 5
+  }
+ ],
+ "achievements": [
+  "streak-7",
+  "streak-30",
+  "streak-50",
+  "active-100",
+  "active-365",
+  "weekend-52",
+  "weekly-12",
+  "day-30",
+  "week-100",
+  "year-500",
+  "total-1000",
+  "first-merged-pr",
+  "repos-10",
+  "issues-20",
+  "reviews-20",
+  "pr-elsewhere-10",
+  "other-repos-5",
+  "new-year",
+  "anniversary",
+  "friday-13",
+  "streak-100",
+  "year-1000",
+  "total-5000",
+  "active-1000"
+ ],
+ "decor": [
+  {
+   "record": "stars",
+   "step": 4
+  },
+  {
+   "record": "followers",
+   "step": 4
+  },
+  {
+   "record": "prs",
+   "step": 4
+  },
+  {
+   "record": "repos",
+   "step": 4
+  },
+  {
+   "record": "issues",
+   "step": 4
+  }
+ ],
+ "boat": 4,
+ "collection": [
+  "2010-01-01 a #47 hermit-crab x1",
+  "2010-01-04 g #7 betta x489 L4",
+  "2010-01-04 a #41 goby-buddy x1",
+  "2010-01-04 a #8 sky-betta x1",
+  "2010-01-04 a #29 pink-jellyfish x1",
+  "2010-01-04 a #23 baby-manta x1",
+  "2010-01-05 g #15 corydoras x1437 L4",
+  "2010-01-05 g #6 blue-guppy x476 L4",
+  "2010-01-05 g #14 zebra-danio x1390 L4",
+  "2010-01-05 g #16 catfish x472 L4",
+  "2010-01-05 g #3 black-goldfish x473 L4",
+  "2010-01-05 g #9 clownfish x453 L4",
+  "2010-01-05 g #21 platy x1409 L4",
+  "2010-01-05 a #24 little-shark x1",
+  "2010-01-06 g #5 guppy x1431 L4",
+  "2010-01-06 g #4 neon-tetra x1372 L4",
+  "2010-01-06 g #31 crab x1388 L4",
+  "2010-01-06 g #19 medaka x1395 L4",
+  "2010-01-06 g #20 rasbora x1300 L4",
+  "2010-01-07 g #26 angelfish x486 L4",
+  "2010-01-08 g #1 goldfish x1398 L4",
+  "2010-01-08 g #11 yellow-tang x1410 L4",
+  "2010-01-08 g #12 pufferfish x463 L4",
+  "2010-01-10 g #28 jellyfish x446 L4",
+  "2010-01-10 a #45 little-shrimp x133",
+  "2010-01-10 a #39 flying-fish x1",
+  "2010-01-11 g #17 koi x473 L4",
+  "2010-01-12 g #10 blue-tang x482 L4",
+  "2010-01-12 g #2 white-goldfish x438 L4",
+  "2010-01-13 g #22 swordtail x470 L4",
+  "2010-01-14 g #30 seahorse x449 L4",
+  "2010-02-03 a #18 golden-carp x1",
+  "2010-03-04 a #40 sturgeon x1",
+  "2010-03-04 a #35 great-white x1",
+  "2010-03-22 a #38 cleaner-wrasse x1",
+  "2010-03-31 a #25 lanternfish x67",
+  "2010-04-16 a #46 nautilus x1",
+  "2010-04-20 a #37 salmon x42",
+  "2010-07-17 a #13 discus x1",
+  "2010-08-10 a #34 humpback-whale x10",
+  "2010-08-13 a #48 firefly-squid x1",
+  "2010-10-12 a #36 whale-shark x1",
+  "2010-11-02 a #27 golden-angel x1",
+  "2011-01-01 a #42 red-sea-bream x1",
+  "2011-01-04 a #44 ribbon-eel x1",
+  "2011-01-10 a #32 turtle x1",
+  "2012-10-18 a #49 oarfish x1"
+ ]
+}

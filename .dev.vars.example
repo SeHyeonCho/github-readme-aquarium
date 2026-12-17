@@ -1,0 +1,2 @@
+# Copy to .dev.vars (git-ignored) and put a fine-grained PAT with public read access here.
+GITHUB_TOKEN=

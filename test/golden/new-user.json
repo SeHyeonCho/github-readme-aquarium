@@ -1,0 +1,47 @@
+{
+ "note": "joined this month, nothing yet",
+ "tier": 1,
+ "water": "murky",
+ "numbers": {
+  "total": 0,
+  "thisYear": 0,
+  "species": 0,
+  "speciesMax": 49,
+  "lucky": 0,
+  "toNextFish": 5
+ },
+ "buddy": {
+  "name": "Dolu",
+  "stage": "fry",
+  "look": "3143",
+  "pair": 4,
+  "lucky": 0
+ },
+ "byRarity": [
+  {
+   "got": 0,
+   "total": 10
+  },
+  {
+   "got": 0,
+   "total": 13
+  },
+  {
+   "got": 0,
+   "total": 21
+  },
+  {
+   "got": 0,
+   "total": 5
+  }
+ ],
+ "achievements": [],
+ "decor": [
+  {
+   "record": "years",
+   "step": 1
+  }
+ ],
+ "boat": 0,
+ "collection": []
+}

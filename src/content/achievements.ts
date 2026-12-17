@@ -1,0 +1,33 @@
+// 26 achievements. ids are stable English names: lucky uses SHA-256(id + ':a:' + achId), so never rename an id.
+export type AchCategory = 'streak' | 'days' | 'volume' | 'github' | 'secret' | 'legend';
+export interface Achievement { id: string; category: AchCategory; fish: string; repeatable?: boolean; label: string; ko: string }
+export const ACHIEVEMENTS: Achievement[] = [
+  { id: 'streak-7', category: 'streak', fish: 'little-shrimp', repeatable: true, label: '7-day streak', ko: '7일 연속' },
+  { id: 'streak-30', category: 'streak', fish: 'lanternfish', repeatable: true, label: '30-day streak', ko: '30일 연속' },
+  { id: 'streak-50', category: 'streak', fish: 'salmon', repeatable: true, label: '50-day streak', ko: '50일 연속' },
+  { id: 'active-100', category: 'days', fish: 'nautilus', label: '100 active days', ko: '기여한 날 100일' },
+  { id: 'active-365', category: 'days', fish: 'turtle', label: '365 active days', ko: '기여한 날 365일' },
+  { id: 'weekend-52', category: 'days', fish: 'discus', label: '52 weekend days', ko: '주말 52일' },
+  { id: 'weekly-12', category: 'days', fish: 'cleaner-wrasse', label: '12 weeks in a row', ko: '12주 매주' },
+  { id: 'day-30', category: 'volume', fish: 'little-shark', label: '30 in one day', ko: '하루 30개' },
+  { id: 'week-100', category: 'volume', fish: 'flying-fish', label: '100 in one week', ko: '한 주 100개' },
+  { id: 'year-500', category: 'volume', fish: 'golden-carp', label: '500 in one year', ko: '한 해 500개' },
+  { id: 'total-1000', category: 'volume', fish: 'sturgeon', label: '1,000 total', ko: '누적 1,000개' },
+  { id: 'first-merged-pr', category: 'github', fish: 'goby-buddy', label: 'First merged PR', ko: '첫 PR 머지' },
+  { id: 'repos-10', category: 'github', fish: 'sky-betta', label: '10 new repositories', ko: '새 저장소 10개' },
+  { id: 'issues-20', category: 'github', fish: 'pink-jellyfish', label: '20 issues', ko: '이슈 20개' },
+  { id: 'reviews-20', category: 'github', fish: 'golden-angel', label: '20 reviews', ko: '리뷰 20번' },
+  { id: 'pr-elsewhere-10', category: 'github', fish: 'baby-manta', label: '10 PRs merged elsewhere', ko: '남 저장소 PR 10개' },
+  { id: 'other-repos-5', category: 'github', fish: 'hermit-crab', label: 'Contributed to 5 other repos', ko: '다른 저장소 5곳' },
+  { id: 'comeback-60', category: 'secret', fish: 'anglerfish', label: 'Back after 60 days', ko: '60일 쉬고 복귀' },
+  { id: 'new-year', category: 'secret', fish: 'red-sea-bream', label: 'January 1st', ko: '1월 1일' },
+  { id: 'anniversary', category: 'secret', fish: 'ribbon-eel', label: 'Signup anniversary', ko: '가입 기념일' },
+  // replaces "30 dawn contributions" (not in the contribution calendar, 07); 가안
+  { id: 'friday-13', category: 'secret', fish: 'firefly-squid', label: 'Friday the 13th', ko: '13일의 금요일' },
+  { id: 'streak-100', category: 'legend', fish: 'humpback-whale', repeatable: true, label: '100-day streak', ko: '100일 연속' },
+  { id: 'year-1000', category: 'legend', fish: 'great-white', label: '1,000 in one year', ko: '한 해 1,000개' },
+  { id: 'total-5000', category: 'legend', fish: 'whale-shark', label: '5,000 total', ko: '누적 5,000개' },
+  { id: 'full-year', category: 'legend', fish: 'orca', label: 'Every day of a year', ko: '한 해 365일' },
+  { id: 'active-1000', category: 'legend', fish: 'oarfish', label: '1,000 active days', ko: '기여한 날 1,000일' },
+];
+export const SECRET_FISH = new Set(ACHIEVEMENTS.filter((a) => a.category === 'secret').map((a) => a.fish));

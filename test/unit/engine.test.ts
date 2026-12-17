@@ -1,0 +1,69 @@
+import { describe, it, expect } from 'vitest';
+import { PROFILES, synth } from '../fixtures/snapshots';
+import { computeState } from '../../src/engine/state';
+import { buildCalendar } from '../../src/engine/calendar';
+import { runGacha } from '../../src/engine/gacha';
+import { pickSlots } from '../../src/engine/slots';
+import { FISH_SLOTS } from '../../src/content/thresholds';
+
+describe('engine', () => {
+  for (const [key, p] of Object.entries(PROFILES)) {
+    it(`${key}: golden state`, async () => {
+      const s = computeState(p.snap, p.today);
+      const summary = {
+        note: p.note, tier: s.tank.tier, water: s.tank.water, numbers: s.numbers, buddy: s.buddy,
+        byRarity: s.byRarity, achievements: s.achievements,
+        decor: s.tank.decor, boat: s.tank.boat,
+        collection: s.collection.map((f) => `${f.day} ${f.kind[0]} #${f.ref} ${f.id} x${f.count}${f.lucky ? ` L${f.lucky}` : ''}`),
+      };
+      await expect(JSON.stringify(summary, null, 1) + '\n').toMatchFileSnapshot(`../golden/${key}.json`);
+    });
+  }
+  it('same input, same state (no clock, no randomness)', () => {
+    const p = PROFILES.student;
+    expect(computeState(p.snap, p.today)).toEqual(computeState(structuredClone(p.snap), p.today));
+  });
+  it('one gacha ticket per 5 contributions; pity never lets 11 one-stars in a row', () => {
+    const p = PROFILES.heavy;
+    const cal = buildCalendar(p.snap, p.today);
+    const g = runGacha(p.snap.id, cal);
+    expect(g.pulls.length).toBe(Math.floor(cal.total / 5));
+    let run = 0;
+    for (const x of g.pulls) { run = x.rar === 1 ? run + 1 : 0; expect(run).toBeLessThanOrEqual(10); expect([1, 2]).toContain(x.rar); }
+    const twoStar = g.pulls.filter((x) => x.rar === 2).length / g.pulls.length;
+    expect(twoStar).toBeGreaterThan(0.24); expect(twoStar).toBeLessThan(0.36);
+  });
+  it('collection is in timeline order (date, gacha -> achievement -> event)', () => {
+    for (const p of Object.values(PROFILES)) {
+      const c = computeState(p.snap, p.today).collection;
+      for (let i = 1; i < c.length; i++) expect(c[i - 1].day <= c[i].day).toBe(true);
+    }
+  });
+  it('the past does not change when a new day is added', () => {
+    const p = PROFILES.student;
+    const before = computeState(p.snap, p.today).collection;
+    const snap2 = structuredClone(p.snap); snap2.days.counts.push(17);
+    const after = computeState(snap2, '2026-12-18').collection;
+    expect(after.slice(0, before.length).map((f) => f.id + f.day)).toEqual(before.map((f) => f.id + f.day));
+  });
+  it('christmas fish only for years in the table', () => {
+    const s = computeState(PROFILES.christmas.snap, PROFILES.christmas.today);
+    expect(s.collection.filter((f) => f.kind === 'event').map((f) => `${f.ref} ${f.id}`)).toEqual(['H1 tree-lionfish', 'H2 rudolph-seahorse']);
+  });
+  it('slots: pins first, legend costs 3, never more than the tier allows', () => {
+    const s = computeState(PROFILES.heavy.snap, PROFILES.heavy.today);
+    for (const tier of [1, 2, 3, 4] as const) {
+      const { shown, more } = pickSlots(s, tier, { pins: [] });
+      const used = shown.reduce((n, f) => n + (f.rar === 4 ? 3 : 1), 0);
+      expect(used).toBeLessThanOrEqual(FISH_SLOTS[tier][0]);
+      expect(shown.length + more).toBe(s.collection.length + 1);
+    }
+    const pinned = pickSlots(s, 4, { pins: [{ ref: '0' }, { ref: '1' }, { ref: '999' }] });
+    expect(pinned.shown.slice(0, 2).map((f) => f.ref)).toEqual(['0', '1']);
+  });
+  it('new users have only the buddy', () => {
+    const s = computeState(synth({ id: 1, login: 'a', createdAt: '2026-12-17', start: '2026-12-17', today: '2026-12-17', total: 0, activeRate: 0 }), '2026-12-17');
+    expect(s.collection).toEqual([]);
+    expect(pickSlots(s, 1, { pins: [] }).shown.map((f) => f.id)).toEqual(['buddy']);
+  });
+});

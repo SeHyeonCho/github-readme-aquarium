@@ -1,0 +1,85 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { createApp } from '../../src/app';
+import { GitHubError } from '../../src/github/client';
+import { PROFILES } from '../fixtures/snapshots';
+import type { Deps } from '../../src/routes/common';
+
+const NOW = Date.parse('2026-12-17T03:00:00Z'); // 12:00 in Seoul
+function deps(over: Partial<Deps> = {}): Deps {
+  return { getSnapshot: async () => PROFILES.student.snap, now: () => NOW, ...over };
+}
+const get = (d: Deps, path: string) => createApp(d).request(path, {}, { GITHUB_TOKEN: 'test-token' });
+
+beforeEach(() => { vi.spyOn(console, 'log').mockImplementation(() => {}); });
+
+describe('routes', () => {
+  it('ok aquarium: svg, 200, 6h cache, no token in logs', async () => {
+    const r = await get(deps(), '/aquarium?username=sehyeon&theme=day');
+    expect(r.status).toBe(200);
+    expect(r.headers.get('content-type')).toContain('image/svg+xml');
+    expect(r.headers.get('cache-control')).toBe('public, max-age=21600, stale-while-revalidate=3600');
+    expect(r.headers.get('x-content-type-options')).toBe('nosniff');
+    expect((await r.text()).startsWith('<svg')).toBe(true);
+    const lines = (console.log as any).mock.calls.map((c: any[]) => String(c[0]));
+    expect(lines.join('\n')).not.toContain('test-token');
+    expect(JSON.parse(lines.at(-1)!)).toMatchObject({ route: 'aquarium', login: 'sehyeon', result: 'ok' });
+  });
+  it('theme=auto caches only until the next day/night switch', async () => {
+    const r = await get(deps(), '/aquarium?username=sehyeon&tz=Asia/Seoul');
+    expect(r.headers.get('cache-control')).toBe(`public, max-age=${6 * 3600}, stale-while-revalidate=3600`);
+    const r2 = await get(deps({ now: () => Date.parse('2026-12-17T08:30:00Z') }), '/aquarium?username=sehyeon&tz=Asia/Seoul');
+    expect(r2.headers.get('cache-control')).toBe('public, max-age=1800, stale-while-revalidate=3600');
+  });
+  it('bad login: notFound picture without calling GitHub', async () => {
+    const getSnapshot = vi.fn();
+    const r = await get(deps({ getSnapshot }), '/aquarium?username=-bad--name');
+    expect(r.status).toBe(200);
+    expect(r.headers.get('cache-control')).toBe('public, max-age=3600, stale-while-revalidate=3600');
+    expect(getSnapshot).not.toHaveBeenCalled();
+  });
+  it('unknown user: notFound picture', async () => {
+    const r = await get(deps({ getSnapshot: async () => { throw new GitHubError({ kind: 'not-found' }); } }), '/collection?username=nobody');
+    expect(r.status).toBe(200);
+    expect(r.headers.get('cache-control')).toContain('max-age=3600');
+  });
+  for (const [reason, result] of [['timeout', 'outage'], ['rate-limit', 'rate_limited'], ['auth', 'token_invalid']] as const) {
+    it(`GitHub ${reason}: outage picture, 5 min cache, logged as ${result}`, async () => {
+      const r = await get(deps({ getSnapshot: async () => { throw new GitHubError({ kind: 'outage', reason }); } }), '/aquarium?username=sehyeon');
+      expect(r.status).toBe(200);
+      expect(r.headers.get('cache-control')).toBe('public, max-age=300');
+      const last = JSON.parse(String((console.log as any).mock.calls.at(-1)[0]));
+      expect(last.result).toBe(result);
+    });
+  }
+  it('no token configured: outage picture (real deps)', async () => {
+    const r = await createApp().request('/aquarium?username=sehyeon', {}, {});
+    expect(r.status).toBe(200);
+    expect(r.headers.get('cache-control')).toBe('public, max-age=300');
+  });
+  it('bug in rendering: outage picture, not a 500', async () => {
+    const r = await get(deps({ getSnapshot: async () => ({ ...PROFILES.student.snap, days: null as any }) }), '/aquarium?username=sehyeon');
+    expect(r.status).toBe(200);
+    expect(r.headers.get('content-type')).toContain('image/svg+xml');
+    expect(r.headers.get('cache-control')).toBe('public, max-age=300');
+  });
+  it('healthz: no-store json', async () => {
+    const r = await get(deps(), '/healthz');
+    expect(r.headers.get('cache-control')).toBe('no-store');
+    expect(await r.json()).toMatchObject({ ok: true });
+  });
+  it('pick: html with CSP; pick.js served', async () => {
+    const r = await get(deps(), '/pick?username=sehyeon&lang=ko');
+    expect(r.headers.get('content-type')).toContain('text/html');
+    expect(r.headers.get('content-security-policy')).toContain("script-src 'self'");
+    const html = await r.text();
+    expect(html).toContain('lang="ko"');
+    expect(html).not.toMatch(/<script>[^<]/);
+    const js = await get(deps(), '/pick.js');
+    expect(js.headers.get('content-type')).toContain('javascript');
+  });
+  it('/ redirects to /pick', async () => {
+    const r = await get(deps(), '/');
+    expect(r.status).toBe(302);
+    expect(r.headers.get('location')).toMatch(/\/pick$/);
+  });
+});

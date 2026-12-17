@@ -1,0 +1,120 @@
+{
+ "note": "4,200 contributions since 2016",
+ "tier": 4,
+ "water": "normal",
+ "numbers": {
+  "total": 4200,
+  "thisYear": 368,
+  "species": 39,
+  "speciesMax": 49,
+  "lucky": 24,
+  "toNextFish": 5
+ },
+ "buddy": {
+  "name": "Necop",
+  "stage": "adult",
+  "look": "0172",
+  "pair": 7,
+  "lucky": 4
+ },
+ "byRarity": [
+  {
+   "got": 10,
+   "total": 10
+  },
+  {
+   "got": 13,
+   "total": 13
+  },
+  {
+   "got": 15,
+   "total": 21
+  },
+  {
+   "got": 1,
+   "total": 5
+  }
+ ],
+ "achievements": [
+  "streak-7",
+  "active-100",
+  "active-365",
+  "weekend-52",
+  "weekly-12",
+  "year-500",
+  "total-1000",
+  "first-merged-pr",
+  "repos-10",
+  "issues-20",
+  "reviews-20",
+  "pr-elsewhere-10",
+  "new-year",
+  "anniversary",
+  "friday-13",
+  "active-1000"
+ ],
+ "decor": [
+  {
+   "record": "years",
+   "step": 4
+  },
+  {
+   "record": "stars",
+   "step": 3
+  },
+  {
+   "record": "repos",
+   "step": 3
+  },
+  {
+   "record": "issues",
+   "step": 3
+  },
+  {
+   "record": "prs",
+   "step": 3
+  }
+ ],
+ "boat": 2,
+ "collection": [
+  "2016-05-11 a #41 goby-buddy x1",
+  "2016-05-11 a #8 sky-betta x1",
+  "2016-05-11 a #29 pink-jellyfish x1",
+  "2016-05-11 a #23 baby-manta x1",
+  "2016-05-17 g #4 neon-tetra x56 L4",
+  "2016-05-17 g #3 black-goldfish x18 L2",
+  "2016-05-21 g #6 blue-guppy x12 L1",
+  "2016-05-25 g #21 platy x53 L4",
+  "2016-05-30 g #28 jellyfish x19 L2",
+  "2016-06-04 g #11 yellow-tang x72 L4",
+  "2016-06-09 g #20 rasbora x52 L4",
+  "2016-06-13 g #30 seahorse x17 L3",
+  "2016-06-16 g #14 zebra-danio x70 L4",
+  "2016-06-23 g #5 guppy x57 L4",
+  "2016-06-27 g #22 swordtail x21 L3",
+  "2016-06-29 g #31 crab x76 L4",
+  "2016-07-02 g #15 corydoras x53 L4",
+  "2016-07-04 g #2 white-goldfish x13 L1",
+  "2016-07-08 g #19 medaka x70 L4",
+  "2016-07-10 g #1 goldfish x68 L4",
+  "2016-07-20 g #17 koi x12 L2",
+  "2016-07-21 g #12 pufferfish x15 L1",
+  "2016-07-27 g #16 catfish x20 L2",
+  "2016-07-27 a #38 cleaner-wrasse x1",
+  "2016-08-04 g #9 clownfish x20 L2",
+  "2016-08-07 g #10 blue-tang x15 L1",
+  "2016-09-18 g #7 betta x13 L1",
+  "2016-09-25 g #26 angelfish x18 L2",
+  "2017-01-13 a #48 firefly-squid x1",
+  "2017-02-07 a #46 nautilus x1",
+  "2017-05-11 a #44 ribbon-eel x1",
+  "2017-08-20 a #13 discus x1",
+  "2017-11-03 a #18 golden-carp x1",
+  "2018-03-10 a #27 golden-angel x1",
+  "2018-05-02 a #40 sturgeon x1",
+  "2018-11-04 a #32 turtle x1",
+  "2020-01-01 a #42 red-sea-bream x1",
+  "2021-05-21 a #45 little-shrimp x6",
+  "2023-03-23 a #49 oarfish x1"
+ ]
+}

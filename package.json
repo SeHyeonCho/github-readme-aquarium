@@ -1,0 +1,24 @@
+{
+  "name": "github-readme-aquarium",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "assets": "python3 tools/export/export_assets.py",
+    "preview": "esbuild tools/preview.ts --bundle --platform=node --format=esm --external:@resvg/resvg-js --log-level=warning --outfile=tools/.preview.mjs && node tools/.preview.mjs"
+  },
+  "dependencies": {
+    "hono": "^5.0.3"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261214.1",
+    "@resvg/resvg-js": "^2.6.2",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.175.0"
+  }
+}

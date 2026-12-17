@@ -1,0 +1,96 @@
+{
+ "note": "active over two Christmas windows",
+ "tier": 2,
+ "water": "normal",
+ "numbers": {
+  "total": 640,
+  "thisYear": 233,
+  "species": 30,
+  "speciesMax": 49,
+  "lucky": 3,
+  "toNextFish": 5
+ },
+ "buddy": {
+  "name": "Bopolo",
+  "stage": "adult",
+  "look": "3211",
+  "pair": 1,
+  "lucky": 4
+ },
+ "byRarity": [
+  {
+   "got": 10,
+   "total": 10
+  },
+  {
+   "got": 13,
+   "total": 13
+  },
+  {
+   "got": 7,
+   "total": 21
+  },
+  {
+   "got": 0,
+   "total": 5
+  }
+ ],
+ "achievements": [
+  "active-100",
+  "weekend-52",
+  "weekly-12",
+  "reviews-20",
+  "new-year",
+  "anniversary",
+  "friday-13"
+ ],
+ "decor": [
+  {
+   "record": "years",
+   "step": 2
+  },
+  {
+   "record": "reviews",
+   "step": 1
+  },
+  {
+   "record": "repos",
+   "step": 1
+  }
+ ],
+ "boat": 0,
+ "collection": [
+  "2025-06-10 g #3 black-goldfish x1",
+  "2025-06-23 g #14 zebra-danio x10",
+  "2025-06-27 g #19 medaka x9",
+  "2025-06-30 g #9 clownfish x1",
+  "2025-07-03 g #31 crab x8",
+  "2025-07-11 g #1 goldfish x12 L2",
+  "2025-07-24 g #2 white-goldfish x1",
+  "2025-07-27 g #4 neon-tetra x9",
+  "2025-07-29 g #11 yellow-tang x9",
+  "2025-07-29 g #21 platy x3",
+  "2025-08-01 g #15 corydoras x14 L1",
+  "2025-08-04 g #20 rasbora x11",
+  "2025-08-15 g #28 jellyfish x2",
+  "2025-08-20 g #17 koi x7",
+  "2025-08-28 g #7 betta x3",
+  "2025-08-31 g #5 guppy x9",
+  "2025-10-28 g #12 pufferfish x2",
+  "2025-10-29 g #10 blue-tang x3",
+  "2025-11-20 g #6 blue-guppy x5",
+  "2025-12-11 g #30 seahorse x3",
+  "2025-12-12 g #26 angelfish x3",
+  "2025-12-22 g #22 swordtail x1",
+  "2026-01-01 a #42 red-sea-bream x1",
+  "2026-01-20 g #16 catfish x2",
+  "2026-04-10 a #38 cleaner-wrasse x1",
+  "2026-05-14 a #46 nautilus x1",
+  "2026-11-13 a #48 firefly-squid x1",
+  "2026-12-20 e #H1 tree-lionfish x1",
+  "2027-02-28 a #27 golden-angel x1",
+  "2027-03-20 a #13 discus x1",
+  "2027-06-01 a #44 ribbon-eel x1",
+  "2027-12-19 e #H2 rudolph-seahorse x1"
+ ]
+}
