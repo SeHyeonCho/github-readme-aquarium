@@ -54,7 +54,12 @@ EN = ['goldfish', 'white-goldfish', 'black-goldfish', 'neon-tetra', 'guppy', 'bl
       'goby-buddy', 'red-sea-bream', 'orca', 'ribbon-eel', 'little-shrimp', 'nautilus', 'hermit-crab', 'firefly-squid', 'oarfish']
 BASE = catalog.BASE
 assert len(BASE) == 49 and len(EN) == 49
-PENDING = {'랜턴피시', '반딧불 오징어', '철갑상어', '소라게', '리본장어', '작은 새우', '범고래'}   # 12-15: A/B not chosen yet
+import fxall as FA
+FX_OPT = {n: o for n, lab, fx, o in FA.SPEC}
+# Bottom dwellers: the tank4 list plus effects that walk the sand (fxall 'bottom' option = gap to the sand, 12-18).
+def bottom_gap(n):
+    if 'bottom' in FX_OPT.get(n, {}): return FX_OPT[n]['bottom']
+    return 1 if n in T4.BOTTOM else None
 
 # ---------------- species ----------------
 SIL = {'day': (196, 208, 222), 'night': (44, 58, 96)}
@@ -67,7 +72,7 @@ for no, sp in enumerate(BASE, 1):
     var = catalog.BY[M.VAR.get(n, n)]
     icon = C.fit(fr[0].convert('RGBA'), 18, 13); dex = C.fit(fr[0].convert('RGBA'), 20, 16)
     dexl = C.fit(catalog.frames(var)[0].convert('RGBA'), 20, 16)
-    species.append(dict(no=no, id=EN[no - 1], ko=n, rar=sp['rar'], cls=sp['cls'], w=w, h=h, bottom=n in T4.BOTTOM,
+    species.append(dict(no=no, id=EN[no - 1], ko=n, rar=sp['rar'], cls=sp['cls'], w=w, h=h, bottom=bottom_gap(n) is not None, gap=bottom_gap(n) if bottom_gap(n) is not None else 1,
                         strip=b64(strip(fr)), icon=[icon.width, icon.height, b64(icon)],
                         dex=[dex.width, dex.height, b64(dex)], dexLucky=[dexl.width, dexl.height, b64(dexl)],
                         dexSil={th: b64(sil(dex, SIL[th])) for th in ('day', 'night')}))
@@ -82,18 +87,24 @@ an_home, _ = anemone()
 write('species', {'SPECIES': species, 'EVENT_FISH': EVENT, 'ANEMONE': an_home,
                   'CLASS_W': {k: v['W'] for k, v in CLASS.items()}}, 'Species sprite strips (4 frames), icons, collection thumbnails.')
 
-# ---------------- lucky (shine) images: one still per species x level x theme, as in the approved mocks ----------------
-lucky, seen = {}, {}
+# ---------------- lucky: 12-frame strip per species x level x theme (shinyswim.frame, 130 ms a frame, 12-13 18:32) ----------------
+import shinyswim as SS
+LUCKY_FRAMES, LUCKY_MS = 12, 130
+lucky = {}
 for no, sp in enumerate(BASE, 1):
     row = []
     for lv in (1, 2, 3, 4):
         cell = {}
         for th in ('day', 'night'):
-            im = M.shine_img(sp['name'], lv, th); p = b64(im)
-            cell[th] = [im.width, im.height, p]
+            fs = [SS.frame(sp['name'], lv, th, i) for i in range(LUCKY_FRAMES)]
+            fw, fh = fs[0].size
+            st = Image.new('RGBA', (fw * LUCKY_FRAMES, fh), (0, 0, 0, 0))
+            for k, f in enumerate(fs): st.paste(f, (k * fw, 0))
+            p = b64(st)
+            cell[th] = 0 if th == 'night' and p == cell['day'][2] else [fw, fh, p]   # 0 = same as day
         row.append(cell)
     lucky[no] = row
-write('lucky', {'LUCKY': lucky, 'LUCKY_PAD': M.PAD}, 'Lucky fish stills (variant colours + glow), padded by LUCKY_PAD.')
+write('lucky', {'LUCKY': lucky, 'LUCKY_PAD': M.PAD, 'LUCKY_FRAMES': LUCKY_FRAMES, 'LUCKY_MS': LUCKY_MS}, 'Lucky fish: animated strips (variant colours + glow), frame padded by LUCKY_PAD. night 0 = same as day.')
 
 # ---------------- buddy ----------------
 def spec_of(s, t, p, q):
@@ -130,18 +141,24 @@ def run_fx(name, cy, T=30.0, dl=-3.0, sand=SENT):
     fr = catalog.frames(sp); w, h = fr[0].size
     fx = T4.effect_for(sp, cy)
     if not fx: return None
-    fcss = []; r = fx(fcss, '<!--E-->', w, h, T, dl); b, a, m, d = r[:4]
-    e = '<!--E-->'; wrap_cls = r[4] if len(r) > 4 and r[4] else ''
+    try:
+        fcss = []; r = fx(fcss, '<!--E-->', w, h, T, dl)
+    except AttributeError:   # the effect slices the sprite (BODY): give it a sprite frame to cut
+        fcss = []; r = fx(fcss, f'<svg x="{-w / 2}" y="{-h / 2}" width="{w}" height="{h}" viewBox="0 0 {w} {h}"><!--S--></svg>', w, h, T, dl)
+    b, a, m, d = r[:4]
+    ext = r[4] if len(r) > 4 and r[4] else ''
+    body = ext[1] if isinstance(ext, tuple) else ''
+    wrap_cls = '' if isinstance(ext, tuple) else ext
     flash = d == 'FLASH'
     if flash: d = ''
-    css, mk = T4.suffix(''.join(fcss), d + '\x00' + b + '\x00' + a + '\x00' + m + '\x00' + (f'<g class="{wrap_cls}">' if wrap_cls else ''), '_@N@')
-    d, b, a, m, wopen = mk.split('\x00')
-    return dict(css=css, defs=d, before=b, after=a, inM=m, wrapOpen=wopen, flash=flash)
+    css, mk = T4.suffix(''.join(fcss), d + '\x00' + b + '\x00' + a + '\x00' + m + '\x00' + (f'<g class="{wrap_cls}">' if wrap_cls else '') + '\x00' + body, '_@N@')
+    d, b, a, m, wopen, body = mk.split('\x00')
+    return dict(css=css, defs=d, before=b, after=a, inM=m, wrapOpen=wopen, flash=flash, body=body)
 effects = {}
 for no, sp in enumerate(BASE, 1):
     n = sp['name']
     if sp['rar'] < 2: continue
-    kind = 'dust' if T4.EFFECT[n].__code__.co_name == '<lambda>' and n in ('메기', '작은 새우') else 'nest' if n in ('베타', '하늘 베타') else 'plain'
+    kind = 'dust' if n == '메기' else 'nest' if n in ('베타', '하늘 베타') else 'plain'
     cy = 0 if kind == 'dust' else SENT if kind == 'nest' else 20
     e1 = run_fx(n, cy); e2 = run_fx(n, cy, T=41.0, dl=-7.0)
     assert e1 == e2, f'{n}: effect depends on swim period'
@@ -155,10 +172,9 @@ for no, sp in enumerate(BASE, 1):
     elif sand_dep:
         assert '981' in js, n; js = js.replace('"981"', '"@DARKY@"')   # fx_dark shadow: SAND - 19
     e1 = json.loads(js)
-    e1['status'] = 'pending' if n in PENDING else 'confirmed'
     effects[no] = e1
 # shared gradient some effects point at
-write('effects', {'EFFECTS': effects}, 'Trait effect templates. @N@ = fish index, <!--E--> = sprite. pending = A/B not chosen yet (12-15).')
+write('effects', {'EFFECTS': effects}, 'Trait effect templates (all 9 high-grade traits final, 12-18). @N@ = fish index, <!--E--> = sprite; body = sprite cut into slices, <!--S--> = sprite strip.')
 
 # ---------------- plants (language): relative pixel offsets with colour roles ----------------
 class Rec:

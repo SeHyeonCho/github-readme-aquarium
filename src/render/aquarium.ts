@@ -7,6 +7,7 @@ import { image, num, PixelLayer } from './svg';
 import { drawText, textWidth, FONT_DIGITS } from './text';
 import { drawLanguagePlants } from './plants';
 import { blend } from './colour';
+import { snapCss } from './motion';
 import { artFor, classWidth, lanes, fishMarkup, type Geo } from './fish';
 import { Prng } from '../lib/prng';
 import { pickSlots, type PinItem } from '../engine/slots';
@@ -36,7 +37,7 @@ export function renderAquarium(state: AquariumState, opt: AquariumOptions): { sv
   const css: string[] = [
     'image{image-rendering:pixelated;image-rendering:optimizeSpeed}',
     '.b{animation:up 6s linear infinite}@keyframes up{from{transform:translateY(0)}to{transform:translateY(-58px)}}',
-    '.w{animation:wob 1.6s ease-in-out infinite alternate}@keyframes wob{from{transform:translateX(-0.6px)}to{transform:translateX(0.6px)}}',
+    '.w{animation:wob 1.6s steps(2,jump-none) infinite alternate}@keyframes wob{from{transform:translateX(0)}to{transform:translateX(1px)}}',
   ];
   const body: string[] = [`<defs><clipPath id="water">${(CLIP as Record<string, string>)[tier]}</clipPath></defs>`];
 
@@ -172,6 +173,6 @@ export function renderAquarium(state: AquariumState, opt: AquariumOptions): { sv
   }
   css.push('@media (prefers-reduced-motion:reduce){*{animation:none!important}}');
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W * opt.scale}" height="${H * opt.scale}" viewBox="0 0 ${W} ${H}" shape-rendering="crispEdges">`
-    + `<style>${css.join('')}</style>${body.join('')}</svg>`;
+    + `<style>${snapCss(css.join(''))}</style>${body.join('')}</svg>`;
   return { svg, shown: shown.length, more };
 }

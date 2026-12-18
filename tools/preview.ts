@@ -10,11 +10,16 @@ import { renderCollection } from '../src/render/collection';
 const out = process.argv[2] ?? 'test/__preview__';
 mkdirSync(out, { recursive: true });
 export function freeze(svg: string): string {
-  return svg.replace(/@keyframes m(\d+)\{0%\{transform:translate\(([-\d.]+)px,([-\d.]+)px\)\}45%\{transform:translate\(([-\d.]+)px/g, (m0, i, R, y, L) => {
-    const x = +L + (+R - +L) * ((+i * 0.37 + 0.1) % 1);
-    svg = svg.replace(`<g class="m${i}">`, `<g transform="translate(${x.toFixed(1)},${y})">`);
-    return m0;
-  }) && svg;
+  // The cruise is cell-snapped (many stops); the first stop is the right end, the 45% stop the left end.
+  for (const m of svg.matchAll(/@keyframes m(\d+)\{((?:[^{}]*\{[^{}]*\})*)\}/g)) {
+    const [, i, kf] = m;
+    const R = kf.match(/^0%\{transform:translate\(([-\d.]+)px,([-\d.]+)px\)/);
+    const L = kf.match(/(?:^|\})45%\{transform:translate\(([-\d.]+)px/);
+    if (!R || !L) continue;
+    const x = Math.round(+L[1] + (+R[1] - +L[1]) * ((+i * 0.37 + 0.1) % 1) - 0.5) + 0.5 * (+R[1] % 1 !== 0 ? 1 : 0);
+    svg = svg.replace(`<g class="m${i}">`, `<g transform="translate(${x},${R[2]})">`);
+  }
+  return svg;
 }
 for (const [key, p] of Object.entries(PROFILES)) {
   const state = computeState(p.snap, p.today);

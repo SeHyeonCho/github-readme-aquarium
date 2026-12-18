@@ -41,7 +41,9 @@ If an engine change moves a golden file, that is a rule change for every existin
 
 ## Assets
 
-The art source lives in the design repo (`design-src/tank3`). `npm run assets` re-exports it. Effects for seven high-grade species are still undecided: they carry `"status":"pending"` in `src/assets/generated/effects.ts`, and each one is a single entry that the exporter can replace without touching the renderer.
+The art source lives in the design repo (`design-src/tank3`). `npm run assets` re-exports it. All nine high-grade trait effects are final (12-18). An effect normally draws around the sprite; the ribbon eel's `body` template cuts the sprite into 1-cell slices instead. Lucky fish use a 12-frame shine strip per species, level and theme.
+
+Motion is cell-snapped (`src/render/motion.ts`, design `tank3/snap.py`): the cruise is split into short legs that land on whole pixels and move with `steps()`, the bob alternates between 0 and 1 px, and any other animation that only translates by whole pixels gets `steps(largest move)`. A sprite's top-left corner, not its centre, is what sits on the grid, so odd-sized sprites use half-pixel centres.
 
 ## Query parameters
 
