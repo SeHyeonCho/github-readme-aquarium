@@ -1,4 +1,4 @@
-import { unit3 } from '../lib/sha256';
+import { unit3, unit3 as roll } from '../lib/sha256';
 import { RULES } from '../content/rules';
 import { SPECIES, type Rarity } from '../content/species';
 import type { Calendar } from './calendar';
@@ -8,6 +8,7 @@ export interface GachaResult {
   pulls: Pull[];
   count: Map<string, number>;      // appearances per species
   shineAt: Map<string, number>;    // appearance number when it first shone
+  level: Map<string, number>;      // lucky level 1-4 for species that shone
   firstDay: Map<string, number>;
   firstSeq: Map<string, number>;
 }
@@ -28,7 +29,7 @@ export function ticketDays(cal: Calendar): number[] {
 
 export function runGacha(id: number, cal: Calendar): GachaResult {
   const days = ticketDays(cal);
-  const count = new Map<string, number>(), shineAt = new Map<string, number>();
+  const count = new Map<string, number>(), shineAt = new Map<string, number>(), level = new Map<string, number>();
   const firstDay = new Map<string, number>(), firstSeq = new Map<string, number>();
   const owned = new Set<string>();
   const pulls: Pull[] = [];
@@ -50,15 +51,23 @@ export function runGacha(id: number, cal: Calendar): GachaResult {
     count.set(species, c);
     if (!firstDay.has(species)) { firstDay.set(species, day); firstSeq.set(species, i); }
     let lucky = false;
-    if (!shineAt.has(species)) {
-      if (c === RULES.luckyGuaranteedAt || u2 < (dup ? RULES.luckyChanceDuplicate : RULES.luckyChance)) { shineAt.set(species, c); lucky = true; }
+    const at = shineAt.get(species);
+    if (at === undefined) {
+      if (c === RULES.luckyGuaranteedAt || u2 < (dup ? RULES.luckyChanceDuplicate : RULES.luckyChance)) { shineAt.set(species, c); level.set(species, 1); lucky = true; }
+    } else {
+      const lv = level.get(species)!;
+      if (lv < 4 && (c - at >= RULES.luckyLevelSteps[lv - 1] || roll(`${id}:${i}:glow`)[0] < RULES.luckyLevelChance)) level.set(species, lv + 1);
     }
     pulls.push({ i, day, species, rar, lucky });
   }
-  return { pulls, count, shineAt, firstDay, firstSeq };
+  return { pulls, count, shineAt, level, firstDay, firstSeq };
 }
 
-export function luckyLevel(count: number, shineAt: number | undefined): number {
-  if (shineAt === undefined) return 0;
-  return 1 + RULES.luckyLevelSteps.filter((k) => count - shineAt >= k).length;
+/**
+ * Lucky level after the gacha (0 = never shone). Since rules v2 it climbs by chance: each later appearance of a
+ * species that already shone has luckyLevelChance to go up one level, and the 4th/12th/25th appearance after the
+ * shine lifts it to level 2/3/4 if chance has not got there yet (a ceiling, like the pity counter). One level per appearance.
+ */
+export function luckyLevel(g: GachaResult, species: string): number {
+  return g.level.get(species) ?? 0;
 }

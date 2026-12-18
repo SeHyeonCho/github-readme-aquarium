@@ -30,7 +30,7 @@ describe('content that must never move', () => {
     expect(SPECIES.map((s) => s.no)).toEqual(SPECIES.map((_, i) => i + 1));
   });
   it('result rules are pinned to RULES_VERSION', () => {
-    expect(RULES_VERSION).toBe('1');
+    expect(RULES_VERSION).toBe('2');
     expect(RULES).toMatchInlineSnapshot(`
       {
         "achievementLuckyChance": 0.015625,
@@ -48,6 +48,7 @@ describe('content that must never move', () => {
         "luckyChance": 0.015625,
         "luckyChanceDuplicate": 0.03125,
         "luckyGuaranteedAt": 12,
+        "luckyLevelChance": 0.125,
         "luckyLevelSteps": [
           4,
           12,

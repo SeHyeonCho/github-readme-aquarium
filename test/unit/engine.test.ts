@@ -2,7 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { PROFILES, synth } from '../fixtures/snapshots';
 import { computeState } from '../../src/engine/state';
 import { buildCalendar } from '../../src/engine/calendar';
-import { runGacha } from '../../src/engine/gacha';
+import { runGacha, luckyLevel } from '../../src/engine/gacha';
+import { RULES } from '../../src/content/rules';
 import { pickSlots } from '../../src/engine/slots';
 import { FISH_SLOTS } from '../../src/content/thresholds';
 
@@ -22,6 +23,25 @@ describe('engine', () => {
   it('same input, same state (no clock, no randomness)', () => {
     const p = PROFILES.student;
     expect(computeState(p.snap, p.today)).toEqual(computeState(structuredClone(p.snap), p.today));
+  });
+  it('lucky levels climb by chance, with 4/12/25 appearances after the shine as ceilings (rules v2, 12-18)', () => {
+    let aboveCeiling = 0, shone = 0;
+    for (const key of ['heavy', 'veteran', 'student'] as const) {
+      const p = PROFILES[key];
+      const g = runGacha(p.snap.id, buildCalendar(p.snap, p.today));
+      for (const [sp, at] of g.shineAt) {
+        const after = g.count.get(sp)! - at, lv = luckyLevel(g, sp);
+        const floor = 1 + RULES.luckyLevelSteps.filter((k) => after >= k).length;   // the ceilings always lift it this far
+        expect(lv).toBeGreaterThanOrEqual(floor);
+        expect(lv).toBeLessThanOrEqual(Math.min(4, 1 + after));                     // at most one level per appearance
+        shone++;
+        if (lv > floor) aboveCeiling++;
+      }
+      for (const sp of g.count.keys()) if (!g.shineAt.has(sp)) expect(luckyLevel(g, sp)).toBe(0);
+    }
+    expect(shone).toBeGreaterThan(10);
+    expect(aboveCeiling).toBeGreaterThan(0);   // chance does lift some fish before their ceiling
+    expect(RULES.luckyLevelChance).toBe(1 / 8);
   });
   it('one gacha ticket per 5 contributions; pity never lets 11 one-stars in a row', () => {
     const p = PROFILES.heavy;

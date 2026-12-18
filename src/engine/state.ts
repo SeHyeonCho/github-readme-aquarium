@@ -41,7 +41,7 @@ export function computeState(snap: GitHubSnapshot, todayYmd: string): AquariumSt
   for (const [id, day] of g.firstDay) {
     const sp = BY_ID.get(id)!;
     rows.push({ id, ref: String(sp.no), rar: sp.rar, kind: 'gacha', day: ymdOf(cal.start + day), sortDay: cal.start + day, seq: g.firstSeq.get(id)!,
-      count: g.count.get(id)!, lucky: luckyLevel(g.count.get(id)!, g.shineAt.get(id)) });
+      count: g.count.get(id)!, lucky: luckyLevel(g, id) });
   }
   ach.forEach((a, k) => {
     const sp = BY_ID.get(a.fish)!;
