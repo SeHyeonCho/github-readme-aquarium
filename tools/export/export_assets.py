@@ -136,7 +136,27 @@ write('buddy', {'BUDDY': buddy}, 'Buddy fish: fry by colour pair, young/adult by
 
 # ---------------- effects ----------------
 SENT = 1000
-def run_fx(name, cy, T=30.0, dl=-3.0, sand=SENT):
+import snap as SNAP
+def snap_css(css):
+    """Design rule B (tank3/snap.py): effect motion lands on whole pixels. Run before the names get their @N@ suffix."""
+    out = SNAP.snap(f'<style>{css}</style>'); assert out.startswith('<style>') and out.endswith('</style>'); return compact_steps(out[7:-8])
+STEP = ';animation-timing-function:step-end'
+def compact_steps(css):
+    """Same picture, fewer bytes: when every stop of a keyframe list is step-end, say it once on the class instead
+    (the per-stop timing then has nothing to override), and drop trailing zeros. Mirrors explode() in src/render/motion.ts."""
+    for m in list(re.finditer(r'@keyframes ([\w-]+)\{((?:[^{}]*\{[^{}]*\})*)\}', css)):
+        name, kf = m.group(1), m.group(2)
+        stops = re.findall(r'[^{}]+\{([^{}]*)\}', kf)
+        if len(stops) < 2 or not all(b.endswith(STEP) for b in stops[:-1]) or 'animation-timing-function' in stops[-1].replace(STEP, ''): continue
+        users = set(re.findall(rf'\.[\w-]+\{{animation:{name} [\d.]+s ([\w-]+(?:\([^)]*\))?)', css))
+        if users != {'linear'}: continue
+        body = kf.replace(STEP, '')
+        body = re.sub(r'(\d)\.00%', r'\1%', body); body = re.sub(r'(\.\d)0%', r'\1%', body)
+        body = re.sub(r'(?<![\d.])0px', '0', body)
+        css = css.replace(m.group(0), f'@keyframes {name}{{{body}}}', 1)
+        css = re.sub(rf'(\.[\w-]+\{{animation:{name} [\d.]+s )linear', r'\1step-end', css)
+    return css
+def run_fx(name, cy, T=30.0, dl=-3.0, sand=SENT, snapped=False):
     sp = catalog.BY[name]; F.SAND = T2.SAND = T4.SAND_Y = sand; T4.TOP_Y = 0
     fr = catalog.frames(sp); w, h = fr[0].size
     fx = T4.effect_for(sp, cy)
@@ -151,7 +171,8 @@ def run_fx(name, cy, T=30.0, dl=-3.0, sand=SENT):
     wrap_cls = '' if isinstance(ext, tuple) else ext
     flash = d == 'FLASH'
     if flash: d = ''
-    css, mk = T4.suffix(''.join(fcss), d + '\x00' + b + '\x00' + a + '\x00' + m + '\x00' + (f'<g class="{wrap_cls}">' if wrap_cls else '') + '\x00' + body, '_@N@')
+    css0 = snap_css(''.join(fcss)) if snapped else ''.join(fcss)
+    css, mk = T4.suffix(css0, d + '\x00' + b + '\x00' + a + '\x00' + m + '\x00' + (f'<g class="{wrap_cls}">' if wrap_cls else '') + '\x00' + body, '_@N@')
     d, b, a, m, wopen, body = mk.split('\x00')
     return dict(css=css, defs=d, before=b, after=a, inM=m, wrapOpen=wopen, flash=flash, body=body)
 effects = {}
@@ -172,6 +193,9 @@ for no, sp in enumerate(BASE, 1):
     elif sand_dep:
         assert '981' in js, n; js = js.replace('"981"', '"@DARKY@"')   # fx_dark shadow: SAND - 19
     e1 = json.loads(js)
+    if kind == 'plain' and not sand_dep:   # placeholders (@GROUND@ etc.) are filled at render time, so the Worker snaps those
+        s1 = run_fx(n, cy, snapped=True); assert s1 == run_fx(n, cy, T=41.0, dl=-7.0, snapped=True)
+        e1 = s1
     effects[no] = e1
 # shared gradient some effects point at
 write('effects', {'EFFECTS': effects}, 'Trait effect templates (all 9 high-grade traits final, 12-18). @N@ = fish index, <!--E--> = sprite; body = sprite cut into slices, <!--S--> = sprite strip.')

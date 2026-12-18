@@ -73,14 +73,19 @@ describe('cell-snapped motion (option B)', () => {
     }
   });
 
-  it('whole-pixel moves elsewhere step a cell at a time, part-pixel and scaling ones are left alone', () => {
+  it('other moves land on whole pixels: short ones as step-end stops, long one-axis ones as steps(cells) (snap.py rule 3)', () => {
     const css = '.b{animation:up 6s linear infinite}@keyframes up{from{transform:translateY(0)}to{transform:translateY(-58px)}}'
-      + '.q{animation:qq 2s ease-out 0s infinite}@keyframes qq{0%{transform:translate(0,0)}100%{transform:translate(0.5px,3px)}}'
+      + '.c{animation:cc 3s ease-in-out infinite}@keyframes cc{0%{transform:translate(0,0) scaleX(-1)}50%{transform:translate(3px,-2.6px) scaleX(-1)}100%{transform:translate(0,0) scaleX(-1)}}'
+      + '.d{animation:dd 9s linear infinite}@keyframes dd{0%{transform:translateX(0)}100%{transform:translateX(200px)}}'
       + '.r{animation:rr 2s ease-in 0s infinite}@keyframes rr{0%{transform:scale(1)}100%{transform:scale(2) translateX(4px)}}'
       + '.m3{animation:m3 9s linear 0s infinite}@keyframes m3{0%{transform:translate(10px,4px)}100%{transform:translate(2px,4px)}}';
     const out = snapCss(css);
-    expect(out).toContain('.b{animation:up 6s steps(58) infinite}');
-    expect(out).toContain('.q{animation:qq 2s ease-out');
+    // Expected strings come from design-src/tank3/snap.py (+ the exporter's compact_steps) run on the same input.
+    expect(out).toContain('.b{animation:up 6s step-end infinite}@keyframes up{0%{transform:translate(0,0)}1%{transform:translate(0,-1px)}2.75%{transform:translate(0,-2px)}');
+    expect(out.match(/@keyframes up\{(.*?)\}\}/)![1].split('}').filter(Boolean).length).toBe(60); // 59 cells + the 100% stop
+    expect(out).toContain('@keyframes cc{0%{transform:translate(0,0) scaleX(-1)}14.25%{transform:translate(1px,0) scaleX(-1)}15.25%{transform:translate(1px,-1px) scaleX(-1)}');
+    expect(out).toContain('.d{animation:dd 9s steps(200) infinite}');
+    expect(out).not.toMatch(/translate\([^)]*\d\.\d/);
     expect(out).toContain('.r{animation:rr 2s ease-in');
     expect(out).toContain('.m3{animation:m3 9s linear');
   });

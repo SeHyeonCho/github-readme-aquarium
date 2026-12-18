@@ -28,7 +28,8 @@ describe('svg', () => {
   for (const [key, p] of Object.entries(PROFILES)) {
     const s = computeState(p.snap, p.today);
     for (const theme of ['day', 'night'] as const) {
-      it(`${key} ${theme}: aquarium`, () => checks(renderAquarium(s, { theme, scale: 2, seedId: p.snap.id }).svg, 120_000));
+      // 140 KB: the 1-cell motion rule writes small moves out as stops (the design's own example grew 76 → 102 KB).
+      it(`${key} ${theme}: aquarium`, () => checks(renderAquarium(s, { theme, scale: 2, seedId: p.snap.id }).svg, 140_000));
       it(`${key} ${theme}: collection`, () => checks(renderCollection(s, { theme, scale: 2, seedId: p.snap.id }), 250_000));
     }
   }

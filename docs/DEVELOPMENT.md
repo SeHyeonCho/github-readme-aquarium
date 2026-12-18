@@ -43,7 +43,7 @@ If an engine change moves a golden file, that is a rule change for every existin
 
 The art source lives in the design repo (`design-src/tank3`). `npm run assets` re-exports it. All nine high-grade trait effects are final (12-18). An effect normally draws around the sprite; the ribbon eel's `body` template cuts the sprite into 1-cell slices instead. Lucky fish use a 12-frame shine strip per species, level and theme.
 
-Motion is cell-snapped (`src/render/motion.ts`, design `tank3/snap.py`): the cruise is split into short legs that land on whole pixels and move with `steps()`, the bob alternates between 0 and 1 px, and any other animation that only translates by whole pixels gets `steps(largest move)`. A sprite's top-left corner, not its centre, is what sits on the grid, so odd-sized sprites use half-pixel centres.
+Motion is cell-snapped (`src/render/motion.ts`, design `tank3/snap.py`): the cruise is split into short legs that land on whole pixels and move with `steps()`, the bob alternates between 0 and 1 px, and any other single-timing translate animation is sampled and written out as `step-end` stops on whole pixels (opacity in 0.1 steps) when that takes 60 stops or fewer, otherwise a one-axis whole-pixel move gets `steps(cells)`. Effects are snapped once by the exporter with the design's own `snap.py`; bubbles, specks and effects whose numbers are filled in at render time go through the TypeScript port at render time (memoised per isolate). Both write the stops in the same compact form (timing `step-end` on the class). A sprite's top-left corner, not its centre, is what sits on the grid, so odd-sized sprites use half-pixel centres.
 
 ## Query parameters
 
