@@ -6,6 +6,10 @@ import { snappedCruise, snapCss } from '../../src/render/motion';
 import { SPECIES } from '../../src/content/species';
 import { EFFECTS } from '../../src/assets/generated/effects';
 import { SPECIES as ART } from '../../src/assets/generated/species';
+import { LUCKY, LUCKY_PAD } from '../../src/assets/generated/lucky';
+import { BUDDY } from '../../src/assets/generated/buddy';
+import { BUDDY_LUCKY } from '../../src/assets/generated/buddyLucky';
+import { buddyLuckyLook } from '../../src/render/fish';
 
 const isInt = (v: number) => Math.abs(v - Math.round(v)) < 1e-9;
 
@@ -112,5 +116,52 @@ describe('final high-grade effects (12-18)', () => {
     expect(svg.split(eel.strip).length - 1).toBe(1);
     expect((svg.match(/<use class="s(\d+)" href="#sp\1"\/>/g) ?? []).length).toBe(eel.w);
     expect(svg).toMatch(/\.l(\d+)\{animation:l\1 1\.56s steps\(12\)/);
+  });
+});
+
+describe('lucky buddy and lucky ribbon eel (12-18 09:18, both option A)', () => {
+  it('a lucky ribbon eel waves its whole shine strip in 1-cell slices, embedded once', () => {
+    const st = allSpecies();
+    const lv = 3;
+    st.collection = st.collection.map((f) => (f.ref === '44' ? { ...f, lucky: lv } : f));
+    const { svg } = renderAquarium(st, { theme: 'day', scale: 2, seedId: 3, pins: [{ ref: '44' }] });
+    const eel = ART.find((a) => a.id === 'ribbon-eel')!;
+    const [fw, fh, png] = (LUCKY as any)[String(eel.no)][lv - 1].day;
+    expect(fw).toBe(eel.w + 2 * LUCKY_PAD); expect(fh).toBe(eel.h + 2 * LUCKY_PAD);
+    expect(svg.split(png).length - 1).toBe(1);
+    expect(svg).not.toContain(eel.strip);
+    const uses = svg.match(/<use class="l(\d+)" href="#sp\1"\/>/g) ?? [];
+    expect(uses.length).toBe(fw);
+    const i = uses[0]!.match(/l(\d+)/)![1];
+    expect(svg).toContain(`.uw0_${i}{animation:uw0_${i}`);
+    expect(svg).not.toContain(`.uv0_${i}{`);
+  });
+
+  it('the lucky colour pair never shares a colour with the buddy and keeps its shape and pattern', () => {
+    const pairs = BUDDY.pairs as readonly (readonly string[])[];
+    for (const look of Object.keys(BUDDY.adult)) {
+      const l = buddyLuckyLook(look);
+      expect(l[0] + l[1] + l[3]).toBe(look[0] + look[1] + look[3]);
+      expect(pairs[+l[2]].some((c) => pairs[+look[2]].includes(c))).toBe(false);
+      expect((BUDDY.adult as Record<string, string>)[l]).toBeTruthy();
+    }
+  });
+
+  it('a lucky adult buddy stacks glow (lv 3+), its lucky-colour body and the shine, all on the shine clock', () => {
+    const p = PROFILES.heavy; const st = computeState(p.snap, p.today);
+    expect(st.buddy.stage).toBe('adult');
+    for (const lv of [1, 2, 3, 4]) {
+      const s = { ...st, buddy: { ...st.buddy, lucky: lv } };
+      const { svg } = renderAquarium(s, { theme: 'night', scale: 2, seedId: 3, pins: [{ ref: '0' }] });
+      const shape = st.buddy.look.slice(0, 2) as keyof typeof BUDDY_LUCKY.under;
+      expect(svg).toContain((BUDDY.adult as Record<string, string>)[buddyLuckyLook(st.buddy.look)]);
+      expect(svg.includes(BUDDY_LUCKY.under[shape].night)).toBe(lv >= 3);
+      expect(svg).toContain((BUDDY_LUCKY.over[shape] as Record<string, string>)[String(lv === 3 ? 2 : lv)]);
+      const m = svg.match(/\.lb(\d+)\{animation:lb\1 1\.56s step-end (-?[\d.]+)s/)!;
+      expect(m).toBeTruthy();
+      expect(svg).toContain(`.l${m[1]}{animation:l${m[1]} 1.56s steps(12) ${m[2]}s`);
+    }
+    const plain = renderAquarium({ ...st, buddy: { ...st.buddy, lucky: 0 } }, { theme: 'night', scale: 2, seedId: 3, pins: [{ ref: '0' }] }).svg;
+    expect(plain).not.toMatch(/\.lb\d+\{/);
   });
 });

@@ -127,7 +127,7 @@ export function renderAquarium(state: AquariumState, opt: AquariumOptions): { sv
   let anemoneDone = false;
   order.forEach((idx, i) => {
     const f = shown[idx], a = arts[idx];
-    const out = fishMarkup(i, a, ly[idx], f.buddy ? 0 : f.lucky, th, g, rnd);
+    const out = fishMarkup(i, a, ly[idx], f.lucky, th, g, rnd);   // the buddy shines too (lucky2 option A)
     css.push(out.css);
     body.push(out.root);
     if (a.anemone && !anemoneDone) { anemoneDone = true; body.push(`<g transform="translate(120,${SAND - 41})">${ANEMONE}</g>`); }

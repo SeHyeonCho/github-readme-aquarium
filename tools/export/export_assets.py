@@ -132,6 +132,63 @@ for s in range(4):
                 buddy['adult'][k] = b64(strip(ad)); buddy['young'][k] = b64(strip(yo))
 buddy['adultWH'] = list(ad[0].size); buddy['youngWH'] = list(yo[0].size)
 buddy['dims'] = [4, 4, len(W.PAIRS), len(W.PATS)]
+buddy['pairs'] = [list(x) for x in W.PAIRS]
+
+# Buddy lucky (12-18 09:18, option A, design-src/tank3/lucky2.py buddy('A')): the same 12-frame shine as other lucky fish,
+# drawn on the buddy's own adult sprite recoloured to its lucky pair. That recolour is exactly the adult strip of another
+# colour pair (checked below), and the shine only depends on the outline, which only depends on shape and tail. So per
+# shape+tail we keep an under layer (glow ring, lv 3+, per theme) and an over layer (stars lv 1+, sparkles lv 2+, rainbow
+# edge lv 4) and the Worker stacks under + body strip + over. The rainbow edge blends 55% over the body colour, which is
+# the same as a 55%-alpha rainbow pixel on top.
+import colorsys, myshiny as MS
+def buddy_spec_frames(s, t, p, q): return [rules.build(spec_of(s, t, p, q), f).convert('RGBA') for f in range(4)]
+def lucky_layers(frs, lv, th, i, part):
+    fr = frs[(i // 2) % 4]; Wd, H = fr.size; o = M.PAD
+    c = Image.new('RGBA', (Wd + o * 2, H + o * 2), (0, 0, 0, 0)); px = c.load()
+    if part == 'under':
+        _, ring = M.edge(fr); t = .5 + .5 * math.sin(i / 12 * 2 * math.pi)
+        for x, y in ring:
+            for dx, dy in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)):
+                u, v = x + o + dx, y + o + dy; a = int((150 if (dx, dy) == (0, 0) else 70) * (.6 + .4 * t))
+                if px[u, v][3] < a: px[u, v] = M.GL[th] + (a,)
+        body = fr.getchannel('A'); clear = Image.new('RGBA', fr.size, (0, 0, 0, 0))
+        c.paste(clear, (o, o), body)   # the body covers the ring where they overlap
+        return c
+    if lv >= 4:
+        out, _ = M.edge(fr)
+        for x, y in out:
+            r, g, b = colorsys.hsv_to_rgb(((x + y) / 18 + i / 12) % 1, .5, 1); px[x + o, y + o] = (int(r * 255), int(g * 255), int(b * 255), 140)
+    if lv >= 2:
+        for j in range(4):
+            ph = (i + j * 3) % 12; x = Wd + ph; y = H // 2 + (-2 if j % 2 else 2) + (j == 3)
+            if ph < 9 and x + o < c.width: px[x + o, y + o] = ((255, 255, 255) if ph < 3 else (255, 236, 140)) + (255,)
+    for j, (sx, sy) in enumerate([(-3, -2), (Wd + 2, 1), (Wd // 2, H + 3)]):
+        r = {0: 0, 1: 1, 2: 2, 3: 1}.get(i - j * 2, -1)
+        if r >= 0: M.star(c, sx + o, sy + o, r, (255, 255, 255, 255) if r < 2 else (255, 240, 150, 255))
+    return c
+bl = {'under': {}, 'over': {}}
+for s in range(4):
+    for t in range(4):
+        frs = buddy_spec_frames(s, t, 0, 0)
+        bl['under'][f'{s}{t}'] = {th: b64(strip([lucky_layers(frs, 3, th, i, 'under') for i in range(12)])) for th in ('day', 'night')}
+        bl['over'][f'{s}{t}'] = {str(lv): b64(strip([lucky_layers(frs, lv, 'day', i, 'over') for i in range(12)])) for lv in (1, 2, 4)}
+bl['WH'] = [buddy['adultWH'][0] + 2 * M.PAD, buddy['adultWH'][1] + 2 * M.PAD]
+# check against the design's own picture for a few accounts (stacked layers == lucky2.frame, edge colours within 2)
+import lucky2 as LK
+def stack(s, t, p, q, lv, th, i):
+    frs = buddy_spec_frames(s, t, p, q); o = M.PAD
+    c = lucky_layers(frs, lv, th, i, 'under') if lv >= 3 else Image.new('RGBA', (frs[0].width + 2 * o, frs[0].height + 2 * o), (0, 0, 0, 0))
+    c.alpha_composite(frs[(i // 2) % 4], (o, o)); c.alpha_composite(lucky_layers(frs, lv, th, i, 'over')); return c
+for login in ('SeHyeonCho', 'pixel-lee', 'dev-kim'):
+    sp = W.id_spec(login); k = W.PAIRS.index(tuple(MS.shiny_pair(login)))
+    hq = hashlib.sha256(('first:' + login.lower()).encode()).digest()[3] % 4
+    for lv in (1, 2, 3, 4):
+        for th in ('day', 'night'):
+            for i in (0, 5, 11):
+                a = np.array(stack(W.SHAPES.index(sp['shape']), W.TAILS.index(sp['tail']), k, hq, lv, th, i)).astype(int)
+                b = np.array(LK.frame(MS.my_shiny(login), lv, th, i)).astype(int)
+                assert np.abs(a - b).max() <= 2, (login, lv, th, i, np.abs(a - b).max())
+write('buddyLucky', {'BUDDY_LUCKY': bl}, 'Buddy lucky shine layers per shape+tail: under (glow ring, lv 3+) per theme, over (stars/sparkles/rainbow edge) per level 1/2/4.')
 write('buddy', {'BUDDY': buddy}, 'Buddy fish: fry by colour pair, young/adult by shape-tail-pair-pattern key.')
 
 # ---------------- effects ----------------
@@ -197,6 +254,24 @@ for no, sp in enumerate(BASE, 1):
         s1 = run_fx(n, cy, snapped=True); assert s1 == run_fx(n, cy, T=41.0, dl=-7.0, snapped=True)
         e1 = s1
     effects[no] = e1
+# Lucky ribbon eel (12-18 09:18, option A, lucky2.eel('A')): the whole 12-frame shine strip (body, edges, stars, sparkles)
+# is cut into 1-cell slices that wave like rb_A2. Cells in the padding take the nearest body cell's amplitude.
+from fxtrait5 import wave_kf
+from fxtrait4 import slice_el
+EEL = next(no for no, sp in enumerate(BASE, 1) if sp['name'] == '리본장어')
+def eel_lucky_body():
+    v = catalog.BY[M.VAR.get('리본장어', '리본장어')]; W0 = catalog.frames(v)[0].width
+    fw, fh = lucky[EEL][0]['day'][:2]
+    for cell in lucky[EEL]: assert cell['day'][:2] == [fw, fh]
+    amp = lambda k: 0.35 + 1.15 * (min(max(k - M.PAD, 0), W0 - 1) / (W0 - 1)) ** 1.3
+    el = f'<svg x="{-fw / 2}" y="{-fh / 2}" width="{fw}" height="{fh}" viewBox="0 0 {fw} {fh}"><!--S--></svg>'
+    css, parts = [], ''
+    for k in range(fw):
+        css.append(wave_kf(f'uw{k}', amp(k), 1.8, -k / fw * 1.8 * 0.95))
+        parts += f'<g class="uw{k}">{slice_el(el, k, 1)}</g>'
+    c, mk = T4.suffix(snap_css(''.join(css)), parts, '_@N@')
+    return c, mk
+effects[EEL]['luckyCss'], effects[EEL]['luckyBody'] = eel_lucky_body()
 # shared gradient some effects point at
 write('effects', {'EFFECTS': effects}, 'Trait effect templates (all 9 high-grade traits final, 12-18). @N@ = fish index, <!--E--> = sprite; body = sprite cut into slices, <!--S--> = sprite strip.')
 
