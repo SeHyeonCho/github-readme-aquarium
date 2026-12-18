@@ -4,6 +4,7 @@ import { PROFILES } from '../fixtures/snapshots';
 import { computeState } from '../../src/engine/state';
 import { renderAquarium } from '../../src/render/aquarium';
 import { renderCollection } from '../../src/render/collection';
+import { SPECIES } from '../../src/assets/generated/species';
 import { renderNotice } from '../../src/render/notices';
 
 function checks(svg: string, maxBytes: number) {
@@ -49,5 +50,22 @@ describe('svg', () => {
       const svg = renderNotice(k, t, 2);
       expect(new Resvg(svg).render().width).toBe(496);
     }
+  });
+});
+
+describe('collection lucky cells (design 01: swimming fish + shine level)', () => {
+  it('a lucky fish that fits its box swims in lucky colours; a big one stays still', () => {
+    const p = PROFILES.heavy, s = computeState(p.snap, p.today);
+    const svg = renderCollection(s, { theme: 'day', scale: 2, seedId: p.snap.id });
+    let small = 0, big = 0;
+    for (const f of s.collection) {
+      if (!f.lucky) continue;
+      const sp = SPECIES.find((x) => x.id === f.id);
+      if (!sp) continue;
+      if (sp.w <= 20 && sp.h <= 16) { expect(svg).toContain(sp.luckyStrip); expect(svg).not.toContain(sp.dexLucky[2]); small++; }
+      else { expect(svg).toContain(sp.dexLucky[2]); big++; }
+    }
+    expect(small).toBeGreaterThan(0);
+    expect(big).toBeGreaterThan(0);
   });
 });

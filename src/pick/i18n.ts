@@ -7,10 +7,10 @@ export const TEXT = {
     trophy: 'From an achievement', event: 'Holiday fish',
   },
   ko: {
-    title: '물고기 고르기', lead: '어항에 넣을 물고기를 14마리까지 골라 보세요. 고르면 아래 줄이 바로 바뀌어요.',
-    user: 'GitHub 아이디', go: '내 물고기 보기', notFound: '그 이름의 GitHub 사용자가 없어요.', outage: 'GitHub가 지금 응답하지 않아요. 몇 분 뒤에 다시 해 보세요.',
+    title: '물고기 고르기', lead: '어항에 넣을 물고기를 14마리까지 고릅니다. 고르면 아래 줄이 바로 바뀝니다.',
+    user: 'GitHub 아이디', go: '내 물고기 보기', notFound: '그 이름의 GitHub 사용자가 없습니다.', outage: 'GitHub가 지금 응답하지 않습니다. 몇 분 뒤에 다시 시도해 주세요.',
     picked: '고른 물고기', clear: '모두 빼기', theme: '테마', auto: '자동', day: '낮', night: '밤', size: '크기', luckyCap: '럭키 빛', luckyAll: '얻은 그대로',
-    preview: '미리보기', markdown: 'README에 이 줄을 붙여 넣으세요', copy: '복사', copied: '복사했어요', buddy: '단짝', none: '아직 물고기가 없어요. 기여 5개마다 한 마리씩 와요.',
+    preview: '미리보기', markdown: 'README에 이 줄을 붙여 넣으세요', copy: '복사', copied: '복사했습니다', buddy: '단짝', none: '아직 물고기가 없습니다. GitHub 활동 5번마다 한 마리씩 들어옵니다.',
     trophy: '업적으로 얻은 물고기', event: '기념 물고기',
   },
 } as const;

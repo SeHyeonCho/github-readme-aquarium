@@ -28,7 +28,10 @@ export function renderCollection(state: AquariumState, opt: { theme: Theme; scal
       if (SECRET_FISH.has(s.id)) cells.push({ label, labelFont: 'digits', q: true, lucky: 0 });
       else cells.push({ label, labelFont: 'digits', art: { still: s.dexSil[th], w: s.dex[0], h: s.dex[1] }, lucky: 0 });
     } else if (f.lucky > 0) {
-      cells.push({ label, labelFont: 'digits', art: { still: s.dexLucky[2], w: s.dexLucky[0], h: s.dexLucky[1] }, lucky: f.lucky });
+      // lucky fish swim in their lucky colours when they fit the box, like the plain ones (design 01: swimming fish + shine level).
+      // The shine itself needs 7px of room around the body, more than a 34x22 cell has, so the level shows as the gold star and dots.
+      const fits = s.w <= BOX_W && s.h <= BOX_H;
+      cells.push({ label, labelFont: 'digits', art: fits ? { strip: s.luckyStrip, w: s.w, h: s.h } : { still: s.dexLucky[2], w: s.dexLucky[0], h: s.dexLucky[1] }, lucky: f.lucky });
     } else if (s.w <= BOX_W && s.h <= BOX_H) {
       cells.push({ label, labelFont: 'digits', art: { strip: s.strip, w: s.w, h: s.h }, lucky: 0 });
     } else {

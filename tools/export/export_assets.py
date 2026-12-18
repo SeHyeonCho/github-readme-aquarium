@@ -72,9 +72,10 @@ for no, sp in enumerate(BASE, 1):
     var = catalog.BY[M.VAR.get(n, n)]
     icon = C.fit(fr[0].convert('RGBA'), 18, 13); dex = C.fit(fr[0].convert('RGBA'), 20, 16)
     dexl = C.fit(catalog.frames(var)[0].convert('RGBA'), 20, 16)
+    vfr = catalog.frames(var); assert vfr[0].size == (w, h), (n, vfr[0].size, (w, h))   # lucky colours keep the body size
     species.append(dict(no=no, id=EN[no - 1], ko=n, rar=sp['rar'], cls=sp['cls'], w=w, h=h, bottom=bottom_gap(n) is not None, gap=bottom_gap(n) if bottom_gap(n) is not None else 1,
                         strip=b64(strip(fr)), icon=[icon.width, icon.height, b64(icon)],
-                        dex=[dex.width, dex.height, b64(dex)], dexLucky=[dexl.width, dexl.height, b64(dexl)],
+                        dex=[dex.width, dex.height, b64(dex)], dexLucky=[dexl.width, dexl.height, b64(dexl)], luckyStrip=b64(strip(vfr)),
                         dexSil={th: b64(sil(dex, SIL[th])) for th in ('day', 'night')}))
 # event fish (kept apart from the gacha list so adding one never changes pulls)
 EVENT = []
