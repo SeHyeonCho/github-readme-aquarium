@@ -5,8 +5,8 @@
 **A pixel-art aquarium that fills up with fish as you contribute on GitHub**
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://aquarium.example.workers.dev/aquarium?username=SeHyeonCho&theme=night&scale=3">
-  <img alt="SeHyeonCho's aquarium" src="https://aquarium.example.workers.dev/aquarium?username=SeHyeonCho&theme=day&scale=3">
+  <source media="(prefers-color-scheme: dark)" srcset="https://github-readme-aquarium.sehyeoncho.workers.dev/aquarium?username=SeHyeonCho&theme=night&scale=3">
+  <img alt="SeHyeonCho's aquarium" src="https://github-readme-aquarium.sehyeoncho.workers.dev/aquarium?username=SeHyeonCho&theme=day&scale=3">
 </picture>
 
 **English** · [한국어](README.ko.md)
@@ -23,7 +23,7 @@ Keep contributing and watch your collection grow.
 Copy this line into your README and change `YOUR_ID` to your GitHub username.
 
 ```md
-![GitHub Aquarium](https://aquarium.example.workers.dev/aquarium?username=YOUR_ID)
+![GitHub Aquarium](https://github-readme-aquarium.sehyeoncho.workers.dev/aquarium?username=YOUR_ID)
 ```
 
 That's it. No sign-up, no token, no GitHub Action. Your tank updates on its own as you contribute.
@@ -34,8 +34,8 @@ To match GitHub's light and dark themes, use a `<picture>` element:
 
 ```html
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://aquarium.example.workers.dev/aquarium?username=YOUR_ID&theme=night">
-  <img alt="GitHub Aquarium" src="https://aquarium.example.workers.dev/aquarium?username=YOUR_ID&theme=day">
+  <source media="(prefers-color-scheme: dark)" srcset="https://github-readme-aquarium.sehyeoncho.workers.dev/aquarium?username=YOUR_ID&theme=night">
+  <img alt="GitHub Aquarium" src="https://github-readme-aquarium.sehyeoncho.workers.dev/aquarium?username=YOUR_ID&theme=day">
 </picture>
 ```
 
@@ -66,7 +66,7 @@ Christmas is the only event for now. More holidays are on the way.
 There are 49 species right now: ★ 10, ★★ 13, ★★★ 21 and Legendary 5. More species will be added over time. Species you haven't caught yet appear as silhouettes.
 
 ```md
-![My Collection](https://aquarium.example.workers.dev/collection?username=YOUR_ID)
+![My Collection](https://github-readme-aquarium.sehyeoncho.workers.dev/collection?username=YOUR_ID)
 ```
 
 <img alt="Collection card" src="docs/dex_day.png" width="744">
@@ -76,11 +76,11 @@ There are 49 species right now: ★ 10, ★★ 13, ★★★ 21 and Legendary 5.
 Add `pin` with collection numbers to show those fish first. The remaining slots are filled automatically.
 
 ```md
-![GitHub Aquarium](https://aquarium.example.workers.dev/aquarium?username=YOUR_ID&pin=1,4,5)
+![GitHub Aquarium](https://github-readme-aquarium.sehyeoncho.workers.dev/aquarium?username=YOUR_ID&pin=1,4,5)
 ```
 
 Your buddy is #0, so add `pin=0` to always keep it in your tank.
-The [picker](https://aquarium.example.workers.dev/pick) makes this easy: enter your username, select fish from your collection and copy the generated Markdown. It's available in English and Korean.
+The [picker](https://github-readme-aquarium.sehyeoncho.workers.dev/pick) makes this easy: enter your username, select fish from your collection and copy the generated Markdown. It's available in English and Korean.
 
 ## <img src="docs/icons/sec_tank.png" width="24" align="absmiddle" alt=""> Tank and water
 
@@ -207,7 +207,7 @@ npx wrangler secret put GITHUB_TOKEN
 npx wrangler deploy
 ```
 
-Then replace `aquarium.example.workers.dev` with your Worker's URL.
+Then replace `github-readme-aquarium.sehyeoncho.workers.dev` with your Worker's URL.
 
 ## <img src="docs/icons/sec_paper.png" width="24" align="absmiddle" alt=""> License
 

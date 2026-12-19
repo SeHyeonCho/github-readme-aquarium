@@ -5,8 +5,8 @@
 **GitHub에서 활동할수록 물고기가 늘어나는 도트 어항**
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://aquarium.example.workers.dev/aquarium?username=SeHyeonCho&theme=night&scale=3">
-  <img alt="SeHyeonCho의 어항" src="https://aquarium.example.workers.dev/aquarium?username=SeHyeonCho&theme=day&scale=3">
+  <source media="(prefers-color-scheme: dark)" srcset="https://github-readme-aquarium.sehyeoncho.workers.dev/aquarium?username=SeHyeonCho&theme=night&scale=3">
+  <img alt="SeHyeonCho의 어항" src="https://github-readme-aquarium.sehyeoncho.workers.dev/aquarium?username=SeHyeonCho&theme=day&scale=3">
 </picture>
 
 [English](README.md) · **한국어**
@@ -24,7 +24,7 @@ GitHub 활동 5번마다 새 물고기가 한 마리씩 들어옵니다.\
 README에 아래 한 줄을 붙여 넣고 `YOUR_ID`를 내 GitHub 아이디로 바꿉니다.
 
 ```md
-![My Aquarium](https://aquarium.example.workers.dev/aquarium?username=YOUR_ID)
+![My Aquarium](https://github-readme-aquarium.sehyeoncho.workers.dev/aquarium?username=YOUR_ID)
 ```
 
 가입이나 설치, 토큰 없이 바로 쓸 수 있습니다.\
@@ -36,8 +36,8 @@ GitHub 테마에 맞춰 낮·밤 어항을 바꾸려면 `<picture>`로 감쌉니
 
 ```html
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://aquarium.example.workers.dev/aquarium?username=YOUR_ID&theme=night">
-  <img alt="My Aquarium" src="https://aquarium.example.workers.dev/aquarium?username=YOUR_ID&theme=day">
+  <source media="(prefers-color-scheme: dark)" srcset="https://github-readme-aquarium.sehyeoncho.workers.dev/aquarium?username=YOUR_ID&theme=night">
+  <img alt="My Aquarium" src="https://github-readme-aquarium.sehyeoncho.workers.dev/aquarium?username=YOUR_ID&theme=day">
 </picture>
 ```
 
@@ -70,7 +70,7 @@ GitHub 테마에 맞춰 낮·밤 어항을 바꾸려면 `<picture>`로 감쌉니
 아직 못 만난 종은 그림자로 보입니다.
 
 ```md
-![My Collection](https://aquarium.example.workers.dev/collection?username=YOUR_ID)
+![My Collection](https://github-readme-aquarium.sehyeoncho.workers.dev/collection?username=YOUR_ID)
 ```
 
 <img alt="도감 카드" src="docs/dex_day.png" width="744">
@@ -81,11 +81,11 @@ GitHub 테마에 맞춰 낮·밤 어항을 바꾸려면 `<picture>`로 감쌉니
 나머지 칸은 자동으로 채워집니다.
 
 ```md
-![My Aquarium](https://aquarium.example.workers.dev/aquarium?username=YOUR_ID&pin=1,4,5)
+![My Aquarium](https://github-readme-aquarium.sehyeoncho.workers.dev/aquarium?username=YOUR_ID&pin=1,4,5)
 ```
 
 단짝은 도감 0번이라서, 단짝을 늘 어항에 두려면 `pin=0`을 넣으면 됩니다.\
-[고르기 페이지](https://aquarium.example.workers.dev/pick)에서는 도감을 보면서 쉽게 고를 수 있습니다.\
+[고르기 페이지](https://github-readme-aquarium.sehyeoncho.workers.dev/pick)에서는 도감을 보면서 쉽게 고를 수 있습니다.\
 아이디를 넣고 물고기를 누르면 README에 붙일 줄이 바로 만들어집니다.
 
 ## <img src="docs/icons/sec_tank.png" width="24" align="absmiddle" alt=""> 어항 등급과 수질
@@ -225,7 +225,7 @@ npx wrangler secret put GITHUB_TOKEN
 npx wrangler deploy
 ```
 
-올린 뒤 `aquarium.example.workers.dev`를 내 서버 주소로 바꿉니다.
+올린 뒤 `github-readme-aquarium.sehyeoncho.workers.dev`를 내 서버 주소로 바꿉니다.
 </details>
 
 ## <img src="docs/icons/sec_paper.png" width="24" align="absmiddle" alt=""> 라이선스
