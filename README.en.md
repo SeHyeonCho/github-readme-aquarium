@@ -9,7 +9,7 @@
   <img alt="SeHyeonCho's aquarium" src="https://github-readme-aquarium.sehyeoncho.workers.dev/aquarium?username=SeHyeonCho&theme=day&scale=3">
 </picture>
 
-**English** · [한국어](README.ko.md)
+**English** · [한국어](README.md)
 
 </div>
 
@@ -80,7 +80,7 @@ Add `pin` with collection numbers to show those fish first. The remaining slots 
 ```
 
 Your buddy is #0, so add `pin=0` to always keep it in your tank.
-The [picker](https://github-readme-aquarium.sehyeoncho.workers.dev/pick) makes this easy: enter your username, select fish from your collection and copy the generated Markdown. It's available in English and Korean.
+The [picker](https://github-readme-aquarium.sehyeoncho.workers.dev/pick?lang=en) makes this easy: enter your username, select fish from your collection and copy the generated Markdown. It's available in English and Korean.
 
 ## <img src="docs/icons/sec_tank.png" width="24" align="absmiddle" alt=""> Tank and water
 

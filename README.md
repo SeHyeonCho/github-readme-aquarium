@@ -9,7 +9,7 @@
   <img alt="SeHyeonCho의 어항" src="https://github-readme-aquarium.sehyeoncho.workers.dev/aquarium?username=SeHyeonCho&theme=day&scale=3">
 </picture>
 
-[English](README.md) · **한국어**
+[English](README.en.md) · **한국어**
 
 </div>
 
