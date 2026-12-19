@@ -59,7 +59,17 @@ export function lanes(arts: FishArt[], g: Geo, rnd: Prng): number[] {
 export interface FishOut { css: string; root: string; body: string }
 
 /** i = draw index (also the CSS name suffix). lucky 0..4 swaps the sprite for the animated shine strip. */
-export function fishMarkup(i: number, a: FishArt, cy: number, lucky: number, th: 'day' | 'night', g: Geo, rnd: Prng): FishOut {
+/** Where a fish is when the picture opens: u = 0..1 across the swim range, right = heading right. */
+export interface Start { u: number; right: boolean }
+
+/** Phase (0..1 of the cruise) at which a fish sits at u heading left or right. The cruise is R->L over 0-45%,
+ *  a pause, L->R over 50-95%, a pause. */
+export function phaseAt(s: Start): number {
+  const u = Math.min(1, Math.max(0, s.u));
+  return s.right ? 0.5 + 0.45 * u : 0.45 * (1 - u);
+}
+
+export function fishMarkup(i: number, a: FishArt, cy: number, lucky: number, th: 'day' | 'night', g: Geo, rnd: Prng, start?: Start): FishOut {
   const { w, h } = a;
   const flap = FLAP[a.cls];
   const css: string[] = [];
@@ -99,7 +109,9 @@ export function fishMarkup(i: number, a: FishArt, cy: number, lucky: number, th:
 
   const L = g.XL + w / 2, R = g.XR - w / 2;
   const T = Math.round(((2 * (R - L)) / SPEED[a.cls] / 0.9) * rnd.uniform(0.9, 1.15) * 100) / 100;
-  const dl = -Math.round(rnd.random() * T * 100) / 100;
+  const r = rnd.random();
+  // With a start (spread across the tank by the caller) the swim begins there; otherwise anywhere at random.
+  const dl = -Math.round((start ? phaseAt(start) : r) * T * 100) / 100;
   const ox = w / 2 % 1, oy = h / 2 % 1;   // grid offset so the sprite's corner, not its centre, sits on a cell
   const stops = [{ p: 0, x: R, y: cy }, { p: 45, x: L, y: cy }, { p: 50, x: L, y: cy }, { p: 95, x: R, y: cy }, { p: 100, x: R, y: cy }];
   css.push(`@keyframes m${i}{${snappedCruise(stops, ox, oy)}}`

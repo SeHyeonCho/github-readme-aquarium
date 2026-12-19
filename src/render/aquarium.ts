@@ -124,10 +124,14 @@ export function renderAquarium(state: AquariumState, opt: AquariumOptions): { sv
   const arts = shown.map((f) => artFor(f.id, state.buddy));
   const ly = lanes(arts, g, rnd);
   const order = shown.map((_, i) => i).sort((a, b) => classWidth(arts[b]) - classWidth(arts[a]));
+  // Spread the starting spots: k fish get k even slices of the width (in a shuffled order, each a little off centre)
+  // so they don't open bunched up on one side. Seeded, so the same account always gets the same picture.
+  const slots = rnd.shuffle(shown.map((_, j) => j));
+  const starts = slots.map((s) => ({ u: (s + 0.2 + 0.6 * rnd.random()) / Math.max(1, shown.length), right: rnd.random() < 0.5 }));
   let anemoneDone = false;
   order.forEach((idx, i) => {
     const f = shown[idx], a = arts[idx];
-    const out = fishMarkup(i, a, ly[idx], f.lucky, th, g, rnd);   // the buddy shines too (lucky2 option A)
+    const out = fishMarkup(i, a, ly[idx], f.lucky, th, g, rnd, starts[idx]);   // the buddy shines too (lucky2 option A)
     css.push(out.css);
     body.push(out.root);
     if (a.anemone && !anemoneDone) { anemoneDone = true; body.push(`<g transform="translate(120,${SAND - 41})">${ANEMONE}</g>`); }
