@@ -377,5 +377,7 @@ write('ui', {'F35': F35, 'D46': D46, 'THEME': theme, 'MINI_STAR': C.MINI_STAR, '
       'Pixel fonts, theme colours, small icons.')
 
 # ---------------- notice cards ----------------
-notices = {k: {th: b64(fn(th, 0).convert('RGBA')) for th in ('day', 'night')} for k, fn in (('notFound', I.nouser_A), ('outage', I.outage_final))}
-write('notices', {'NOTICES': notices}, 'USER NOT FOUND / CHANGING THE WATER cards (248x136, still frame).')
+# Run-length pixels, drawn as <path>s: a scaled PNG <image> can come out blurry in browsers (rle.py).
+from rle import rle
+notices = {k: {th: rle(fn(th, 0)) for th in ('day', 'night')} for k, fn in (('notFound', I.nouser_A), ('outage', I.outage_final))}
+write('notices', {'NOTICES': notices}, 'USER NOT FOUND / CHANGING THE WATER cards (248x136, still frame) as run-length pixels (tools/export/rle.py).')

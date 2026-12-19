@@ -29,14 +29,14 @@ for (const [key, p] of Object.entries(PROFILES)) {
     const ms = performance.now() - t0;
     writeFileSync(`${out}/${key}_${theme}.svg`, svg);
     let s = svg; s = freeze(s);
-    const png = new Resvg(s, { fitTo: { mode: 'width', value: 744 } }).render().asPng();
+    const png = new Resvg(s, { fitTo: { mode: 'width', value: 744 }, imageRendering: 1 }).render().asPng();
     writeFileSync(`${out}/${key}_${theme}.png`, png);
     console.log(key, theme, `tier ${state.tank.tier} ${state.tank.water}`, `fish ${shown}+${more}`, `${(svg.length / 1024).toFixed(1)}KB`, `${ms.toFixed(1)}ms`);
   }
   for (const theme of ['day', 'night'] as const) {
     const svg = renderCollection(state, { theme, scale: 3, seedId: p.snap.id });
     writeFileSync(`${out}/${key}_collection_${theme}.svg`, svg);
-    writeFileSync(`${out}/${key}_collection_${theme}.png`, new Resvg(svg, { fitTo: { mode: 'width', value: 744 } }).render().asPng());
+    writeFileSync(`${out}/${key}_collection_${theme}.png`, new Resvg(svg, { fitTo: { mode: 'width', value: 744 }, imageRendering: 1 }).render().asPng());
     console.log(key, 'collection', theme, `${(svg.length / 1024).toFixed(1)}KB`);
   }
 }

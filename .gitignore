@@ -4,3 +4,4 @@ node_modules/
 test/__preview__/
 *.log
 tools/.preview.mjs
+__pycache__/

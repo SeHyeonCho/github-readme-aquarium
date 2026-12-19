@@ -3,7 +3,7 @@ import { SPECIES as ART, EVENT_FISH } from '../assets/generated/species';
 import { BUDDY } from '../assets/generated/buddy';
 import { THEME, GOLD } from '../assets/generated/ui';
 import { SECRET_FISH } from '../content/achievements';
-import { image, href, PixelLayer } from './svg';
+import { image, href, PixelLayer, PIXEL_IMAGE_CSS } from './svg';
 import { drawText, textWidth, FONT_DIGITS } from './text';
 import { Prng } from '../lib/prng';
 import type { AquariumState } from '../engine/state';
@@ -54,7 +54,7 @@ export function renderCollection(state: AquariumState, opt: { theme: Theme; scal
   drawText(px, 7 + textWidth('COLLECTION') + 6, 6, `${state.numbers.species}/${state.numbers.speciesMax}`, t.text, FONT_DIGITS);
   const lk = `LUCKY ${state.numbers.lucky}`;
   drawText(px, W - 8 - textWidth(lk), 6, lk, t.muted);
-  const css: string[] = ['image{image-rendering:pixelated;image-rendering:optimizeSpeed}'];
+  const css: string[] = [PIXEL_IMAGE_CSS];
   const sprites: string[] = [];
   cells.forEach((c, k) => {
     const cx = X0 + (k % COLS) * CW, cy = Y0 + Math.floor(k / COLS) * CH;

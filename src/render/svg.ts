@@ -3,6 +3,10 @@ export const num = (v: number): string => {
   const r = Math.round(v * 100) / 100;
   return Object.is(r, -0) ? '0' : String(r);
 };
+/** CSS for pixel-art <image>s. Order matters: the last value a browser understands wins. Chrome reads
+ *  optimizeSpeed as smooth scaling, so it must come first and pixelated last (Chrome, Safari, Firefox 93+);
+ *  crisp-edges covers older Firefox. */
+export const PIXEL_IMAGE_CSS = 'image{image-rendering:optimizeSpeed;image-rendering:crisp-edges;image-rendering:pixelated}';
 export const href = (b64: string) => `data:image/png;base64,${b64}`;
 export function image(b64: string, x: number, y: number, w: number, h: number, extra = ''): string {
   return `<image${extra} x="${num(x)}" y="${num(y)}" width="${w}" height="${h}" href="${href(b64)}"/>`;

@@ -5,13 +5,17 @@ import { computeState } from '../../src/engine/state';
 import { renderAquarium } from '../../src/render/aquarium';
 import { renderCollection } from '../../src/render/collection';
 import { SPECIES } from '../../src/assets/generated/species';
-import { renderNotice } from '../../src/render/notices';
+import { renderNotice, rlePaths } from '../../src/render/notices';
+import { NOTICES } from '../../src/assets/generated/notices';
 
 function checks(svg: string, maxBytes: number) {
   expect(svg.startsWith('<svg')).toBe(true);
   expect(svg).not.toMatch(/<script|\son[a-z]+=|javascript:/i);
   for (const m of svg.matchAll(/href="([^"]*)"/g)) expect(m[1]).toMatch(/^data:image\/png;base64,|^#/);
-  expect(svg).toContain('image{image-rendering:pixelated');
+  // pixelated must be the last image-rendering value: Chrome reads optimizeSpeed as smooth scaling.
+  expect(svg).toContain('image-rendering:pixelated}');
+  expect(svg).not.toMatch(/image-rendering:pixelated;image-rendering:optimizeSpeed/);
+  expect(svg.indexOf('image-rendering:optimizeSpeed')).toBeLessThan(svg.indexOf('image-rendering:pixelated'));
   expect(svg).toContain('prefers-reduced-motion');
   expect(new TextEncoder().encode(svg).length).toBeLessThanOrEqual(maxBytes);
   // Elements moved by CSS transform animations must not carry their own transform attribute (it would be overridden).
@@ -48,7 +52,12 @@ describe('svg', () => {
   it('notices are valid pictures', () => {
     for (const k of ['notFound', 'outage'] as const) for (const t of ['day', 'night'] as const) {
       const svg = renderNotice(k, t, 2);
+      expect(svg).not.toContain('<image');      // drawn as <path> pixels, so no browser can smooth it
       expect(new Resvg(svg).render().width).toBe(496);
+      const a = NOTICES[k][t];
+      let px = 0; for (let i = 1; i < a.runs.length; i += 2) px += a.runs.charCodeAt(i) - 48;
+      expect(px).toBe(a.w * a.h);                 // every row is whole, so nothing shifts
+      expect(rlePaths(a).length).toBeGreaterThan(0);
     }
   });
 });

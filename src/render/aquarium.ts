@@ -3,7 +3,7 @@ import { BACKGROUNDS, CLIP, GEO, BUBX, MURK } from '../assets/generated/backgrou
 import { DECOR, DECOR_POOL, DECOR_SETS, DECOR_ENV, DECOR_SLOTS as DECOR_SLOT_X } from '../assets/generated/decor';
 import { THEME, PLUS_ICON } from '../assets/generated/ui';
 import { SPECIES as ART, EVENT_FISH, ANEMONE } from '../assets/generated/species';
-import { image, num, PixelLayer } from './svg';
+import { image, num, PixelLayer, PIXEL_IMAGE_CSS } from './svg';
 import { drawText, textWidth, FONT_DIGITS } from './text';
 import { drawLanguagePlants } from './plants';
 import { blend } from './colour';
@@ -35,7 +35,7 @@ export function renderAquarium(state: AquariumState, opt: AquariumOptions): { sv
   const bg = (BACKGROUNDS as Record<string, { back: string; front: Crop; glare: Crop }>)[`${tier}-${th}-${water}`];
   const rnd = new Prng(`${opt.seedId}:render`);
   const css: string[] = [
-    'image{image-rendering:pixelated;image-rendering:optimizeSpeed}',
+    PIXEL_IMAGE_CSS,
     '.b{animation:up 6s linear infinite}@keyframes up{from{transform:translateY(0)}to{transform:translateY(-58px)}}',
     '.w{animation:wob 1.6s steps(2,jump-none) infinite alternate}@keyframes wob{from{transform:translateX(0)}to{transform:translateX(1px)}}',
   ];
