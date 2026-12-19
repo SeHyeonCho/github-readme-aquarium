@@ -77,6 +77,16 @@ describe('routes', () => {
     const js = await get(deps(), '/pick.js');
     expect(js.headers.get('content-type')).toContain('javascript');
   });
+  it('pick: Korean by default, English with lang=en', async () => {
+    const ko = await (await get(deps(), '/pick')).text();
+    expect(ko).toContain('lang="ko"');
+    expect(ko).toContain('lang=en">English</a>');
+    expect(ko).not.toContain('name="lang"');
+    const en = await (await get(deps(), '/pick?username=sehyeon&lang=en')).text();
+    expect(en).toContain('lang="en"');
+    expect(en).toContain('<input type="hidden" name="lang" value="en">');
+    expect(en).toContain('lang=ko">한국어</a>');
+  });
   it('/ redirects to /pick', async () => {
     const r = await get(deps(), '/');
     expect(r.status).toBe(302);

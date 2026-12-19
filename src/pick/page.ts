@@ -48,7 +48,7 @@ export function renderPickPage(opts: { lang: Lang; origin: string; login: string
   const other = opts.lang === 'ko' ? 'en' : 'ko';
   const loginAttr = opts.login ? esc(opts.login) : '';
   let body = `<form class="user" method="get" action="/pick"><input name="username" value="${loginAttr}" placeholder="${T.user}" aria-label="${T.user}" autocomplete="off" required>`
-    + (opts.lang === 'ko' ? '<input type="hidden" name="lang" value="ko">' : '') + `<button class="primary">${T.go}</button></form>`;
+    + (opts.lang === 'en' ? '<input type="hidden" name="lang" value="en">' : '') + `<button class="primary">${T.go}</button></form>`;
   if (opts.error) body += `<p class="err">${opts.error === 'notFound' ? T.notFound : T.outage}</p>`;
   if (opts.state && opts.login) {
     const cells = pickCells(opts.state);

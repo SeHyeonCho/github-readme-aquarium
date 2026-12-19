@@ -6,7 +6,7 @@ const html = (body: string, cache: string) => new Response(body, {
   headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': cache, 'content-security-policy': CSP, 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer' },
 });
 export async function pickRoute(url: URL, query: (k: string) => string | undefined, env: Env, deps: Deps): Promise<Response> {
-  const lang = (query('lang') ?? '').toLowerCase() === 'ko' ? 'ko' : 'en';
+  const lang = (query('lang') ?? '').toLowerCase() === 'en' ? 'en' : 'ko';   // Korean first; ?lang=en for English
   const raw = (query('username') ?? '').trim();
   if (!raw) return html(renderPickPage({ lang, origin: url.origin, login: null, state: null, error: null }), CACHE.pick);
   const l = await load(query, env, deps);

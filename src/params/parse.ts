@@ -31,7 +31,7 @@ export function parseQuery(q: (k: string) => string | undefined): ParsedQuery {
     scale: sc === 3 || sc === 4 ? sc : 2,
     pins: parsePins(q('pin') ?? ''),
     luckyCap,
-    lang: (q('lang') ?? '').toLowerCase() === 'ko' ? 'ko' : 'en',
+    lang: (q('lang') ?? '').toLowerCase() === 'en' ? 'en' : 'ko',
   };
 }
 

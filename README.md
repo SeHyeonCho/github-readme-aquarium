@@ -2,203 +2,221 @@
 
 <img src="docs/logo.png" alt="GitHub Aquarium" width="536">
 
-**A pixel-art aquarium that fills up with fish as you contribute on GitHub**
+**GitHub에서 활동할수록 물고기가 늘어나는 도트 어항**
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://github-readme-aquarium.sehyeoncho.workers.dev/aquarium?username=SeHyeonCho&theme=night&scale=3">
-  <img alt="SeHyeonCho's aquarium" src="https://github-readme-aquarium.sehyeoncho.workers.dev/aquarium?username=SeHyeonCho&theme=day&scale=3">
+  <img alt="SeHyeonCho의 어항" src="https://github-readme-aquarium.sehyeoncho.workers.dev/aquarium?username=SeHyeonCho&theme=day&scale=3">
 </picture>
 
-**English** · [한국어](README.ko.md)
+[English](README.md) · **한국어**
 
 </div>
 
-**GitHub Aquarium** turns your GitHub activity into a fish collection.
-Your tank starts with a baby fish that's yours alone, and a new fish swims in every 5 contributions.
-Once in a while, a shiny Lucky fish shows up instead.
-Keep contributing and watch your collection grow.
+**GitHub Aquarium**은 GitHub 활동으로 물고기를 모으는 어항입니다.\
+처음 어항에는 나만 키우는 아기 물고기 한 마리가 살고 있습니다.\
+GitHub 활동 5번마다 새 물고기가 한 마리씩 들어옵니다.\
+가끔은 색이 다른 빛나는 럭키 물고기가 찾아오기도 합니다.\
+여러 물고기를 모아 나만의 도감을 채워 보세요.
 
-## <img src="docs/icons/sec_drop.png" width="24" align="absmiddle" alt=""> Getting started
+## <img src="docs/icons/sec_drop.png" width="24" align="absmiddle" alt=""> 시작하기
 
-Copy this line into your README and change `YOUR_ID` to your GitHub username.
+README에 아래 한 줄을 붙여 넣고 `YOUR_ID`를 내 GitHub 아이디로 바꿉니다.
 
 ```md
-![GitHub Aquarium](https://github-readme-aquarium.sehyeoncho.workers.dev/aquarium?username=YOUR_ID)
+![My Aquarium](https://github-readme-aquarium.sehyeoncho.workers.dev/aquarium?username=YOUR_ID)
 ```
 
-That's it. No sign-up, no token, no GitHub Action. Your tank updates on its own as you contribute.
+가입이나 설치, 토큰 없이 바로 쓸 수 있습니다.\
+그다음부터는 활동이 쌓이는 대로 어항이 알아서 바뀝니다.
 
-### Dark mode
+### 다크 모드에 맞추기
 
-To match GitHub's light and dark themes, use a `<picture>` element:
+GitHub 테마에 맞춰 낮·밤 어항을 바꾸려면 `<picture>`로 감쌉니다.
 
 ```html
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://github-readme-aquarium.sehyeoncho.workers.dev/aquarium?username=YOUR_ID&theme=night">
-  <img alt="GitHub Aquarium" src="https://github-readme-aquarium.sehyeoncho.workers.dev/aquarium?username=YOUR_ID&theme=day">
+  <img alt="My Aquarium" src="https://github-readme-aquarium.sehyeoncho.workers.dev/aquarium?username=YOUR_ID&theme=day">
 </picture>
 ```
 
-## <img src="docs/icons/sec_fish.png" width="24" align="absmiddle" alt=""> Collecting fish
+## <img src="docs/icons/sec_fish.png" width="24" align="absmiddle" alt=""> 물고기 모으기
 
-Contributions are everything counted on your GitHub contribution graph: commits, pull requests, issues, code reviews and discussions.
+여기서 말하는 GitHub 활동은 프로필 기여 그래프(잔디)에 세어지는 커밋, PR, 이슈, 코드 리뷰, 디스커션을 모두 합친 것입니다.
 
 | | |
 | --- | --- |
-| <img src="docs/icons/buddy.png" width="32" alt=""><br>**Buddy** | Every tank starts with a baby fish. It grows as you contribute and is fully grown at 50 contributions. Its shape, colors and name are different for every account. It starts to shine at 100 total contributions and gains a new effect at 200, 300 and 500.<br><img src="docs/fish/fry.gif" alt="Baby buddy"> <img src="docs/fish/buddy.gif" alt="Example buddy"> |
-| <img src="docs/icons/badge_1.png" height="27" alt="★"> <img src="docs/icons/badge_2.png" height="27" alt="★★"> | You get a new fish every 5 contributions: ★ 75%, ★★ 25% (30% while you're on a 7-day streak). Pity: after 10 ★ in a row, the next fish is always ★★. Within each rarity, species you don't have yet come first.<br><img src="docs/fish/01.gif" alt="Goldfish"> <img src="docs/fish/04.gif" alt="Neon tetra"> <img src="docs/fish/05.gif" alt="Guppy"> <img src="docs/fish/09.gif" alt="Clownfish"> <img src="docs/fish/10.gif" alt="Blue tang"> <img src="docs/fish/12.gif" alt="Pufferfish"> |
-| <img src="docs/icons/badge_3.png" height="27" alt="★★★"> <img src="docs/icons/badge_legend.png" height="27" alt="Legendary"> | Not from contribution count. Each achievement, such as a streak, unlocks its own fish. [See achievements](#-achievements)<br><img src="docs/fish/37.gif" alt="Salmon"> <img src="docs/fish/32.gif" alt="Turtle"> <img src="docs/fish/39.gif" alt="Flying fish"> |
-| <img src="docs/icons/lucky.png" width="32" alt=""><br>**Lucky** | Any species can show up as a Lucky fish with its own colors (1/64 chance, or 1/32 if you already have that species). A species that hasn't shone yet is guaranteed to be Lucky on its 12th catch. After that, each new catch of the same species has a 1/8 chance to raise its glow by one level, and you're guaranteed level 2, 3 and 4 after 4, 12 and 25 more catches. Level 4 is the max.<br><img src="docs/fish/plain_01.gif" alt="Goldfish"> → <img src="docs/fish/lucky_01.gif" alt="Lucky goldfish"> |
-| <img src="docs/icons/gift.png" width="32" alt=""><br>**Holiday fish** | Contribute at least once during a holiday event to get that holiday's fish. There's a new fish every year. Current events are listed under Holiday events below.<br><img src="docs/fish/xmas.gif" alt="Christmas fish"> |
+| <img src="docs/icons/buddy.png" width="32" alt=""><br>**단짝** | 처음 어항에는 아기 물고기 한 마리가 들어 있습니다.<br>활동할수록 자라고, 활동이 50번 쌓이면 다 큽니다.<br>생김새와 색, 이름은 계정마다 다르게 나옵니다.<br>누적 활동 100번에 단짝도 빛나기 시작하고, 200번·300번·500번에 이펙트가 하나씩 추가됩니다.<br><img src="docs/fish/fry.gif" alt="아기 단짝"> <img src="docs/fish/buddy.gif" alt="단짝 예시"> |
+| <img src="docs/icons/badge_1.png" height="27" alt="★"> <img src="docs/icons/badge_2.png" height="27" alt="★★"> | 활동 5번마다 한 마리씩 들어옵니다.<br>★가 나올 확률은 75%, ★★는 25%입니다.<br>7일 연속으로 활동하고 있으면 ★★ 확률이 30%로 오릅니다.<br>★만 10번 연속으로 나오면 11번째는 ★★ 확정입니다.<br>같은 등급 안에서는 아직 없는 종이 먼저 나옵니다.<br><img src="docs/fish/01.gif" alt="금붕어"> <img src="docs/fish/04.gif" alt="네온테트라"> <img src="docs/fish/05.gif" alt="구피"> <img src="docs/fish/09.gif" alt="흰동가리"> <img src="docs/fish/10.gif" alt="블루탱"> <img src="docs/fish/12.gif" alt="복어"> |
+| <img src="docs/icons/badge_3.png" height="27" alt="★★★"> <img src="docs/icons/badge_legend.png" height="27" alt="전설"> | 활동 수로는 나오지 않습니다.<br>연속 활동 같은 업적을 달성하면 그 업적의 물고기가 해금됩니다. [업적 목록](#-업적)<br><img src="docs/fish/37.gif" alt="연어"> <img src="docs/fish/32.gif" alt="거북이"> <img src="docs/fish/39.gif" alt="날치"> |
+| <img src="docs/icons/lucky.png" width="32" alt=""><br>**럭키** | 어떤 종이든 1/64 확률로 색이 다른 빛나는 물고기가 나옵니다.<br>이미 가진 종이 또 들어오면 빛날 확률이 1/32로 오릅니다.<br>아직 안 빛난 종은 12번째로 들어올 때 꼭 럭키로 나옵니다.<br>빛난 뒤에 같은 종이 또 들어오면 1/8 확률로 빛이 한 단계 세집니다.<br>운이 없어도 빛난 뒤 같은 종이 4마리, 12마리, 25마리 더 들어오면 각각 2·3·4단계가 됩니다.<br>4단계가 가장 높은 단계입니다.<br><img src="docs/fish/plain_01.gif" alt="금붕어"> → <img src="docs/fish/lucky_01.gif" alt="럭키 금붕어"> |
+| <img src="docs/icons/gift.png" width="32" alt=""><br>**기념일 물고기** | 기념일 기간에 한 번만 활동해도 그 기념일의 물고기를 받습니다.<br>물고기는 해마다 바뀝니다.<br>지금 있는 기념일은 아래 기념일 목록에서 볼 수 있습니다.<br><img src="docs/fish/xmas.gif" alt="크리스마스 물고기"> |
 
-Which fish you get is deterministic. It comes from your GitHub user ID and the fish number, so you see the same tank on every refresh.
+어떤 물고기가 들어올지는 GitHub 계정마다 정해져 있어서 새로고침해도 바뀌지 않습니다.
 
-### Holiday events
+### 기념일 목록
 
-| Holiday | Dates | Fish |
+| 기념일 | 기간 | 물고기 |
 | --- | --- | --- |
-| Christmas | December 18–25 | A new fish every year |
+| 크리스마스 | 12월 18일~25일 | 해마다 다른 물고기 |
 
-Christmas is the only event for now. More holidays are on the way.
+지금은 크리스마스만 있고, 기념일은 앞으로 더 늘어날 예정입니다.
 
-## <img src="docs/icons/sec_book.png" width="24" align="absmiddle" alt=""> Collection and pinning
+## <img src="docs/icons/sec_book.png" width="24" align="absmiddle" alt=""> 도감과 골라 넣기
 
-There are 49 species right now: ★ 10, ★★ 13, ★★★ 21 and Legendary 5. More species will be added over time. Species you haven't caught yet appear as silhouettes.
+물고기는 지금 모두 49종입니다(★ 10, ★★ 13, ★★★ 21, 전설 5).\
+도감은 앞으로도 계속 늘어날 예정입니다.\
+아직 못 만난 종은 그림자로 보입니다.
 
 ```md
 ![My Collection](https://github-readme-aquarium.sehyeoncho.workers.dev/collection?username=YOUR_ID)
 ```
 
-<img alt="Collection card" src="docs/dex_day.png" width="744">
+<img alt="도감 카드" src="docs/dex_day.png" width="744">
 
-### Pin your favorites
+### 원하는 물고기 고정하기
 
-Add `pin` with collection numbers to show those fish first. The remaining slots are filled automatically.
+어항에 꼭 두고 싶은 물고기가 있다면 주소에 도감 번호를 `pin`으로 붙입니다.\
+나머지 칸은 자동으로 채워집니다.
 
 ```md
-![GitHub Aquarium](https://github-readme-aquarium.sehyeoncho.workers.dev/aquarium?username=YOUR_ID&pin=1,4,5)
+![My Aquarium](https://github-readme-aquarium.sehyeoncho.workers.dev/aquarium?username=YOUR_ID&pin=1,4,5)
 ```
 
-Your buddy is #0, so add `pin=0` to always keep it in your tank.
-The [picker](https://github-readme-aquarium.sehyeoncho.workers.dev/pick) makes this easy: enter your username, select fish from your collection and copy the generated Markdown. It's available in English and Korean.
+단짝은 도감 0번이라서, 단짝을 늘 어항에 두려면 `pin=0`을 넣으면 됩니다.\
+[고르기 페이지](https://github-readme-aquarium.sehyeoncho.workers.dev/pick)에서는 도감을 보면서 쉽게 고를 수 있습니다.\
+아이디를 넣고 물고기를 누르면 README에 붙일 줄이 바로 만들어집니다.
 
-## <img src="docs/icons/sec_tank.png" width="24" align="absmiddle" alt=""> Tank and water
+## <img src="docs/icons/sec_tank.png" width="24" align="absmiddle" alt=""> 어항 등급과 수질
 
-Your tank grows as your contributions add up, and the water gets clearer the more often you contribute.
+활동이 쌓일수록 어항이 커지고, 최근에 자주 활동할수록 물이 맑아집니다.
 
-<img alt="Tank sizes" src="docs/tiers.png" width="1000">
+<img alt="작은 어항부터 바다까지 등급별 어항" src="docs/tiers.png" width="1000">
 
-| Tank | Total contributions | Fish slots |
+| 어항 | 누적 활동 | 칸 |
 | --- | --- | --- |
-| Fishbowl | 0 – 199 | 8 |
-| Tank | 200 – 999 | 10 |
-| Aquarium | 1,000 – 2,999 | 12 |
-| Ocean | 3,000+ | 14 |
+| 작은 어항 | 0 ~ 199 | 8 |
+| 수조 | 200 ~ 999 | 10 |
+| 대형 수족관 | 1,000 ~ 2,999 | 12 |
+| 바다 | 3,000 ~ | 14 |
 
-| Water | Active days in the last 30 days |
+| 수질 | 최근 30일 중 활동한 날 |
 | --- | --- |
-| Clear | 20+ |
-| Normal | 5 – 19 |
-| Murky | 0 – 4 |
+| 맑음 | 20일 이상 |
+| 보통 | 5 ~ 19일 |
+| 탁함 | 0 ~ 4일 |
 
-Stars, followers, merged PRs and other stats add decorations to your tank, such as coral, a treasure chest or garden eels.
+스타, 팔로워, 머지된 PR 같은 기록이 쌓이면 어항 바닥에 장식이 늘어납니다.
 
-## <img src="docs/icons/sec_gear.png" width="24" align="absmiddle" alt=""> Options
+## <img src="docs/icons/sec_gear.png" width="24" align="absmiddle" alt=""> 옵션
 
-Customize the card with URL parameters.
-
-| Parameter | Description | Default |
+| 옵션 | 기본값 | 설명 |
 | --- | --- | --- |
-| `username` | Your GitHub username (required) | |
-| `theme` | `day`, `night` or `auto` (night from 6 PM to 6 AM) | `auto` |
-| `tz` | IANA time zone, e.g. `America/New_York`. Used for streaks and `theme=auto` | `UTC` |
-| `scale` | `2` (496px), `3` (744px) or `4` (992px) | `2` |
-| `pin` | Collection numbers to show first, e.g. `1,4,5`. Use `1:2` to also set that fish's Lucky level | |
-| `lucky` | Show Lucky fish at a lower level (`1`–`4`) | Highest earned level |
+| `username` | (필수) | GitHub 아이디 |
+| `theme` | `auto` | `day`, `night`, `auto`(저녁 6시~아침 6시는 밤) |
+| `tz` | `UTC` | 시간대, 예: `Asia/Seoul`. 연속 활동과 밤 판정에 씁니다 |
+| `scale` | `2` | `2`(496px), `3`(744px), `4`(992px) |
+| `pin` | 없음 | 먼저 넣을 도감 번호, 예: `1,4,5`. `1:2`는 빛 단계까지 고릅니다 |
+| `lucky` | 얻은 단계 | 럭키 빛 단계를 낮춰서 보여 줍니다(`1`~`4`) |
 
-`/collection` supports `theme`, `tz` and `scale` as well.
+`/collection`도 `theme`, `tz`, `scale`을 똑같이 받습니다.
 
-## <img src="docs/icons/sec_cup.png" width="24" align="absmiddle" alt=""> Achievements
+## <img src="docs/icons/sec_cup.png" width="24" align="absmiddle" alt=""> 업적
 
-Each achievement unlocks its own fish. There are 22 listed below, plus 4 hidden ones that are revealed when you unlock them. More achievements will be added over time.
+업적을 달성하면 그 업적의 물고기가 해금됩니다.\
+아래 22개 외에 비밀 업적도 4개 있습니다.\
+업적은 앞으로도 계속 추가될 예정입니다.
 
 <img src="docs/icons/badge_3.png" height="27" alt="★★★">
 
 <table>
   <tr>
-    <td align="center" width="25%"><img src="docs/fish/45.gif" alt="Shrimp"><br><b>Shrimp</b><br><sub>7-day streak</sub></td>
-    <td align="center" width="25%"><img src="docs/fish/25.gif" alt="Lanternfish"><br><b>Lanternfish</b><br><sub>30-day streak</sub></td>
-    <td align="center" width="25%"><img src="docs/fish/37.gif" alt="Salmon"><br><b>Salmon</b><br><sub>50-day streak</sub></td>
-    <td align="center" width="25%"><img src="docs/fish/46.gif" alt="Nautilus"><br><b>Nautilus</b><br><sub>100 active days</sub></td>
+    <td align="center" width="25%"><img src="docs/fish/45.gif" alt="작은 새우"><br><b>작은 새우</b><br><sub>7일 연속 활동</sub></td>
+    <td align="center" width="25%"><img src="docs/fish/25.gif" alt="랜턴피시"><br><b>랜턴피시</b><br><sub>30일 연속 활동</sub></td>
+    <td align="center" width="25%"><img src="docs/fish/37.gif" alt="연어"><br><b>연어</b><br><sub>50일 연속 활동</sub></td>
+    <td align="center" width="25%"><img src="docs/fish/46.gif" alt="앵무조개"><br><b>앵무조개</b><br><sub>활동한 날 100일</sub></td>
   </tr>
   <tr>
-    <td align="center" width="25%"><img src="docs/fish/32.gif" alt="Turtle"><br><b>Turtle</b><br><sub>365 active days</sub></td>
-    <td align="center" width="25%"><img src="docs/fish/13.gif" alt="Discus"><br><b>Discus</b><br><sub>52 weekend days</sub></td>
-    <td align="center" width="25%"><img src="docs/fish/38.gif" alt="Cleaner wrasse"><br><b>Cleaner wrasse</b><br><sub>Active 12 weeks in a row</sub></td>
-    <td align="center" width="25%"><img src="docs/fish/24.gif" alt="Small shark"><br><b>Small shark</b><br><sub>30 contributions in a day</sub></td>
+    <td align="center" width="25%"><img src="docs/fish/32.gif" alt="거북이"><br><b>거북이</b><br><sub>활동한 날 365일</sub></td>
+    <td align="center" width="25%"><img src="docs/fish/13.gif" alt="디스커스"><br><b>디스커스</b><br><sub>주말에 활동한 날 52일</sub></td>
+    <td align="center" width="25%"><img src="docs/fish/38.gif" alt="청소 놀래기"><br><b>청소 놀래기</b><br><sub>12주 연속 매주 활동</sub></td>
+    <td align="center" width="25%"><img src="docs/fish/24.gif" alt="작은 상어"><br><b>작은 상어</b><br><sub>하루 활동 30번</sub></td>
   </tr>
   <tr>
-    <td align="center" width="25%"><img src="docs/fish/39.gif" alt="Flying fish"><br><b>Flying fish</b><br><sub>100 contributions in a week</sub></td>
-    <td align="center" width="25%"><img src="docs/fish/18.gif" alt="Golden carp"><br><b>Golden carp</b><br><sub>500 contributions in a year</sub></td>
-    <td align="center" width="25%"><img src="docs/fish/40.gif" alt="Sturgeon"><br><b>Sturgeon</b><br><sub>1,000 contributions in total</sub></td>
-    <td align="center" width="25%"><img src="docs/fish/41.gif" alt="Goby"><br><b>Goby</b><br><sub>First merged PR</sub></td>
+    <td align="center" width="25%"><img src="docs/fish/39.gif" alt="날치"><br><b>날치</b><br><sub>한 주 활동 100번</sub></td>
+    <td align="center" width="25%"><img src="docs/fish/18.gif" alt="황금 잉어"><br><b>황금 잉어</b><br><sub>한 해 활동 500번</sub></td>
+    <td align="center" width="25%"><img src="docs/fish/40.gif" alt="철갑상어"><br><b>철갑상어</b><br><sub>누적 활동 1,000번</sub></td>
+    <td align="center" width="25%"><img src="docs/fish/41.gif" alt="짝꿍 망둥어"><br><b>짝꿍 망둥어</b><br><sub>첫 PR 머지</sub></td>
   </tr>
   <tr>
-    <td align="center" width="25%"><img src="docs/fish/08.gif" alt="Sky betta"><br><b>Sky betta</b><br><sub>10 repositories created</sub></td>
-    <td align="center" width="25%"><img src="docs/fish/29.gif" alt="Pink jellyfish"><br><b>Pink jellyfish</b><br><sub>20 issues opened</sub></td>
-    <td align="center" width="25%"><img src="docs/fish/27.gif" alt="Golden angelfish"><br><b>Golden angelfish</b><br><sub>20 code reviews</sub></td>
-    <td align="center" width="25%"><img src="docs/fish/23.gif" alt="Baby manta"><br><b>Baby manta</b><br><sub>10 PRs merged into other people's repos</sub></td>
+    <td align="center" width="25%"><img src="docs/fish/08.gif" alt="하늘 베타"><br><b>하늘 베타</b><br><sub>새 저장소 10개 만들기</sub></td>
+    <td align="center" width="25%"><img src="docs/fish/29.gif" alt="분홍 해파리"><br><b>분홍 해파리</b><br><sub>이슈 20개 열기</sub></td>
+    <td align="center" width="25%"><img src="docs/fish/27.gif" alt="황금 엔젤"><br><b>황금 엔젤</b><br><sub>코드 리뷰 20번</sub></td>
+    <td align="center" width="25%"><img src="docs/fish/23.gif" alt="쥐가오리 새끼"><br><b>쥐가오리 새끼</b><br><sub>다른 사람 저장소에 PR 10개 머지</sub></td>
   </tr>
   <tr>
-    <td align="center" width="25%"><img src="docs/fish/47.gif" alt="Hermit crab"><br><b>Hermit crab</b><br><sub>Contributed to 5 other repos</sub></td>
+    <td align="center" width="25%"><img src="docs/fish/47.gif" alt="소라게"><br><b>소라게</b><br><sub>다른 사람 저장소 5곳에 기여</sub></td>
   </tr>
 </table>
 
-<img src="docs/icons/badge_legend.png" height="27" alt="Legendary">
+<img src="docs/icons/badge_legend.png" height="27" alt="전설">
 
 <table>
   <tr>
-    <td align="center" width="33%"><img src="docs/fish/34_shadow.png" alt="???"><br><b>Humpback whale</b><br><sub>100-day streak</sub></td>
-    <td align="center" width="33%"><img src="docs/fish/35_shadow.png" alt="???"><br><b>Great white shark</b><br><sub>1,000 contributions in a year</sub></td>
-    <td align="center" width="33%"><img src="docs/fish/36_shadow.png" alt="???"><br><b>Whale shark</b><br><sub>5,000 contributions in total</sub></td>
+    <td align="center" width="33%"><img src="docs/fish/34_shadow.png" alt="???"><br><b>혹등고래</b><br><sub>100일 연속 활동</sub></td>
+    <td align="center" width="33%"><img src="docs/fish/35_shadow.png" alt="???"><br><b>백상아리</b><br><sub>한 해 활동 1,000번</sub></td>
+    <td align="center" width="33%"><img src="docs/fish/36_shadow.png" alt="???"><br><b>고래상어</b><br><sub>누적 활동 5,000번</sub></td>
   </tr>
   <tr>
-    <td align="center" width="33%"><img src="docs/fish/43_shadow.png" alt="???"><br><b>Orca</b><br><sub>A contribution every day for a year</sub></td>
-    <td align="center" width="33%"><img src="docs/fish/49_shadow.png" alt="???"><br><b>Oarfish</b><br><sub>1,000 active days</sub></td>
+    <td align="center" width="33%"><img src="docs/fish/43_shadow.png" alt="???"><br><b>범고래</b><br><sub>한 해 365일 모두 활동</sub></td>
+    <td align="center" width="33%"><img src="docs/fish/49_shadow.png" alt="???"><br><b>산갈치</b><br><sub>활동한 날 1,000일</sub></td>
   </tr>
 </table>
 
-Legendary fish stay hidden until you unlock them.
+전설 물고기는 해금하기 전까지 그림자로만 보입니다.
 
-## <img src="docs/icons/sec_help.png" width="24" align="absmiddle" alt=""> FAQ
+## <img src="docs/icons/sec_help.png" width="24" align="absmiddle" alt=""> 자주 묻는 질문
 
 <details>
-<summary>Why hasn't my tank updated?</summary>
+<summary>어항이 바로 안 바뀝니다</summary>
 
-Images are cached for 6 hours, and GitHub also caches images in READMEs, so changes can take a few hours to show up.
+어항은 6시간마다 새로 그립니다.\
+GitHub도 이미지를 캐시해 두기 때문에 반영이 조금 더 늦을 수 있습니다.
 </details>
 
 <details>
-<summary>Do private contributions count?</summary>
+<summary>비공개 저장소 활동도 세나요?</summary>
 
-Yes, if "Include private contributions on my profile" is enabled in your GitHub settings. Only the numbers on your contribution graph are used. Repository names and code are never read. Turning this setting on or off changes your contribution count, so later fish may change too.
+프로필 설정에서 "Private contributions"를 켜 두면 셉니다.\
+저장소 이름이나 코드는 읽지 않습니다.\
+이 설정을 바꾸면 그 뒤에 나오는 물고기도 바뀔 수 있습니다.
 </details>
 
 <details>
-<summary>Can I get rare fish by making lots of small commits?</summary>
+<summary>커밋을 잘게 나눠서 많이 하면 희귀한 물고기가 나오나요?</summary>
 
-No. Contribution count only brings in ★ and ★★ fish and their Lucky variants. ★★★ and Legendary fish come from streaks and other achievements, not from raw contribution count.
+아니요, 활동 수로 나오는 물고기는 ★와 ★★, 그리고 이 둘의 럭키뿐입니다.\
+★★★와 전설은 연속 활동 같은 업적을 달성해야 해금됩니다.
 </details>
 
 <details>
-<summary>Will refreshing the page give me different fish?</summary>
+<summary>새로고침하면 다른 물고기가 나오나요?</summary>
 
-No. Each fish is based on your GitHub user ID and its number in your collection order. Changing your username doesn't affect it either.
+아니요, 들어오는 물고기는 GitHub 계정과 몇 번째 물고기인지로 정해져서 언제 봐도 같습니다.\
+GitHub 아이디를 바꿔도 그대로입니다.
 </details>
 
-## Deploy your own instance
+<details>
+<summary>내 서버에 따로 올려서 쓸 수 있나요?</summary>
 
-The public instance shares one GitHub token, so it can hit GitHub API rate limits when traffic is high. Running your own instance avoids that. It runs on the Cloudflare Workers free plan and needs a GitHub personal access token with no scopes.
+위 주소는 모두가 함께 쓰는 서버입니다.\
+사용자가 많으면 GitHub API 제한에 걸려 늦게 바뀔 수 있습니다.\
+그럴 때는 내 Cloudflare 계정에 같은 서버를 올려서 쓸 수 있습니다.\
+대부분은 위 주소를 그대로 쓰면 됩니다.
+
+Cloudflare Workers 무료 요금제로 돌아갑니다.\
+권한을 하나도 체크하지 않은 GitHub 토큰 하나만 있으면 됩니다.
 
 ```bash
 git clone https://github.com/SeHyeonCho/github-readme-aquarium
@@ -207,8 +225,9 @@ npx wrangler secret put GITHUB_TOKEN
 npx wrangler deploy
 ```
 
-Then replace `github-readme-aquarium.sehyeoncho.workers.dev` with your Worker's URL.
+올린 뒤 `github-readme-aquarium.sehyeoncho.workers.dev`를 내 서버 주소로 바꿉니다.
+</details>
 
-## <img src="docs/icons/sec_paper.png" width="24" align="absmiddle" alt=""> License
+## <img src="docs/icons/sec_paper.png" width="24" align="absmiddle" alt=""> 라이선스
 
 [MIT](LICENSE)
