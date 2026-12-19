@@ -3,6 +3,9 @@ import { createApp } from '../../src/app';
 import { GitHubError } from '../../src/github/client';
 import { PROFILES } from '../fixtures/snapshots';
 import type { Deps } from '../../src/routes/common';
+import { computeState } from '../../src/engine/state';
+import { FISH_SLOTS } from '../../src/content/thresholds';
+import { PICK_JS } from '../../src/pick/page';
 
 const NOW = Date.parse('2026-12-17T03:00:00Z'); // 12:00 in Seoul
 function deps(over: Partial<Deps> = {}): Deps {
@@ -86,6 +89,16 @@ describe('routes', () => {
     expect(en).toContain('lang="en"');
     expect(en).toContain('<input type="hidden" name="lang" value="en">');
     expect(en).toContain('lang=ko">한국어</a>');
+  });
+  it('pick: the pick limit follows the tank tier, and the preview waits for its button', async () => {
+    const html = await (await get(deps(), '/pick?username=sehyeon')).text();
+    const tier = computeState(PROFILES.student.snap, PROFILES.student.today).tank.tier as keyof typeof FISH_SLOTS;
+    const n = FISH_SLOTS[tier][0];
+    expect(html).toContain(`data-slots="${n}"`);
+    expect(html).toContain(`<b id="count">0</b>/${n}`);
+    expect(html).toContain(`어항에는 ${n}칸`);
+    expect(html).toContain('id="refresh"');
+    expect(PICK_JS).not.toMatch(/setTimeout/);
   });
   it('/ redirects to /pick', async () => {
     const r = await get(deps(), '/');

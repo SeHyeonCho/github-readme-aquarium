@@ -1,4 +1,5 @@
 // /pick: an HTML page to choose pinned fish. No storage: the choice lives only in the URL it builds.
+import { FISH_SLOTS } from '../content/thresholds';
 import { SPECIES as ART, EVENT_FISH } from '../assets/generated/species';
 import { BUDDY } from '../assets/generated/buddy';
 import { esc } from '../render/svg';
@@ -50,6 +51,7 @@ export function renderPickPage(opts: { lang: Lang; origin: string; login: string
   let body = `<form class="user" method="get" action="/pick"><input name="username" value="${loginAttr}" placeholder="${T.user}" aria-label="${T.user}" autocomplete="off" required>`
     + (opts.lang === 'en' ? '<input type="hidden" name="lang" value="en">' : '') + `<button class="primary">${T.go}</button></form>`;
   if (opts.error) body += `<p class="err">${opts.error === 'notFound' ? T.notFound : T.outage}</p>`;
+  const slots = opts.state ? FISH_SLOTS[opts.state.tank.tier as keyof typeof FISH_SLOTS][0] : 0;
   if (opts.state && opts.login) {
     const cells = pickCells(opts.state);
     const star = (r: number, kind: string) => (kind === 'event' ? '🎄' : r === 4 ? '👑' : '★'.repeat(Math.max(1, r)));
@@ -59,30 +61,33 @@ export function renderPickPage(opts: { lang: Lang; origin: string; login: string
       const frameW = w * k;
       const meta = c.kind === 'buddy' ? `♥ ×1` : `${c.kind === 'achievement' ? '🏆 ' : ''}${star(c.rar, c.kind)} ×${c.count}`;
       const title = c.kind === 'buddy' ? `${T.buddy} ${esc(opts.state!.buddy.name)}` : c.kind === 'achievement' ? T.trophy : c.kind === 'event' ? T.event : '';
-      return `<button type="button" class="cell" aria-pressed="false" data-ref="${c.ref}" data-lucky="${c.lucky}" title="${title}">`
+      return `<button type="button" class="cell" aria-pressed="false" data-ref="${c.ref}" data-lucky="${c.lucky}" data-cost="${c.rar === 4 ? 3 : 1}" title="${title}">`
         + `<span class="no">${c.ref === '0' ? '#0' : '#' + c.ref}</span><span class="order"></span>`
         + `<div class="art"><span style="width:${frameW}px;height:${h * k}px;background-image:url(data:image/png;base64,${b64});background-size:auto ${h * k}px"></span></div>`
         + `<div class="meta">${meta}${c.lucky ? ` <span class="lucky">✦${c.lucky}</span>` : ''}</div></button>`;
     }).join('') + `</div>`;
     if (cells.length <= 1) body += `<p>${T.none}</p>`;
-    body += `<div class="opts"><span>${T.picked}: <b id="count">0</b>/14</span><button type="button" id="clear">${T.clear}</button>`
+    body += `<div class="opts"><span>${T.picked}: <b id="count">0</b>/${slots}</span><button type="button" id="clear">${T.clear}</button>`
       + `<label>${T.theme} <select id="theme"><option value="auto">${T.auto}</option><option value="day">${T.day}</option><option value="night">${T.night}</option></select></label>`
       + `<label>${T.size} <select id="scale"><option value="2">2×</option><option value="3">3×</option><option value="4">4×</option></select></label>`
       + `<label>${T.luckyCap} <select id="lucky"><option value="">${T.luckyAll}</option><option>1</option><option>2</option><option>3</option><option>4</option></select></label></div>`
-      + `<div class="preview"><div>${T.preview}</div><img id="preview" alt="" width="496" height="272" src="/aquarium?username=${loginAttr}"></div>`
+      + `<div class="preview"><div>${T.preview} <button type="button" id="refresh">${T.previewBtn}</button></div><img id="preview" alt="" width="496" height="272" src="/aquarium?username=${loginAttr}"></div>`
       + `<p>${T.markdown}</p><textarea id="md" readonly></textarea><p><button type="button" id="copy" data-done="${T.copied}">${T.copy}</button></p>`;
   }
   return `<!doctype html><html lang="${opts.lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">`
-    + `<title>${T.title}</title><style>${CSS}</style></head><body><main data-origin="${esc(opts.origin)}" data-login="${loginAttr}">`
-    + `<h1>${T.title}</h1><p class="lead">${T.lead} <a href="/pick?${opts.login ? `username=${loginAttr}&amp;` : ''}lang=${other}">${other === 'ko' ? '한국어' : 'English'}</a></p>${body}</main>`
+    + `<title>${T.title}</title><style>${CSS}</style></head><body><main data-origin="${esc(opts.origin)}" data-login="${loginAttr}" data-slots="${slots}">`
+    + `<h1>${T.title}</h1><p class="lead">${slots ? T.leadN.replace('{n}', String(slots)) : T.lead} <a href="/pick?${opts.login ? `username=${loginAttr}&amp;` : ''}lang=${other}">${other === 'ko' ? '한국어' : 'English'}</a></p>${body}</main>`
     + `<script src="/pick.js" defer></script></body></html>`;
 }
 
-/** Served at /pick.js. Builds the pin list, the preview URL (debounced 0.5s) and the README line. */
+/** Served at /pick.js. Builds the pin list (up to the tank's spaces), the README line, and the preview on Update preview only. */
 export const PICK_JS = `(() => {
   const main = document.querySelector('main'); const grid = document.getElementById('grid'); if (!grid) return;
   const origin = main.dataset.origin, login = main.dataset.login;
   const pins = []; const $ = (id) => document.getElementById(id);
+  const slots = Number(main.dataset.slots) || 14;
+  const cost = (r) => Number((grid.querySelector('.cell[data-ref="' + r + '"]') || {}).dataset?.cost || 1);
+  const used = () => pins.reduce((s, r) => s + cost(r), 0);
   function url(base) {
     const p = new URLSearchParams({ username: login });
     const th = $('theme').value, sc = $('scale').value, lk = $('lucky').value;
@@ -92,27 +97,31 @@ export const PICK_JS = `(() => {
     if (lk) p.set('lucky', lk);
     return base + '/aquarium?' + p.toString().replace(/%2C/g, ',');
   }
-  let timer = 0;
+  let shown = '';
+  function refresh() { const u = url(''); shown = u; $('preview').src = u; $('refresh').classList.remove('primary'); }
   function update() {
     grid.querySelectorAll('.cell').forEach((c) => {
       const i = pins.indexOf(c.dataset.ref);
       c.setAttribute('aria-pressed', i >= 0 ? 'true' : 'false');
       c.querySelector('.order').textContent = i >= 0 ? String(i + 1) : '';
     });
-    $('count').textContent = String(pins.length);
+    $('count').textContent = String(used());
     $('md').value = '[![My GitHub aquarium](' + url(origin) + ')](' + origin + '/pick?username=' + login + ')';
-    clearTimeout(timer); timer = setTimeout(() => { $('preview').src = url(''); }, 500);
+    // The tank picture is only fetched on Update preview, so picking costs no requests; the button lights up when stale.
+    $('refresh').classList.toggle('primary', url('') !== shown);
   }
   grid.addEventListener('click', (e) => {
     const c = e.target.closest('.cell'); if (!c) return;
     const r = c.dataset.ref, i = pins.indexOf(r);
-    if (i >= 0) pins.splice(i, 1); else if (pins.length < 14) pins.push(r);
+    if (i >= 0) pins.splice(i, 1); else if (used() + Number(c.dataset.cost || 1) <= slots) pins.push(r);
     update();
   });
   ['theme', 'scale', 'lucky'].forEach((id) => $(id).addEventListener('change', update));
   $('clear').addEventListener('click', () => { pins.length = 0; update(); });
+  $('refresh').addEventListener('click', refresh);
   $('copy').addEventListener('click', async (e) => {
     try { await navigator.clipboard.writeText($('md').value); e.target.textContent = e.target.dataset.done; } catch { $('md').select(); }
   });
+  shown = url('');
   update();
 })();`;
