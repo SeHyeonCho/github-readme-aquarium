@@ -46,7 +46,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .slots{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:8px}
 @media (min-width:900px){.slots{grid-template-columns:repeat(var(--n),minmax(0,1fr))}}
 .slot{position:relative;height:88px;border-radius:10px;background:rgba(255,255,255,.55);border:2px dashed #7fa3bb;display:flex;align-items:center;justify-content:center}
-.slot.auto{border-style:dotted;color:#5d7891;font-size:12px}.slot.on{background:#fff;border:2px solid #17324a}.slot.wide{grid-column:span 3}
+.slot.auto{border-style:dotted;color:#3e5a72;font-size:12px}.slot.on{background:#fff;border:2px solid #17324a}.slot.wide{grid-column:span 3}
 .slot .ord{position:absolute;left:6px;top:3px;font-size:12px;font-weight:800}.slot .lab{position:absolute;bottom:3px;font-size:11px;color:#46607a}
 .slot .x{position:absolute;right:3px;top:3px;width:26px;height:26px;border-radius:7px;border:0;background:#e3eef4;font-size:14px;font-weight:800;line-height:1;padding:0}
 .sand{height:10px;margin-top:12px;border-radius:6px;background:#e9d8a6}
@@ -58,28 +58,32 @@ button{font:inherit;color:inherit;cursor:pointer}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 12px}
 .chip{font-size:14px;font-weight:600;border:2px solid #c9dae5;background:#fff;border-radius:999px;padding:4px 14px;min-height:36px}
 .chip[aria-pressed=true]{background:#17324a;border-color:#17324a;color:#fff}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px}
-.df{background:#f6fafc;border:2px solid #d6e3eb;border-radius:10px;min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px 2px}
-.df:hover{border-color:#9db4c4}.df[aria-pressed=true]{opacity:.4}.df[hidden]{display:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.df{position:relative;min-width:0;background:#f6fafc;border:2px solid #d6e3eb;border-radius:10px;min-height:104px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:22px 4px 6px}
+.df:hover{border-color:#9db4c4}.df[hidden]{display:none}
+.df .no{position:absolute;left:7px;top:4px;font-size:12px;font-weight:700;color:#46607a}
+.df .chk{position:absolute;right:4px;top:4px;display:none;height:20px;min-width:20px;padding:0 6px;border-radius:10px;background:#17324a;color:#fff;font-size:11px;font-weight:800;line-height:20px}
+.df[aria-pressed=true]{border:3px solid #dd6a00;background:#fff1e0;padding:21px 3px 5px}.df[aria-pressed=true] .no{left:6px;top:3px}.df[aria-pressed=true] .chk{display:block;right:3px;top:3px}
 .art{height:40px;display:flex;align-items:center;justify-content:center}.spr{display:block;image-rendering:pixelated;background-repeat:no-repeat}
-.meta{font-size:11px;color:#46607a;white-space:nowrap}.lucky{color:#a77b00;font-weight:700}
+.meta{display:flex;flex-direction:column;align-items:center;max-width:100%;font-size:12px;line-height:1.35;color:#46607a}.meta>span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lucky{color:#8a6500;font-weight:700}
 .side{display:grid;gap:14px}
-.big{width:100%;font-weight:800;font-size:16px;border-radius:12px;min-height:52px;border:2px solid #9db4c4;background:#fff;margin-top:12px}.big.stale{border-color:#f07f1f;background:#f07f1f;color:#fff}
+.big{width:100%;font-weight:800;font-size:16px;border-radius:12px;min-height:52px;border:2px solid #9db4c4;background:#fff;margin-top:12px}.big.stale{border-color:#f07f1f;background:#f07f1f;color:#17324a}
 .pv{display:block;width:100%;height:auto;border-radius:8px;margin-top:12px;image-rendering:pixelated;background:#cfe9f4}
 fieldset{border:0;padding:0;margin:12px 0 0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}legend{float:left;font-weight:600;padding:0}
 .seg{display:flex;border:2px solid #9db4c4;border-radius:10px;overflow:hidden}
 .seg label{position:relative}.seg input{position:absolute;opacity:0;inset:0;margin:0}
 .seg span{display:block;font-size:14px;padding:7px 11px;min-height:38px;line-height:24px}.seg label+label span{border-left:2px solid #9db4c4}
 .seg input:checked+span{background:#17324a;color:#fff;font-weight:700}.seg input:focus-visible+span{outline:3px solid #f07f1f;outline-offset:-3px}
-textarea{width:100%;height:88px;resize:vertical;margin:10px 0;background:#17324a;color:#dbeaf3;border:0;border-radius:10px;padding:10px 12px;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace}
+textarea{width:100%;height:132px;resize:vertical;margin:10px 0;background:#17324a;color:#dbeaf3;border:0;border-radius:10px;padding:10px 12px;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace}
 .copyrow{display:flex;align-items:center;gap:10px}.copyrow span{font-size:13px;color:#46607a}
 .empty{color:#46607a;margin:12px 0 0}
-@media (prefers-color-scheme:dark){.err{background:#3a1c1c;border-color:#7a3a36;color:#ffd7d2}
+.dock{display:none}@media (max-width:900px){main{padding-bottom:96px}.dock{display:flex;gap:8px;align-items:center;position:fixed;left:50%;bottom:14px;transform:translateX(-50%);background:#17324a;color:#fff;border-radius:999px;padding:10px 18px;font-weight:700;text-decoration:none;box-shadow:0 2px 0 #0b1a27;white-space:nowrap;z-index:5}}
+@media (prefers-color-scheme:dark){.err{background:#3a1c1c;border-color:#7a3a36;color:#ffd7d2}.dock{background:#e3eef5;color:#0f1b26;box-shadow:none}
 body{background:#0f1b26;color:#e3eef5}a{color:#8cc4ea}.top .sub,.top .intro,.hint,.meta,.dex-head span,.slot .lab,.copyrow span,.empty{color:#a9bfcf}
 form.user input,.btn,.chip,.big,.seg span{background:#162430;border-color:#3b5568;color:#e3eef5}.btn.go{background:#e3eef5;border-color:#e3eef5;color:#0f1b26}
 .tank{background:#12324a;border-color:#6f93ad}.slot{background:rgba(255,255,255,.05);border-color:#4d6d85}.slot.auto{color:#9db7c9}.slot.on{background:#1d3040;border-color:#cfe3ef}
 .slot .x{background:#2a4053}.tank-head .btn{background:#162430}.sand{background:#6b5a33}.msg{color:#ffc27a}
-.card{background:#162430;border-color:#2c4254}.df{background:#1b2c3a;border-color:#2c4254}.chip[aria-pressed=true],.seg input:checked+span{background:#e3eef5;border-color:#e3eef5;color:#0f1b26}
+.card{background:#162430;border-color:#2c4254}.df{background:#1b2c3a;border-color:#2c4254}.df .no{color:#a9bfcf}.df[aria-pressed=true]{background:#3a2716;border-color:#ff9d4a}.df .chk{background:#ff9d4a;color:#0f1b26}.big.stale{background:#ff9d4a;border-color:#ff9d4a;color:#0f1b26}.chip[aria-pressed=true],.seg input:checked+span{background:#e3eef5;border-color:#e3eef5;color:#0f1b26}
 .seg,.seg label+label span{border-color:#3b5568}.lucky{color:#f0c64a}textarea{background:#0a141c}.pv{background:#12324a}}`;
 
 export function renderPickPage(opts: { lang: Lang; origin: string; login: string | null; state: AquariumState | null; error: 'notFound' | 'outage' | null }): string {
@@ -105,13 +109,13 @@ export function renderPickPage(opts: { lang: Lang; origin: string; login: string
     const group = (c: PickCell) => (c.kind === 'achievement' || c.kind === 'event' ? 'special' : c.kind === 'buddy' || c.rar === 1 ? 'r1' : c.rar === 2 ? 'r2' : 'other');
     const dex = cells.map((c) => {
       const [w, h, b64] = c.img;
-      const k = Math.max(1, Math.min(3, Math.floor(Math.min(64 / w, 36 / h))));
+      const k = Math.max(1, Math.min(3, Math.floor(Math.min(76 / w, 36 / h))));
       const label = c.kind === 'buddy' ? `${T.buddy} ${esc(state.buddy.name)}` : `#${c.ref}`;
-      const meta = c.kind === 'buddy' ? '♥ ×1' : `${c.kind === 'achievement' ? '🏆 ' : ''}${star(c.rar, c.kind)} ×${c.count}`;
+      const rarity = c.kind === 'buddy' ? `♥ ${T.buddy}` : `${c.kind === 'achievement' ? '🏆' : ''}${star(c.rar, c.kind)}`;
       const title = c.kind === 'buddy' ? label : c.kind === 'achievement' ? `#${c.ref} ${T.trophy}` : c.kind === 'event' ? `#${c.ref} ${T.event}` : `#${c.ref}`;
-      return `<button type="button" class="df" aria-pressed="false" data-ref="${c.ref}" data-cost="${c.rar === 4 ? 3 : 1}" data-g="${group(c)}" data-lucky="${c.lucky}" data-label="${c.kind === 'buddy' ? T.buddy : '#' + c.ref}" title="${title}">`
-        + `<span class="art"><span class="spr" style="width:${w * k}px;height:${h * k}px;background-image:url(data:image/png;base64,${b64});background-size:auto ${h * k}px"></span></span>`
-        + `<span class="meta">${c.kind === 'buddy' ? '#0' : '#' + c.ref} ${meta}${c.lucky ? ` <span class="lucky">✦${c.lucky}</span>` : ''}</span></button>`;
+      return `<button type="button" class="df" aria-pressed="false" data-ref="${c.ref}" data-cost="${c.rar === 4 ? 3 : 1}" data-g="${group(c)}" data-lucky="${c.lucky}" data-label="${c.kind === 'buddy' ? T.buddy : '#' + c.ref}" title="${title}" aria-label="${title}, ${rarity} ×${c.count}${c.lucky ? `, ✦${c.lucky}` : ''}">`
+        + `<span class="no">#${c.ref}</span><span class="chk" aria-hidden="true"></span><span class="art"><span class="spr" style="width:${w * k}px;height:${h * k}px;background-image:url(data:image/png;base64,${b64});background-size:auto ${h * k}px"></span></span>`
+        + `<span class="meta"><span>${rarity}</span><span>×${c.count}${c.lucky ? ` <span class="lucky">✦${c.lucky}</span>` : ''}</span></span></button>`;
     }).join('');
     const counts = { r1: 0, r2: 0, special: 0, lucky: 0 };
     for (const c of cells) { const g = group(c); if (g in counts) counts[g as 'r1']++; if (c.lucky) counts.lucky++; }
@@ -121,7 +125,7 @@ export function renderPickPage(opts: { lang: Lang; origin: string; login: string
     const autoSlots = Array.from({ length: slots }, () => `<li class="slot auto">${T.auto}</li>`).join('');
     const seg = (name: string, legend: string, items: [string, string][]) => `<fieldset><legend>${legend}</legend><div class="seg">`
       + items.map(([v, t], i) => `<label><input type="radio" name="${name}" value="${v}"${i === 0 ? ' checked' : ''}><span>${t}</span></label>`).join('') + `</div></fieldset>`;
-    body += `<section class="tank" aria-labelledby="tank-h"><div class="tank-head"><h2 id="tank-h">${T.tank}</h2>`
+    body += `<section class="tank" id="tank" aria-labelledby="tank-h"><div class="tank-head"><h2 id="tank-h">${T.tank}</h2>`
       + `<span class="cnt" id="count" aria-live="polite">${fill(T.count, { used: 0, n: slots })}</span><button type="button" class="btn" id="clear">${T.clear}</button></div>`
       + `<ol class="slots" id="slots" style="--n:${slots}">${autoSlots}</ol><div class="sand"></div>`
       + `<p class="hint">${T.tankHint}</p><p class="msg" id="msg" role="status" aria-live="polite"></p></section>`
@@ -138,7 +142,8 @@ export function renderPickPage(opts: { lang: Lang; origin: string; login: string
       + seg('scale', T.size, [['2', '2×'], ['3', '3×'], ['4', '4×']])
       + seg('lucky', T.luckyCap, [['', T.luckyAll], ['1', '1'], ['2', '2'], ['3', '3'], ['4', '4']]) + `</section>`
       + `<section class="card"><h2><label for="md">${T.markdown}</label></h2><textarea id="md" readonly></textarea>`
-      + `<div class="copyrow"><button type="button" class="btn go" id="copy">${T.copy}</button><span id="copymsg" role="status" aria-live="polite"></span></div></section></aside></div>`;
+      + `<div class="copyrow"><button type="button" class="btn go" id="copy">${T.copy}</button><span id="copymsg" role="status" aria-live="polite"></span></div></section></aside></div>`
+      + `<a class="dock" href="#tank">${T.tank} <span id="dockn">${fill(T.count, { used: 0, n: slots })}</span></a>`;
   }
   const data = loaded
     ? ` data-origin="${esc(opts.origin)}" data-login="${loginAttr}" data-slots="${slots}" data-lang="${opts.lang}" data-t="${esc(JSON.stringify({ count: T.count, auto: T.auto, remove: T.remove, full: T.full, noRoom: T.noRoom, copied: T.copied, copyFail: T.copyFail, mdAlt: T.mdAlt }))}"`
@@ -185,9 +190,9 @@ export const PICK_JS = `(() => {
     for (let i = used(); i < slots; i++) { const li = document.createElement('li'); li.className = 'slot auto'; li.textContent = T.auto; ol.append(li); }
   }
   function update() {
-    grid.querySelectorAll('.df').forEach((c) => c.setAttribute('aria-pressed', pins.includes(c.dataset.ref) ? 'true' : 'false'));
+    grid.querySelectorAll('.df').forEach((c) => { const i = pins.indexOf(c.dataset.ref); c.setAttribute('aria-pressed', i >= 0 ? 'true' : 'false'); c.querySelector('.chk').textContent = i >= 0 ? '✓' + (i + 1) : ''; });
     drawSlots();
-    $('count').textContent = fill(T.count, { used: used(), n: slots });
+    $('count').textContent = $('dockn').textContent = fill(T.count, { used: used(), n: slots });
     const back = origin + '/pick?username=' + login + (main.dataset.lang === 'en' ? '&lang=en' : '');
     $('md').value = '[![' + T.mdAlt + '](' + url(origin) + ')](' + back + ')';
     const stale = url('') !== shown;
