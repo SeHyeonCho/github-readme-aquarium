@@ -95,14 +95,17 @@ describe('routes', () => {
     const tier = computeState(PROFILES.student.snap, PROFILES.student.today).tank.tier as keyof typeof FISH_SLOTS;
     const n = FISH_SLOTS[tier][0];
     expect(html).toContain(`data-slots="${n}"`);
-    expect(html).toContain(`<b id="count">0</b>/${n}`);
-    expect(html).toContain(`어항에는 ${n}칸`);
+    expect(html).toContain(`0 / ${n}칸`);
+    expect(html.match(/<li class="slot auto">/g)?.length).toBe(n);
     expect(html).toContain('id="refresh"');
+    expect(html).not.toContain('src="/aquarium?username=sehyeon&');
     expect(PICK_JS).not.toMatch(/setTimeout/);
   });
   it('pick: an unknown username shows a readable error in light and dark mode', async () => {
     const html = await (await get(deps({ getSnapshot: async () => { throw new GitHubError({ kind: 'not-found' }); } }), '/pick?username=nosuchuser')).text();
-    expect(html).toContain('<p class="err" role="alert">');
+    expect(html).toContain('<p class="err" id="err" role="alert">');
+    expect(html).toContain("'nosuchuser' 아이디를 찾지 못했습니다");
+    expect(html).toContain('aria-invalid="true" aria-describedby="err"');
     // The dark theme sets light body text, so the error box needs its own dark background and text colour.
     expect(html).toMatch(/prefers-color-scheme:dark\)\{[^@]*\.err\{background:#3a1c1c[^}]*color:#ffd7d2/);
     expect(html).toMatch(/\.err\{[^}]*color:#8a1f17/);

@@ -3,7 +3,7 @@ import { FISH_SLOTS } from '../content/thresholds';
 import { SPECIES as ART, EVENT_FISH } from '../assets/generated/species';
 import { BUDDY } from '../assets/generated/buddy';
 import { esc } from '../render/svg';
-import { TEXT, type Lang } from './i18n';
+import { TEXT, fill, type Lang } from './i18n';
 import type { AquariumState } from '../engine/state';
 
 export interface PickCell { ref: string; img: [number, number, string]; rar: number; count: number; lucky: number; kind: 'buddy' | 'gacha' | 'achievement' | 'event' }
@@ -26,101 +26,204 @@ export function pickCells(state: AquariumState): PickCell[] {
   return cells;
 }
 
-const CSS = `body{font:15px/1.5 system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;margin:0;background:#f6fafc;color:#1e2c36}
-main{max-width:760px;margin:0 auto;padding:20px 16px 48px}h1{font-size:22px;margin:0 0 4px}p.lead{color:#5a6e7c;margin:0 0 16px}
-form.user{display:flex;gap:8px;margin:0 0 16px}form.user input{flex:1;padding:8px 10px;border:1px solid #c6d6e0;border-radius:8px;font:inherit}
-button{font:inherit;border:1px solid #c6d6e0;background:#fff;border-radius:8px;padding:7px 12px;cursor:pointer}button.primary{background:#38a4d6;border-color:#38a4d6;color:#fff}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;margin:12px 0}
-.cell{position:relative;background:#eaf2f7;border:2px solid transparent;border-radius:10px;padding:8px 4px 6px;text-align:center}
-.cell[aria-pressed=true]{border-color:#d6961e;background:#fff7e6}.cell .no{position:absolute;left:6px;top:4px;font-size:11px;color:#708492}
-.cell .order{position:absolute;right:6px;top:4px;font-size:11px;font-weight:700;color:#d6961e}
-.cell .art{height:42px;display:flex;align-items:center;justify-content:center}.cell .art span{display:block;image-rendering:pixelated;background-repeat:no-repeat}
-.cell .meta{font-size:12px;color:#465664;margin-top:4px;white-space:nowrap}.lucky{color:#e2a01e}
-.opts{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:8px 0 16px}.opts label{display:flex;gap:6px;align-items:center}
-select{font:inherit;padding:4px 6px;border-radius:6px;border:1px solid #c6d6e0}
-.preview{background:#fff;border:1px solid #e2ecf2;border-radius:10px;padding:10px;text-align:center}.preview img{max-width:100%;image-rendering:pixelated}
-textarea{width:100%;box-sizing:border-box;font:13px ui-monospace,SFMono-Regular,Menlo,monospace;padding:8px;border-radius:8px;border:1px solid #c6d6e0;height:64px}
-.err{background:#fff1f0;border:1px solid #f3c2bd;border-radius:8px;padding:10px;color:#8a1f17;font-weight:600}
-@media (prefers-color-scheme:dark){body{background:#101a24;color:#e6eef4}.err{background:#3a1c1c;border-color:#7a3a36;color:#ffd7d2}.cell{background:#1c2a38}.cell[aria-pressed=true]{background:#2c2614}
-button,form.user input,select,textarea{background:#16222e;color:#e6eef4;border-color:#34485a}.preview{background:#16222e;border-color:#34485a}.cell .meta{color:#b8c8d4}}`;
+// Layout C (picked 12-20): the tank's spaces sit on top like an inventory, the collection below fills them,
+// and a side column holds the preview button, style options and the README line.
+const CSS = `*{box-sizing:border-box}
+body{font:15px/1.55 system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;margin:0;background:#eef5f8;color:#17324a;font-variant-numeric:tabular-nums}
+a{color:#1f5f8b}main{max-width:1180px;margin:0 auto;padding:28px 20px 56px}
+:focus-visible{outline:3px solid #f07f1f;outline-offset:2px}
+.top{display:flex;align-items:flex-start;gap:16px;margin-bottom:16px}.top h1{margin:0;font-size:28px;font-weight:800;line-height:1.25}
+.top .sub{margin:4px 0 0;color:#46607a;font-weight:600}.top .intro{margin:6px 0 0;color:#46607a;max-width:60ch;font-weight:400}.top .lang{margin-left:auto;white-space:nowrap;padding-top:6px}
+form.user{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px;align-items:center}form.user label{flex-basis:100%;font-weight:700;font-size:14px}
+form.user input{flex:1 1 220px;max-width:360px;min-height:44px;padding:8px 12px;border:2px solid #9db4c4;border-radius:10px;font:inherit;background:#fff;color:inherit}
+form.user input[aria-invalid=true]{border-color:#c0392b}
+button{font:inherit;color:inherit;cursor:pointer}
+.btn{min-height:44px;border:2px solid #9db4c4;background:#fff;border-radius:10px;padding:0 16px;font-weight:700}.btn.go{background:#17324a;border-color:#17324a;color:#fff}
+.err{background:#fff1f0;border:1px solid #f3c2bd;border-radius:10px;padding:10px 14px;margin:-6px 0 18px;max-width:560px;color:#8a1f17;font-weight:600}
+.tank{background:#cfe9f4;border:4px solid #4a6a85;border-radius:18px;padding:16px 18px 14px}
+.tank-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-bottom:12px}.tank-head h2{margin:0;font-size:17px}
+.cnt{font-weight:800;font-size:17px}.tank-head .btn{margin-left:auto;min-height:36px;padding:0 12px;font-size:14px;background:rgba(255,255,255,.7)}
+.slots{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:8px}
+@media (min-width:900px){.slots{grid-template-columns:repeat(var(--n),minmax(0,1fr))}}
+.slot{position:relative;height:88px;border-radius:10px;background:rgba(255,255,255,.55);border:2px dashed #7fa3bb;display:flex;align-items:center;justify-content:center}
+.slot.auto{border-style:dotted;color:#5d7891;font-size:12px}.slot.on{background:#fff;border:2px solid #17324a}.slot.wide{grid-column:span 3}
+.slot .ord{position:absolute;left:6px;top:3px;font-size:12px;font-weight:800}.slot .lab{position:absolute;bottom:3px;font-size:11px;color:#46607a}
+.slot .x{position:absolute;right:3px;top:3px;width:26px;height:26px;border-radius:7px;border:0;background:#e3eef4;font-size:14px;font-weight:800;line-height:1;padding:0}
+.sand{height:10px;margin-top:12px;border-radius:6px;background:#e9d8a6}
+.hint{font-size:13px;color:#46607a;margin:8px 0 0}.msg{margin:6px 0 0;font-weight:700;color:#8a4a00;min-height:1.2em;font-size:14px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:22px;margin-top:22px;align-items:start}
+@media (max-width:900px){.row{grid-template-columns:1fr}.top{flex-wrap:wrap}}
+.card{background:#fff;border:2px solid #c9dae5;border-radius:14px;padding:16px}.card h2{margin:0;font-size:18px}
+.dex-head{display:flex;align-items:baseline;gap:10px}.dex-head span{color:#46607a;font-size:14px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 12px}
+.chip{font-size:14px;font-weight:600;border:2px solid #c9dae5;background:#fff;border-radius:999px;padding:4px 14px;min-height:36px}
+.chip[aria-pressed=true]{background:#17324a;border-color:#17324a;color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px}
+.df{background:#f6fafc;border:2px solid #d6e3eb;border-radius:10px;min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px 2px}
+.df:hover{border-color:#9db4c4}.df[aria-pressed=true]{opacity:.4}.df[hidden]{display:none}
+.art{height:40px;display:flex;align-items:center;justify-content:center}.spr{display:block;image-rendering:pixelated;background-repeat:no-repeat}
+.meta{font-size:11px;color:#46607a;white-space:nowrap}.lucky{color:#a77b00;font-weight:700}
+.side{display:grid;gap:14px}
+.big{width:100%;font-weight:800;font-size:16px;border-radius:12px;min-height:52px;border:2px solid #9db4c4;background:#fff;margin-top:12px}.big.stale{border-color:#f07f1f;background:#f07f1f;color:#fff}
+.pv{display:block;width:100%;height:auto;border-radius:8px;margin-top:12px;image-rendering:pixelated;background:#cfe9f4}
+fieldset{border:0;padding:0;margin:12px 0 0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}legend{float:left;font-weight:600;padding:0}
+.seg{display:flex;border:2px solid #9db4c4;border-radius:10px;overflow:hidden}
+.seg label{position:relative}.seg input{position:absolute;opacity:0;inset:0;margin:0}
+.seg span{display:block;font-size:14px;padding:7px 11px;min-height:38px;line-height:24px}.seg label+label span{border-left:2px solid #9db4c4}
+.seg input:checked+span{background:#17324a;color:#fff;font-weight:700}.seg input:focus-visible+span{outline:3px solid #f07f1f;outline-offset:-3px}
+textarea{width:100%;height:88px;resize:vertical;margin:10px 0;background:#17324a;color:#dbeaf3;border:0;border-radius:10px;padding:10px 12px;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace}
+.copyrow{display:flex;align-items:center;gap:10px}.copyrow span{font-size:13px;color:#46607a}
+.empty{color:#46607a;margin:12px 0 0}
+@media (prefers-color-scheme:dark){.err{background:#3a1c1c;border-color:#7a3a36;color:#ffd7d2}
+body{background:#0f1b26;color:#e3eef5}a{color:#8cc4ea}.top .sub,.top .intro,.hint,.meta,.dex-head span,.slot .lab,.copyrow span,.empty{color:#a9bfcf}
+form.user input,.btn,.chip,.big,.seg span{background:#162430;border-color:#3b5568;color:#e3eef5}.btn.go{background:#e3eef5;border-color:#e3eef5;color:#0f1b26}
+.tank{background:#12324a;border-color:#6f93ad}.slot{background:rgba(255,255,255,.05);border-color:#4d6d85}.slot.auto{color:#9db7c9}.slot.on{background:#1d3040;border-color:#cfe3ef}
+.slot .x{background:#2a4053}.tank-head .btn{background:#162430}.sand{background:#6b5a33}.msg{color:#ffc27a}
+.card{background:#162430;border-color:#2c4254}.df{background:#1b2c3a;border-color:#2c4254}.chip[aria-pressed=true],.seg input:checked+span{background:#e3eef5;border-color:#e3eef5;color:#0f1b26}
+.seg,.seg label+label span{border-color:#3b5568}.lucky{color:#f0c64a}textarea{background:#0a141c}.pv{background:#12324a}}`;
 
 export function renderPickPage(opts: { lang: Lang; origin: string; login: string | null; state: AquariumState | null; error: 'notFound' | 'outage' | null }): string {
   const T = TEXT[opts.lang];
   const other = opts.lang === 'ko' ? 'en' : 'ko';
   const loginAttr = opts.login ? esc(opts.login) : '';
-  let body = `<form class="user" method="get" action="/pick"><input name="username" value="${loginAttr}" placeholder="${T.user}" aria-label="${T.user}" autocomplete="off" required>`
-    + (opts.lang === 'en' ? '<input type="hidden" name="lang" value="en">' : '') + `<button class="primary">${T.go}</button></form>`;
-  if (opts.error) body += `<p class="err" role="alert">${opts.error === 'notFound' ? T.notFound : T.outage}</p>`;
-  const slots = opts.state ? FISH_SLOTS[opts.state.tank.tier as keyof typeof FISH_SLOTS][0] : 0;
-  if (opts.state && opts.login) {
-    const cells = pickCells(opts.state);
+  const loaded = !!(opts.state && opts.login);
+  const tier = opts.state ? opts.state.tank.tier : 0;
+  const slots = opts.state ? FISH_SLOTS[tier as keyof typeof FISH_SLOTS][0] : 0;
+  const langHref = `/pick?${opts.login ? `username=${loginAttr}&amp;` : ''}lang=${other}`;
+  let body = `<header class="top"><div><h1>${T.title}</h1>`
+    + (loaded ? `<p class="sub">${fill(T.sub, { login: loginAttr, tier })}</p>` : `<p class="intro">${T.intro}</p>`)
+    + `</div><a class="lang" href="${langHref}">${other === 'ko' ? '한국어' : 'English'}</a></header>`;
+  body += `<form class="user" method="get" action="/pick"><label for="username">${T.user}</label>`
+    + `<input id="username" name="username" value="${loginAttr}" placeholder="${T.placeholder}" autocomplete="off" autocapitalize="off" spellcheck="false" required`
+    + (opts.error ? ' aria-invalid="true" aria-describedby="err"' : '') + '>'
+    + (opts.lang === 'en' ? '<input type="hidden" name="lang" value="en">' : '') + `<button class="btn go">${T.go}</button></form>`;
+  if (opts.error) body += `<p class="err" id="err" role="alert">${opts.error === 'notFound' ? fill(T.notFound, { login: loginAttr }) : T.outage}</p>`;
+  if (loaded) {
+    const state = opts.state!;
+    const cells = pickCells(state);
     const star = (r: number, kind: string) => (kind === 'event' ? '🎄' : r === 4 ? '👑' : '★'.repeat(Math.max(1, r)));
-    body += `<div class="grid" id="grid">` + cells.map((c) => {
+    const group = (c: PickCell) => (c.kind === 'achievement' || c.kind === 'event' ? 'special' : c.kind === 'buddy' || c.rar === 1 ? 'r1' : c.rar === 2 ? 'r2' : 'other');
+    const dex = cells.map((c) => {
       const [w, h, b64] = c.img;
       const k = Math.max(1, Math.min(3, Math.floor(Math.min(64 / w, 36 / h))));
-      const frameW = w * k;
-      const meta = c.kind === 'buddy' ? `♥ ×1` : `${c.kind === 'achievement' ? '🏆 ' : ''}${star(c.rar, c.kind)} ×${c.count}`;
-      const title = c.kind === 'buddy' ? `${T.buddy} ${esc(opts.state!.buddy.name)}` : c.kind === 'achievement' ? T.trophy : c.kind === 'event' ? T.event : '';
-      return `<button type="button" class="cell" aria-pressed="false" data-ref="${c.ref}" data-lucky="${c.lucky}" data-cost="${c.rar === 4 ? 3 : 1}" title="${title}">`
-        + `<span class="no">${c.ref === '0' ? '#0' : '#' + c.ref}</span><span class="order"></span>`
-        + `<div class="art"><span style="width:${frameW}px;height:${h * k}px;background-image:url(data:image/png;base64,${b64});background-size:auto ${h * k}px"></span></div>`
-        + `<div class="meta">${meta}${c.lucky ? ` <span class="lucky">✦${c.lucky}</span>` : ''}</div></button>`;
-    }).join('') + `</div>`;
-    if (cells.length <= 1) body += `<p>${T.none}</p>`;
-    body += `<div class="opts"><span>${T.picked}: <b id="count">0</b>/${slots}</span><button type="button" id="clear">${T.clear}</button>`
-      + `<label>${T.theme} <select id="theme"><option value="auto">${T.auto}</option><option value="day">${T.day}</option><option value="night">${T.night}</option></select></label>`
-      + `<label>${T.size} <select id="scale"><option value="2">2×</option><option value="3">3×</option><option value="4">4×</option></select></label>`
-      + `<label>${T.luckyCap} <select id="lucky"><option value="">${T.luckyAll}</option><option>1</option><option>2</option><option>3</option><option>4</option></select></label></div>`
-      + `<div class="preview"><div>${T.preview} <button type="button" id="refresh">${T.previewBtn}</button></div><img id="preview" alt="" width="496" height="272" src="/aquarium?username=${loginAttr}"></div>`
-      + `<p>${T.markdown}</p><textarea id="md" readonly></textarea><p><button type="button" id="copy" data-done="${T.copied}">${T.copy}</button></p>`;
+      const label = c.kind === 'buddy' ? `${T.buddy} ${esc(state.buddy.name)}` : `#${c.ref}`;
+      const meta = c.kind === 'buddy' ? '♥ ×1' : `${c.kind === 'achievement' ? '🏆 ' : ''}${star(c.rar, c.kind)} ×${c.count}`;
+      const title = c.kind === 'buddy' ? label : c.kind === 'achievement' ? `#${c.ref} ${T.trophy}` : c.kind === 'event' ? `#${c.ref} ${T.event}` : `#${c.ref}`;
+      return `<button type="button" class="df" aria-pressed="false" data-ref="${c.ref}" data-cost="${c.rar === 4 ? 3 : 1}" data-g="${group(c)}" data-lucky="${c.lucky}" data-label="${c.kind === 'buddy' ? T.buddy : '#' + c.ref}" title="${title}">`
+        + `<span class="art"><span class="spr" style="width:${w * k}px;height:${h * k}px;background-image:url(data:image/png;base64,${b64});background-size:auto ${h * k}px"></span></span>`
+        + `<span class="meta">${c.kind === 'buddy' ? '#0' : '#' + c.ref} ${meta}${c.lucky ? ` <span class="lucky">✦${c.lucky}</span>` : ''}</span></button>`;
+    }).join('');
+    const counts = { r1: 0, r2: 0, special: 0, lucky: 0 };
+    for (const c of cells) { const g = group(c); if (g in counts) counts[g as 'r1']++; if (c.lucky) counts.lucky++; }
+    const chip = (f: string, text: string, aria = '') => `<button type="button" class="chip" data-f="${f}" aria-pressed="${f === 'all'}"${aria ? ` aria-label="${aria}"` : ''}>${text}</button>`;
+    const chips = chip('all', T.fAll) + (counts.r1 ? chip('r1', '★', T.fR1) : '') + (counts.r2 ? chip('r2', '★★', T.fR2) : '')
+      + (counts.special ? chip('special', T.fSpecial) : '') + (counts.lucky ? chip('lucky', T.fLucky) : '');
+    const autoSlots = Array.from({ length: slots }, () => `<li class="slot auto">${T.auto}</li>`).join('');
+    const seg = (name: string, legend: string, items: [string, string][]) => `<fieldset><legend>${legend}</legend><div class="seg">`
+      + items.map(([v, t], i) => `<label><input type="radio" name="${name}" value="${v}"${i === 0 ? ' checked' : ''}><span>${t}</span></label>`).join('') + `</div></fieldset>`;
+    body += `<section class="tank" aria-labelledby="tank-h"><div class="tank-head"><h2 id="tank-h">${T.tank}</h2>`
+      + `<span class="cnt" id="count" aria-live="polite">${fill(T.count, { used: 0, n: slots })}</span><button type="button" class="btn" id="clear">${T.clear}</button></div>`
+      + `<ol class="slots" id="slots" style="--n:${slots}">${autoSlots}</ol><div class="sand"></div>`
+      + `<p class="hint">${T.tankHint}</p><p class="msg" id="msg" role="status" aria-live="polite"></p></section>`
+      + `<div class="row"><section class="card" aria-labelledby="dex-h"><div class="dex-head"><h2 id="dex-h">${T.dex}</h2><span>${fill(T.dexCount, { n: cells.length })}</span></div>`
+      + `<p class="hint">${T.dexHint}</p>`
+      + (cells.length > 1 ? `<div class="chips" role="group" aria-label="${T.filter}">${chips}</div>` : '')
+      + `<div class="grid" id="grid">${dex}</div>`
+      + (cells.length <= 1 ? `<p class="empty">${T.none}</p>` : `<p class="empty" id="nomatch" hidden>${T.noMatch}</p>`) + `</section>`
+      + `<aside class="side"><section class="card" aria-labelledby="pv-h"><h2 id="pv-h">${T.preview}</h2>`
+      + `<img class="pv" id="preview" alt="${fill(T.alt, { login: loginAttr })}" width="496" height="272" src="/aquarium?username=${loginAttr}">`
+      + `<button type="button" class="big" id="refresh">${T.previewBtn}</button><p class="hint" id="pvhint" aria-live="polite" data-stale="${T.stale}" data-fresh="${T.previewHint}">${T.previewHint}</p></section>`
+      + `<section class="card" aria-labelledby="st-h"><h2 id="st-h">${T.style}</h2>`
+      + seg('theme', T.theme, [['auto', T.themeAuto], ['day', T.day], ['night', T.night]])
+      + seg('scale', T.size, [['2', '2×'], ['3', '3×'], ['4', '4×']])
+      + seg('lucky', T.luckyCap, [['', T.luckyAll], ['1', '1'], ['2', '2'], ['3', '3'], ['4', '4']]) + `</section>`
+      + `<section class="card"><h2><label for="md">${T.markdown}</label></h2><textarea id="md" readonly></textarea>`
+      + `<div class="copyrow"><button type="button" class="btn go" id="copy">${T.copy}</button><span id="copymsg" role="status" aria-live="polite"></span></div></section></aside></div>`;
   }
+  const data = loaded
+    ? ` data-origin="${esc(opts.origin)}" data-login="${loginAttr}" data-slots="${slots}" data-lang="${opts.lang}" data-t="${esc(JSON.stringify({ count: T.count, auto: T.auto, remove: T.remove, full: T.full, noRoom: T.noRoom, copied: T.copied, copyFail: T.copyFail, mdAlt: T.mdAlt }))}"`
+    : '';
   return `<!doctype html><html lang="${opts.lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">`
-    + `<title>${T.title}</title><style>${CSS}</style></head><body><main data-origin="${esc(opts.origin)}" data-login="${loginAttr}" data-slots="${slots}">`
-    + `<h1>${T.title}</h1><p class="lead">${slots ? T.leadN.replace('{n}', String(slots)) : T.lead} <a href="/pick?${opts.login ? `username=${loginAttr}&amp;` : ''}lang=${other}">${other === 'ko' ? '한국어' : 'English'}</a></p>${body}</main>`
+    + `<title>${T.title}</title><style>${CSS}</style></head><body><main${data}>${body}</main>`
     + `<script src="/pick.js" defer></script></body></html>`;
 }
 
-/** Served at /pick.js. Builds the pin list (up to the tank's spaces), the README line, and the preview on Update preview only. */
+/** Served at /pick.js. Fills the tank spaces (legendary = 3), filters the collection, builds the README line,
+ *  and fetches the tank picture only when the preview button is pressed. */
 export const PICK_JS = `(() => {
   const main = document.querySelector('main'); const grid = document.getElementById('grid'); if (!grid) return;
-  const origin = main.dataset.origin, login = main.dataset.login;
-  const pins = []; const $ = (id) => document.getElementById(id);
-  const slots = Number(main.dataset.slots) || 14;
-  const cost = (r) => Number((grid.querySelector('.cell[data-ref="' + r + '"]') || {}).dataset?.cost || 1);
-  const used = () => pins.reduce((s, r) => s + cost(r), 0);
+  const $ = (id) => document.getElementById(id);
+  const T = JSON.parse(main.dataset.t); const fill = (s, v) => s.replace(/\\{(\\w+)\\}/g, (m, k) => (k in v ? String(v[k]) : m));
+  const origin = main.dataset.origin, login = main.dataset.login, slots = Number(main.dataset.slots) || 8;
+  const cellOf = (r) => grid.querySelector('.df[data-ref="' + r + '"]');
+  const cost = (r) => Number(cellOf(r)?.dataset.cost || 1);
+  const pins = []; const used = () => pins.reduce((s, r) => s + cost(r), 0);
+  const val = (n) => (document.querySelector('input[name="' + n + '"]:checked') || {}).value || '';
+  const say = (t) => { $('msg').textContent = t; };
   function url(base) {
     const p = new URLSearchParams({ username: login });
-    const th = $('theme').value, sc = $('scale').value, lk = $('lucky').value;
-    if (th !== 'auto') p.set('theme', th);
-    if (sc !== '2') p.set('scale', sc);
+    const th = val('theme'), sc = val('scale'), lk = val('lucky');
+    if (th && th !== 'auto') p.set('theme', th);
+    if (sc && sc !== '2') p.set('scale', sc);
     if (pins.length) p.set('pin', pins.join(','));
     if (lk) p.set('lucky', lk);
     return base + '/aquarium?' + p.toString().replace(/%2C/g, ',');
   }
   let shown = '';
-  function refresh() { const u = url(''); shown = u; $('preview').src = u; $('refresh').classList.remove('primary'); }
-  function update() {
-    grid.querySelectorAll('.cell').forEach((c) => {
-      const i = pins.indexOf(c.dataset.ref);
-      c.setAttribute('aria-pressed', i >= 0 ? 'true' : 'false');
-      c.querySelector('.order').textContent = i >= 0 ? String(i + 1) : '';
+  function drawSlots() {
+    const ol = $('slots'); ol.textContent = '';
+    pins.forEach((r, i) => {
+      const c = cellOf(r); const li = document.createElement('li');
+      li.className = 'slot on' + (cost(r) === 3 ? ' wide' : '');
+      const ord = document.createElement('span'); ord.className = 'ord'; ord.textContent = String(i + 1);
+      const art = c.querySelector('.art').cloneNode(true);
+      const lab = document.createElement('span'); lab.className = 'lab'; lab.textContent = c.dataset.label;
+      const x = document.createElement('button'); x.type = 'button'; x.className = 'x'; x.textContent = '×';
+      x.setAttribute('aria-label', fill(T.remove, { n: i + 1 })); x.dataset.ref = r;
+      li.append(ord, art, lab, x); ol.append(li);
     });
-    $('count').textContent = String(used());
-    $('md').value = '[![My GitHub aquarium](' + url(origin) + ')](' + origin + '/pick?username=' + login + ')';
-    // The tank picture is only fetched on Update preview, so picking costs no requests; the button lights up when stale.
-    $('refresh').classList.toggle('primary', url('') !== shown);
+    for (let i = used(); i < slots; i++) { const li = document.createElement('li'); li.className = 'slot auto'; li.textContent = T.auto; ol.append(li); }
   }
-  grid.addEventListener('click', (e) => {
-    const c = e.target.closest('.cell'); if (!c) return;
-    const r = c.dataset.ref, i = pins.indexOf(r);
-    if (i >= 0) pins.splice(i, 1); else if (used() + Number(c.dataset.cost || 1) <= slots) pins.push(r);
+  function update() {
+    grid.querySelectorAll('.df').forEach((c) => c.setAttribute('aria-pressed', pins.includes(c.dataset.ref) ? 'true' : 'false'));
+    drawSlots();
+    $('count').textContent = fill(T.count, { used: used(), n: slots });
+    const back = origin + '/pick?username=' + login + (main.dataset.lang === 'en' ? '&lang=en' : '');
+    $('md').value = '[![' + T.mdAlt + '](' + url(origin) + ')](' + back + ')';
+    const stale = url('') !== shown;
+    $('refresh').classList.toggle('stale', stale);
+    $('pvhint').textContent = stale ? $('pvhint').dataset.stale : $('pvhint').dataset.fresh;
+    $('copymsg').textContent = '';
+  }
+  function toggle(r) {
+    const i = pins.indexOf(r);
+    if (i >= 0) { pins.splice(i, 1); say(''); }
+    else if (used() + cost(r) <= slots) { pins.push(r); say(''); }
+    else say(cost(r) === 3 && used() < slots ? T.noRoom : T.full);
     update();
+  }
+  grid.addEventListener('click', (e) => { const c = e.target.closest('.df'); if (c) toggle(c.dataset.ref); });
+  $('slots').addEventListener('click', (e) => {
+    const x = e.target.closest('.x'); if (!x) return;
+    const i = pins.indexOf(x.dataset.ref); toggle(x.dataset.ref);
+    const next = $('slots').querySelectorAll('.x')[Math.min(i, pins.length - 1)];
+    (next || $('grid').querySelector('.df')).focus();
   });
-  ['theme', 'scale', 'lucky'].forEach((id) => $(id).addEventListener('change', update));
-  $('clear').addEventListener('click', () => { pins.length = 0; update(); });
-  $('refresh').addEventListener('click', refresh);
-  $('copy').addEventListener('click', async (e) => {
-    try { await navigator.clipboard.writeText($('md').value); e.target.textContent = e.target.dataset.done; } catch { $('md').select(); }
+  document.querySelectorAll('.chip').forEach((b) => b.addEventListener('click', () => {
+    document.querySelectorAll('.chip').forEach((o) => o.setAttribute('aria-pressed', o === b ? 'true' : 'false'));
+    const f = b.dataset.f; let n = 0;
+    grid.querySelectorAll('.df').forEach((c) => {
+      const ok = f === 'all' || (f === 'lucky' ? Number(c.dataset.lucky) > 0 : c.dataset.g === f);
+      c.hidden = !ok; if (ok) n++;
+    });
+    if ($('nomatch')) $('nomatch').hidden = n > 0;
+  }));
+  document.querySelectorAll('.seg input').forEach((i) => i.addEventListener('change', update));
+  $('clear').addEventListener('click', () => { pins.length = 0; say(''); update(); });
+  $('refresh').addEventListener('click', () => { shown = url(''); $('preview').src = shown; update(); });
+  $('copy').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText($('md').value); $('copymsg').textContent = T.copied; }
+    catch { $('md').select(); $('copymsg').textContent = T.copyFail; }
   });
   shown = url('');
   update();
