@@ -40,8 +40,8 @@ button{font:inherit;border:1px solid #c6d6e0;background:#fff;border-radius:8px;p
 select{font:inherit;padding:4px 6px;border-radius:6px;border:1px solid #c6d6e0}
 .preview{background:#fff;border:1px solid #e2ecf2;border-radius:10px;padding:10px;text-align:center}.preview img{max-width:100%;image-rendering:pixelated}
 textarea{width:100%;box-sizing:border-box;font:13px ui-monospace,SFMono-Regular,Menlo,monospace;padding:8px;border-radius:8px;border:1px solid #c6d6e0;height:64px}
-.err{background:#fff1f0;border:1px solid #f3c2bd;border-radius:8px;padding:10px}
-@media (prefers-color-scheme:dark){body{background:#101a24;color:#e6eef4}.cell{background:#1c2a38}.cell[aria-pressed=true]{background:#2c2614}
+.err{background:#fff1f0;border:1px solid #f3c2bd;border-radius:8px;padding:10px;color:#8a1f17;font-weight:600}
+@media (prefers-color-scheme:dark){body{background:#101a24;color:#e6eef4}.err{background:#3a1c1c;border-color:#7a3a36;color:#ffd7d2}.cell{background:#1c2a38}.cell[aria-pressed=true]{background:#2c2614}
 button,form.user input,select,textarea{background:#16222e;color:#e6eef4;border-color:#34485a}.preview{background:#16222e;border-color:#34485a}.cell .meta{color:#b8c8d4}}`;
 
 export function renderPickPage(opts: { lang: Lang; origin: string; login: string | null; state: AquariumState | null; error: 'notFound' | 'outage' | null }): string {
@@ -50,7 +50,7 @@ export function renderPickPage(opts: { lang: Lang; origin: string; login: string
   const loginAttr = opts.login ? esc(opts.login) : '';
   let body = `<form class="user" method="get" action="/pick"><input name="username" value="${loginAttr}" placeholder="${T.user}" aria-label="${T.user}" autocomplete="off" required>`
     + (opts.lang === 'en' ? '<input type="hidden" name="lang" value="en">' : '') + `<button class="primary">${T.go}</button></form>`;
-  if (opts.error) body += `<p class="err">${opts.error === 'notFound' ? T.notFound : T.outage}</p>`;
+  if (opts.error) body += `<p class="err" role="alert">${opts.error === 'notFound' ? T.notFound : T.outage}</p>`;
   const slots = opts.state ? FISH_SLOTS[opts.state.tank.tier as keyof typeof FISH_SLOTS][0] : 0;
   if (opts.state && opts.login) {
     const cells = pickCells(opts.state);

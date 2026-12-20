@@ -100,6 +100,13 @@ describe('routes', () => {
     expect(html).toContain('id="refresh"');
     expect(PICK_JS).not.toMatch(/setTimeout/);
   });
+  it('pick: an unknown username shows a readable error in light and dark mode', async () => {
+    const html = await (await get(deps({ getSnapshot: async () => { throw new GitHubError({ kind: 'not-found' }); } }), '/pick?username=nosuchuser')).text();
+    expect(html).toContain('<p class="err" role="alert">');
+    // The dark theme sets light body text, so the error box needs its own dark background and text colour.
+    expect(html).toMatch(/prefers-color-scheme:dark\)\{[^@]*\.err\{background:#3a1c1c[^}]*color:#ffd7d2/);
+    expect(html).toMatch(/\.err\{[^}]*color:#8a1f17/);
+  });
   it('/ redirects to /pick', async () => {
     const r = await get(deps(), '/');
     expect(r.status).toBe(302);
