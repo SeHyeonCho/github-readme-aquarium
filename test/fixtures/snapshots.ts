@@ -31,11 +31,12 @@ export function synth(o: SynthOptions): GitHubSnapshot {
     while (left !== 0) { const i = idx[k % idx.length]; if (left > 0) { counts[i]++; left--; } else if (counts[i] > 1) { counts[i]--; left++; } k++; }
   }
   const years: Record<number, YearStats> = {};
+  let reviewsLastYear = 0;
   counts.forEach((c, i) => {
     const y = parts(s + i).y;
     const ys = (years[y] ??= { total: 0, issues: 0, prs: 0, reviews: 0, repos: 0, reviewDates: [], otherRepos: [] });
     ys.total += c;
-    if (c && rnd.random() < 0.08) { ys.reviews++; if (ys.reviewDates.length < 20) ys.reviewDates.push(`${ymdOf(s + i)}T09:00:00Z`); }
+    if (c && rnd.random() < 0.08) { ys.reviews++; if (i >= n - 365) reviewsLastYear++; if (ys.reviewDates.length < 20) ys.reviewDates.push(`${ymdOf(s + i)}T09:00:00Z`); }
     if (c && rnd.random() < 0.05) ys.prs++;
     if (c && rnd.random() < 0.03) ys.issues++;
   });
@@ -48,7 +49,7 @@ export function synth(o: SynthOptions): GitHubSnapshot {
     issuesOpened: o.issues ?? 0, issue20At: (o.issues ?? 0) >= 20 ? `${o.start}T12:00:00Z` : null,
     repo10At: (o.repos ?? 0) >= 10 ? `${o.start}T12:00:00Z` : null,
     mergedPrsElsewhere: o.elsewhere ?? 0, prElsewhere10At: (o.elsewhere ?? 0) >= 10 ? `${o.start}T12:00:00Z` : null,
-    languages: o.languages ?? [], fetchedAt: `${o.today}T03:00:00Z`,
+    languages: o.languages ?? [], reviewsLastYear, fetchedAt: `${o.today}T03:00:00Z`,
   };
 }
 

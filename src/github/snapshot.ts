@@ -15,5 +15,7 @@ export interface GitHubSnapshot {
   issuesOpened: number; issue20At: string | null; repo10At: string | null;
   mergedPrsElsewhere: number | null; prElsewhere10At: string | null;
   languages: { name: string; color: string | null; share: number }[];
+  reviewsLastYear: number;     // reviews in the 365 days up to fetchedAt (decoration only)
+  incomplete?: boolean;        // GitHub left out a value that only decorates the tank
   fetchedAt: string;
 }

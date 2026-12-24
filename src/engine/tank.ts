@@ -26,11 +26,10 @@ function kindFor(name: string): 'sword' | 'grass' | 'kelp' | 'round' {
 
 export function tankLook(cal: Calendar, snap: GitHubSnapshot, todayYmd: string): TankLook {
   const tier = tierOf(cal.total);
-  const lastYear = snap.years[parts(dayNum(todayYmd)).y]?.reviews ?? 0;
   const years = parts(dayNum(todayYmd)).y - parts(dayNum(snap.createdAt)).y + 1;
   const rec: Record<DecorRecord, number> = {
     stars: snap.stars, years, repos: snap.publicRepos, followers: snap.followers,
-    prs: snap.mergedPrs, reviews: lastYear, orgs: snap.orgs, issues: snap.issuesOpened,
+    prs: snap.mergedPrs, reviews: snap.reviewsLastYear, orgs: snap.orgs, issues: snap.issuesOpened,
   };
   const cand: { s: number; ratio: number; i: number; record: DecorRecord }[] = [];
   let boat = 0;

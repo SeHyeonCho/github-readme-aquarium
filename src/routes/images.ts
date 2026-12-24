@@ -7,7 +7,7 @@ export async function aquariumRoute(query: (k: string) => string | undefined, en
   if (!l.ok) return noticeResponse('aquarium', l);
   const { svg } = renderAquarium(l.state, { theme: l.theme, scale: l.q.scale, pins: l.q.pins, luckyCap: l.q.luckyCap, seedId: l.snap.id });
   log({ route: 'aquarium', login: l.q.login, result: 'ok', ghMs: l.stats.ghMs, ghRemaining: l.stats.ghRemaining, svgBytes: svg.length });
-  return svgResponse(svg, CACHE.ok(l.maxAge));
+  return svgResponse(svg, l.snap.incomplete ? CACHE.outage : CACHE.ok(l.maxAge));   // a decoration may be missing: try again soon
 }
 export async function collectionRoute(query: (k: string) => string | undefined, env: Env, deps: Deps): Promise<Response> {
   const l = await load(query, env, deps);

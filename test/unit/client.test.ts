@@ -13,6 +13,7 @@ const user = {
     { stargazerCount: 1, languages: { edges: [lang('Python', '#3572A5', 500)] } },
   ] },
   contributionsCollection: { contributionYears: [2026, 2025, 2024, 2023] },
+  lastYear: { totalPullRequestReviewContributions: 7 },
 };
 function year(y: number) {
   const days = [] as any[];
@@ -59,6 +60,34 @@ describe('github client', () => {
     expect(s.days.start).toBe('2023-01-01');
     expect(s.days.counts.filter((c) => c > 0).length).toBe(48);
     expect(JSON.stringify(s)).not.toContain('bearer');
+  });
+  it('asks for reviews in the 365 days up to now', async () => {
+    let asked = '';
+    const { fn } = fakeFetch((q) => { if (q.startsWith('query Profile')) asked = q; return null; });
+    const s = await fetchSnapshot('sehyeon', { token: 'T', fetchFn: fn }, '2027-01-01T00:30:00.000Z');
+    expect(asked).toContain('lastYear: contributionsCollection(from: "2026-01-01T00:30:01Z", to: "2027-01-01T00:30:00Z")');
+    expect(s.reviewsLastYear).toBe(7);
+  });
+  it('an error in a value that only decorates the tank leaves that value out', async () => {
+    const broken = { ...user, followers: null, lastYear: null, repositories: { ...user.repositories, nodes: [user.repositories.nodes[0], null] } };
+    const errors = [{ type: 'RESOURCE_LIMITS_EXCEEDED', path: ['user', 'followers'] }, { path: ['user', 'repositories', 'nodes', 1] }, { path: ['user', 'lastYear'] }];
+    const { fn } = fakeFetch((q) => q.startsWith('query Profile') ? new Response(JSON.stringify({ data: { user: broken }, errors })) : null);
+    const s = await fetchSnapshot('sehyeon', { token: 'T', fetchFn: fn }, '2026-12-17T03:00:00Z');
+    expect(s.incomplete).toBe(true);
+    expect([s.followers, s.reviewsLastYear, s.stars, s.publicRepos]).toEqual([0, 0, 7, 3]);
+    expect(s.days.counts.filter((c) => c > 0).length).toBe(48);
+  });
+  it('an error in a value that decides which fish you own still stops the picture', async () => {
+    const cases: [string, unknown][] = [
+      ['query Profile', { data: { user: { ...user, issues: null } }, errors: [{ path: ['user', 'issues'] }] }],
+      ['query Years', { data: { user: {} }, errors: [{ path: ['user', 'y2026', 'contributionCalendar'] }] }],
+      ['query Elsewhere', { data: { search: null }, errors: [{ path: ['search'] }] }],
+      ['query Profile', { data: { user }, errors: [{ message: 'no path' }] }],
+    ];
+    for (const [start, body] of cases) {
+      const { fn } = fakeFetch((q) => q.startsWith(start) ? new Response(JSON.stringify(body)) : null);
+      await expect(fetchSnapshot('sehyeon', { token: 'T', fetchFn: fn }, '2026-12-17T00:00:00Z')).rejects.toMatchObject({ failure: { reason: 'partial' } });
+    }
   });
   it('maps failures', async () => {
     const cases: [Response, string][] = [

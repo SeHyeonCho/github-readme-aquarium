@@ -1,5 +1,9 @@
 // GraphQL text (02). Query A once per user, query B per 5 years in parallel, plus one search.
-export const QUERY_PROFILE = `query Profile($login: String!, $after: String) {
+/** lastYear is the 365 days up to now (GitHub allows at most one year per collection), so the review decoration doesn't start over on January 1. */
+export function queryProfile(nowIso: string): string {
+  const sec = (ms: number) => `${new Date(ms).toISOString().slice(0, 19)}Z`;
+  const now = Date.parse(nowIso);
+  return `query Profile($login: String!, $after: String) {
   user(login: $login) {
     databaseId login createdAt
     followers { totalCount }
@@ -12,8 +16,10 @@ export const QUERY_PROFILE = `query Profile($login: String!, $after: String) {
       nodes { stargazerCount languages(first: 5, orderBy: {field: SIZE, direction: DESC}) { edges { size node { name color } } } }
     }
     contributionsCollection { contributionYears }
+    lastYear: contributionsCollection(from: "${sec(now - 365 * 86_400_000 + 1000)}", to: "${sec(now)}") { totalPullRequestReviewContributions }
   }
 }`;
+}
 
 export const QUERY_MORE_REPOS = `query MoreRepos($login: String!, $after: String) {
   user(login: $login) {

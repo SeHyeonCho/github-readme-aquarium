@@ -1,5 +1,5 @@
 // Yearly events. Table rule (03): add a year's fish BEFORE its window starts; never edit or add a year
-// whose window has started. A year missing from the table gives no fish. test/unit/events.test.ts guards past rows.
+// whose window has started. A year missing from the table gives no fish. test/unit/engine.test.ts pins past rows.
 export interface EventDef { id: string; from: string; to: string; fishByYear: Record<number, string> }
 export const EVENTS: EventDef[] = [
   { id: 'christmas', from: '12-18', to: '12-25', fishByYear: { 2026: 'tree-lionfish', 2027: 'rudolph-seahorse' } },

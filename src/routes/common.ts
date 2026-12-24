@@ -12,11 +12,29 @@ export interface Deps {
   getSnapshot: (login: string, env: Env, stats: FetchStats) => Promise<GitHubSnapshot>;
   now: () => number;
 }
+const REUSE_MS = 10 * 60_000;
+const MAX_KEPT = 100;
+/** /pick asks for the same person over and over (the page, the first preview, every new preview), and each picture has its
+ *  own URL, so the picture cache can't help. Keep the GitHub answers in this Worker instance's memory for 10 minutes so
+ *  they don't all spend the shared GitHub limit. Best effort: another instance starts empty and asks GitHub itself. */
+export function reuseSnapshots(get: Deps['getSnapshot'], now: Deps['now']): Deps['getSnapshot'] {
+  const kept = new Map<string, { at: number; snap: GitHubSnapshot }>();
+  return async (login, env, stats) => {
+    const key = login.toLowerCase();
+    const hit = kept.get(key);
+    if (hit && now() - hit.at < REUSE_MS) return hit.snap;
+    const snap = await get(login, env, stats);
+    kept.delete(key);                       // re-insert at the end, so the oldest entry is always first
+    if (!snap.incomplete) kept.set(key, { at: now(), snap });
+    if (kept.size > MAX_KEPT) kept.delete(kept.keys().next().value!);
+    return snap;
+  };
+}
 export const realDeps: Deps = {
-  getSnapshot: (login, env, stats) => {
+  getSnapshot: reuseSnapshots(async (login, env, stats) => {
     if (!env.GITHUB_TOKEN) throw new GitHubError({ kind: 'outage', reason: 'auth' });
     return fetchSnapshot(login, { token: env.GITHUB_TOKEN }, new Date().toISOString(), stats);
-  },
+  }, () => Date.now()),
   now: () => Date.now(),
 };
 

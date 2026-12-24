@@ -1,5 +1,5 @@
 // The 49 gacha species in collection order. NEVER reorder or insert: only append at the end
-// (test/unit/species-order.test.ts). The order decides which species a pull lands on.
+// (test/unit/core.test.ts). The order decides which species a pull lands on.
 import { SPECIES as ART } from '../assets/generated/species';
 export type Rarity = 1 | 2 | 3 | 4;
 export type SizeClass = 'S' | 'M' | 'T' | 'L' | 'X';

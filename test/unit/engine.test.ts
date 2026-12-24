@@ -66,6 +66,13 @@ describe('engine', () => {
     const after = computeState(snap2, '2026-12-18').collection;
     expect(after.slice(0, before.length).map((f) => f.id + f.day)).toEqual(before.map((f) => f.id + f.day));
   });
+  it('the review decoration survives New Year', () => {
+    const snap = structuredClone(PROFILES.student.snap);
+    for (let i = 0; i < 15; i++) snap.days.counts.push(1);
+    const reviews = (day: string) => computeState(snap, day).tank.decor.find((d) => d.record === 'reviews');
+    expect(reviews('2026-12-31')).toBeTruthy();
+    expect(reviews('2027-01-01')).toEqual(reviews('2026-12-31'));
+  });
   it('christmas fish only for years in the table', () => {
     const s = computeState(PROFILES.christmas.snap, PROFILES.christmas.today);
     expect(s.collection.filter((f) => f.kind === 'event').map((f) => `${f.ref} ${f.id}`)).toEqual(['H1 tree-lionfish', 'H2 rudolph-seahorse']);
