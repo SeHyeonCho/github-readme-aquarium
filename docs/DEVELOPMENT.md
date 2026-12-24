@@ -23,11 +23,20 @@ test/
 
 ```sh
 npm install
-cp .dev.vars.example .dev.vars   # put a fine-grained GitHub token here (public read only)
+cp .dev.vars.example .dev.vars   # put a classic GitHub token with no scopes here
 npm run dev                      # http://localhost:8787/aquarium?username=<login>
 ```
 
-Without a token the image routes answer with the "temporarily unavailable" picture (HTTP 200, 5 min cache). `.dev.vars` is gitignored. In production the token is a Worker secret (`wrangler secret put GITHUB_TOKEN`); it never goes into code, config or logs.
+Without a token the image routes answer with the "temporarily unavailable" picture (HTTP 200, 5 min cache). `.dev.vars` is gitignored. In production the token is a Worker secret (`wrangler secret put GITHUB_TOKEN`); it never goes into code, config or logs. Use a classic token: some of the GraphQL queries refuse fine-grained ones.
+
+## GitHub limits and failures
+
+- One picture costs 3 to 6 GraphQL requests, and all users share the token's 5,000 points per hour. `reuseSnapshots` (`src/routes/common.ts`) keeps one person's data in the Worker instance's memory for 10 minutes, so opening `/pick` and pressing preview a few times usually costs one lookup. It is best effort: another instance starts empty.
+- When GitHub returns an error only for values that decorate the tank (followers, organizations, stars and languages, reviews in the last year), the tank is drawn without them and cached for 5 minutes. An error in anything that decides which fish a user owns still shows CHANGING THE WATER.
+
+## /pick script
+
+The page loads `/pick.js?v=<hash of the script>`. Browsers keep that version for a day; a new script gets a new address, so a page never runs an older script. The script reads the visitor's time zone and adds `tz` to the preview and the README line.
 
 ## Checks
 

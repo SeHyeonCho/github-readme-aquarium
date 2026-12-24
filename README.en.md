@@ -28,6 +28,8 @@ Copy this line into your README and change `YOUR_ID` to your GitHub username.
 
 That's it. No sign-up, no token, no GitHub Action. Your tank updates on its own as you contribute.
 
+Day and night follow UTC by default. To use your own time zone, add `&tz=` to the URL, for example `&tz=America/New_York`. The [picker](https://github-readme-aquarium.sehyeoncho.workers.dev/pick?lang=en) fills it in for you.
+
 ### Dark mode
 
 To match GitHub's light and dark themes, use a `<picture>` element:
@@ -46,7 +48,7 @@ Contributions are everything counted on your GitHub contribution graph: commits,
 <table>
 <tr><td align="center" width="120"><img src="docs/icons/buddy.png" width="32" alt=""><br><b>Buddy</b></td><td>Every tank starts with a baby fish. It grows as you contribute and is fully grown at 50 contributions. Its shape, colors and name are different for every account. It starts to shine at 100 total contributions and gains a new effect at 200, 300 and 500.<br><img src="docs/fish/fry.gif" alt="Baby buddy"> <img src="docs/fish/buddy.gif" alt="Example buddy"></td></tr>
 <tr><td align="center" width="120"><img src="docs/icons/badge_1.png" height="27" alt="★"> <img src="docs/icons/badge_2.png" height="27" alt="★★"></td><td>You get a new fish every 5 contributions: ★ 75%, ★★ 25% (30% while you're on a 7-day streak). Pity: after 10 ★ in a row, the next fish is always ★★. Within each rarity, species you don't have yet come first.<br><img src="docs/fish/01.gif" alt="Goldfish"> <img src="docs/fish/04.gif" alt="Neon tetra"> <img src="docs/fish/05.gif" alt="Guppy"> <img src="docs/fish/09.gif" alt="Clownfish"> <img src="docs/fish/10.gif" alt="Blue tang"> <img src="docs/fish/12.gif" alt="Pufferfish"></td></tr>
-<tr><td align="center" width="120"><img src="docs/icons/badge_3.png" height="27" alt="★★★"> <img src="docs/icons/badge_legend.png" height="27" alt="Legendary"></td><td>Not from contribution count. Each achievement, such as a streak, unlocks its own fish. <a href="#-achievements">See achievements</a><br><img src="docs/fish/37.gif" alt="Salmon"> <img src="docs/fish/32.gif" alt="Turtle"> <img src="docs/fish/39.gif" alt="Flying fish"></td></tr>
+<tr><td align="center" width="120"><img src="docs/icons/badge_3.png" height="27" alt="★★★"> <img src="docs/icons/badge_legend.png" height="27" alt="Legendary"></td><td>Unlocked by achievements only. Each achievement, such as a streak or a contribution milestone, has its own fish. <a href="#-achievements">See achievements</a><br><img src="docs/fish/37.gif" alt="Salmon"> <img src="docs/fish/32.gif" alt="Turtle"> <img src="docs/fish/39.gif" alt="Flying fish"></td></tr>
 <tr><td align="center" width="120"><img src="docs/icons/lucky.png" width="32" alt=""><br><b>Lucky</b></td><td>Any species can show up as a Lucky fish with its own colors (1/64 chance, or 1/32 if you already have that species). A species that hasn't shone yet is guaranteed to be Lucky on its 12th catch. After that, each new catch of the same species has a 1/8 chance to raise its glow by one level, and you're guaranteed level 2, 3 and 4 after 4, 12 and 25 more catches. Level 4 is the max.<br><img src="docs/fish/plain_01.gif" alt="Goldfish" align="absmiddle"> → <img src="docs/fish/lucky_01.gif" alt="Lucky goldfish" align="absmiddle"></td></tr>
 <tr><td align="center" width="120"><img src="docs/icons/gift.png" width="32" alt=""><br><b>Holiday fish</b></td><td>Contribute at least once during a holiday event to get that holiday's fish. There's a new fish every year. Current events are listed under Holiday events below.<br><img src="docs/fish/xmas.gif" alt="Christmas fish"></td></tr>
 </table>
@@ -187,7 +189,7 @@ Yes, if "Include private contributions on my profile" is enabled in your GitHub 
 <details>
 <summary>Can I get rare fish by making lots of small commits?</summary>
 
-No. Contribution count only brings in ★ and ★★ fish and their Lucky variants. ★★★ and Legendary fish come from streaks and other achievements, not from raw contribution count.
+Mostly no. The fish you get every 5 contributions are always ★ or ★★, or their Lucky variants. ★★★ and Legendary fish are unlocked by achievements. A few of those are contribution milestones, like 1,000 contributions in a year, but most take more than extra commits, such as a long streak or merged PRs.
 </details>
 
 <details>

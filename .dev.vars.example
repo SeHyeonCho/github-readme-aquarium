@@ -1,2 +1,3 @@
-# Copy to .dev.vars (git-ignored) and put a fine-grained PAT with public read access here.
+# Copy to .dev.vars (git-ignored) and put a classic personal access token with no scopes checked here.
+# Fine-grained tokens are refused by some of the GraphQL queries.
 GITHUB_TOKEN=

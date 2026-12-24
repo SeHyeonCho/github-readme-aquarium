@@ -24,8 +24,11 @@ GitHub 활동 5번마다 새 물고기가 한 마리씩 들어옵니다.\
 README에 아래 한 줄을 붙여 넣고 `YOUR_ID`를 내 GitHub 아이디로 바꿉니다.
 
 ```md
-![My Aquarium](https://github-readme-aquarium.sehyeoncho.workers.dev/aquarium?username=YOUR_ID)
+![My Aquarium](https://github-readme-aquarium.sehyeoncho.workers.dev/aquarium?username=YOUR_ID&tz=Asia/Seoul)
 ```
+
+`tz=Asia/Seoul`은 한국 시간에 맞춰 낮과 밤을 바꾸는 옵션입니다.\
+다른 나라에 산다면 그 나라의 시간대로 바꿉니다.
 
 가입이나 설치, 토큰 없이 바로 쓸 수 있습니다.\
 그다음부터는 활동이 쌓이는 대로 어항이 알아서 바뀝니다.
@@ -48,7 +51,7 @@ GitHub 테마에 맞춰 낮·밤 어항을 바꾸려면 `<picture>`로 감쌉니
 <table>
 <tr><td align="center" width="120"><img src="docs/icons/buddy.png" width="32" alt=""><br><b>단짝</b></td><td>처음 어항에는 아기 물고기 한 마리가 들어 있습니다.<br>활동할수록 자라고, 활동이 50번 쌓이면 다 큽니다.<br>생김새와 색, 이름은 계정마다 다르게 나옵니다.<br>누적 활동 100번에 단짝도 빛나기 시작하고, 200번·300번·500번에 이펙트가 하나씩 추가됩니다.<br><img src="docs/fish/fry.gif" alt="아기 단짝"> <img src="docs/fish/buddy.gif" alt="단짝 예시"></td></tr>
 <tr><td align="center" width="120"><img src="docs/icons/badge_1.png" height="27" alt="★"> <img src="docs/icons/badge_2.png" height="27" alt="★★"></td><td>활동 5번마다 한 마리씩 들어옵니다.<br>★가 나올 확률은 75%, ★★는 25%입니다.<br>7일 연속으로 활동하고 있으면 ★★ 확률이 30%로 오릅니다.<br>★만 10번 연속으로 나오면 11번째는 ★★ 확정입니다.<br>같은 등급 안에서는 아직 없는 종이 먼저 나옵니다.<br><img src="docs/fish/01.gif" alt="금붕어"> <img src="docs/fish/04.gif" alt="네온테트라"> <img src="docs/fish/05.gif" alt="구피"> <img src="docs/fish/09.gif" alt="흰동가리"> <img src="docs/fish/10.gif" alt="블루탱"> <img src="docs/fish/12.gif" alt="복어"></td></tr>
-<tr><td align="center" width="120"><img src="docs/icons/badge_3.png" height="27" alt="★★★"> <img src="docs/icons/badge_legend.png" height="27" alt="전설"></td><td>활동 수로는 나오지 않습니다.<br>연속 활동 같은 업적을 달성하면 그 업적의 물고기가 해금됩니다. <a href="#-업적">업적 목록</a><br><img src="docs/fish/37.gif" alt="연어"> <img src="docs/fish/32.gif" alt="거북이"> <img src="docs/fish/39.gif" alt="날치"></td></tr>
+<tr><td align="center" width="120"><img src="docs/icons/badge_3.png" height="27" alt="★★★"> <img src="docs/icons/badge_legend.png" height="27" alt="전설"></td><td>활동 5번마다 들어오는 물고기로는 나오지 않습니다.<br>연속 활동이나 누적 활동 같은 업적을 달성하면 그 업적의 물고기가 해금됩니다. <a href="#-업적">업적 목록</a><br><img src="docs/fish/37.gif" alt="연어"> <img src="docs/fish/32.gif" alt="거북이"> <img src="docs/fish/39.gif" alt="날치"></td></tr>
 <tr><td align="center" width="120"><img src="docs/icons/lucky.png" width="32" alt=""><br><b>럭키</b></td><td>어떤 종이든 1/64 확률로 색이 다른 빛나는 물고기가 나옵니다.<br>이미 가진 종이 또 들어오면 빛날 확률이 1/32로 오릅니다.<br>아직 안 빛난 종은 12번째로 들어올 때 꼭 럭키로 나옵니다.<br>빛난 뒤에 같은 종이 또 들어오면 1/8 확률로 빛이 한 단계 세집니다.<br>운이 없어도 빛난 뒤 같은 종이 4마리, 12마리, 25마리 더 들어오면 각각 2·3·4단계가 됩니다.<br>4단계가 가장 높은 단계입니다.<br><img src="docs/fish/plain_01.gif" alt="금붕어" align="absmiddle"> → <img src="docs/fish/lucky_01.gif" alt="럭키 금붕어" align="absmiddle"></td></tr>
 <tr><td align="center" width="120"><img src="docs/icons/gift.png" width="32" alt=""><br><b>기념일 물고기</b></td><td>기념일 기간에 한 번만 활동해도 그 기념일의 물고기를 받습니다.<br>물고기는 해마다 바뀝니다.<br>지금 있는 기념일은 아래 기념일 목록에서 볼 수 있습니다.<br><img src="docs/fish/xmas.gif" alt="크리스마스 물고기"></td></tr>
 </table>
@@ -70,7 +73,7 @@ GitHub 테마에 맞춰 낮·밤 어항을 바꾸려면 `<picture>`로 감쌉니
 아직 못 만난 종은 그림자로 보입니다.
 
 ```md
-![My Collection](https://github-readme-aquarium.sehyeoncho.workers.dev/collection?username=YOUR_ID)
+![My Collection](https://github-readme-aquarium.sehyeoncho.workers.dev/collection?username=YOUR_ID&tz=Asia/Seoul)
 ```
 
 <img alt="도감 카드" src="docs/dex_day.png" width="744">
@@ -81,7 +84,7 @@ GitHub 테마에 맞춰 낮·밤 어항을 바꾸려면 `<picture>`로 감쌉니
 나머지 칸은 자동으로 채워집니다.
 
 ```md
-![My Aquarium](https://github-readme-aquarium.sehyeoncho.workers.dev/aquarium?username=YOUR_ID&pin=1,4,5)
+![My Aquarium](https://github-readme-aquarium.sehyeoncho.workers.dev/aquarium?username=YOUR_ID&tz=Asia/Seoul&pin=1,4,5)
 ```
 
 단짝은 도감 0번이라서, 단짝을 늘 어항에 두려면 `pin=0`을 넣으면 됩니다.\
@@ -196,8 +199,9 @@ GitHub도 이미지를 캐시해 두기 때문에 반영이 조금 더 늦을 �
 <details>
 <summary>커밋을 잘게 나눠서 많이 하면 희귀한 물고기가 나오나요?</summary>
 
-아니요, 활동 수로 나오는 물고기는 ★와 ★★, 그리고 이 둘의 럭키뿐입니다.\
-★★★와 전설은 연속 활동 같은 업적을 달성해야 해금됩니다.
+활동 5번마다 들어오는 물고기는 ★와 ★★, 그리고 이 둘의 럭키뿐입니다.\
+★★★와 전설은 업적을 달성해야 해금됩니다.\
+한 해 활동 1,000번처럼 활동 수로 이루는 업적도 있지만, 대부분은 연속 활동이나 PR 머지처럼 커밋만 늘려서는 이룰 수 없습니다.
 </details>
 
 <details>
