@@ -3,7 +3,8 @@ import type { PixelLayer } from './svg';
 
 export type Font = Record<string, readonly string[]>;
 export const FONT_SMALL = F35 as unknown as Font;   // 3x5 letters (labels, +N)
-export const FONT_DIGITS = D46 as unknown as Font;  // 4x6 digits (values)
+/** 4x6 digits (values). The exported comma stops at the baseline and reads as a dot (1.234), so it gets a tail one row below. */
+export const FONT_DIGITS: Font = { ...(D46 as unknown as Font), ',': ['00', '00', '00', '00', '01', '01', '10'] };
 
 /** scene3.tw: glyph widths + 1px gaps. Unknown characters count as a space. */
 export function textWidth(s: string, font: Font = FONT_SMALL): number {

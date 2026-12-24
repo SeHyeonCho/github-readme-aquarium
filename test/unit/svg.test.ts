@@ -5,6 +5,7 @@ import { computeState } from '../../src/engine/state';
 import { renderAquarium } from '../../src/render/aquarium';
 import { renderCollection } from '../../src/render/collection';
 import { SPECIES } from '../../src/assets/generated/species';
+import { FONT_DIGITS } from '../../src/render/text';
 import { renderNotice, rlePaths } from '../../src/render/notices';
 import { NOTICES } from '../../src/assets/generated/notices';
 
@@ -48,6 +49,12 @@ describe('svg', () => {
     const b = renderAquarium(s, { theme: 'day', scale: 4, seedId: 1 }).svg;
     expect(a).toMatch(/width="496" height="272"/); expect(b).toMatch(/width="992" height="544"/);
     expect(a.replace(/width="\d+" height="\d+"/, '')).toBe(b.replace(/width="\d+" height="\d+"/, ''));
+  });
+  it('a thousands comma has a tail below the baseline, so 1,234 does not read as 1.234', () => {
+    const comma = FONT_DIGITS[','], digit = FONT_DIGITS['0'];
+    expect(comma.length).toBe(digit.length + 1);
+    expect(comma[comma.length - 1]).toBe('10');
+    expect(comma[0].length).toBe(2);              // same width as before, so nothing moves
   });
   it('notices are valid pictures', () => {
     for (const k of ['notFound', 'outage'] as const) for (const t of ['day', 'night'] as const) {
