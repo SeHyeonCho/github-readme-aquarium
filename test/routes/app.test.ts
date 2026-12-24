@@ -2,10 +2,11 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { createApp } from '../../src/app';
 import { GitHubError } from '../../src/github/client';
 import { PROFILES } from '../fixtures/snapshots';
-import type { Deps } from '../../src/routes/common';
+import { reuseSnapshots, type Deps } from '../../src/routes/common';
 import { computeState } from '../../src/engine/state';
 import { FISH_SLOTS } from '../../src/content/thresholds';
-import { PICK_JS } from '../../src/pick/page';
+import { PICK_JS, PICK_JS_V } from '../../src/pick/page';
+import { SPECIES as ART } from '../../src/assets/generated/species';
 
 const NOW = Date.parse('2026-12-17T03:00:00Z'); // 12:00 in Seoul
 function deps(over: Partial<Deps> = {}): Deps {
@@ -109,6 +110,69 @@ describe('routes', () => {
     // The dark theme sets light body text, so the error box needs its own dark background and text colour.
     expect(html).toMatch(/prefers-color-scheme:dark\)\{[^@]*\.err\{background:#3a1c1c[^}]*color:#ffd7d2/);
     expect(html).toMatch(/\.err\{[^}]*color:#8a1f17/);
+  });
+  it('pick: something that is not a username stays in the box and in the message, escaped', async () => {
+    const getSnapshot = vi.fn();
+    const html = await (await get(deps({ getSnapshot }), `/pick?username=${encodeURIComponent('octo_cat"><b>')}`)).text();
+    expect(html).toContain("'octo_cat&quot;&gt;&lt;b&gt;' 아이디를 찾지 못했습니다");
+    expect(html).toContain('value="octo_cat&quot;&gt;&lt;b&gt;"');
+    expect(html).not.toContain('<b>');
+    expect(getSnapshot).not.toHaveBeenCalled();
+  });
+  it('pick: a pasted profile address loads that user', async () => {
+    const html = await (await get(deps(), `/pick?username=${encodeURIComponent('https://github.com/sehyeon')}`)).text();
+    expect(html).toContain('data-login="sehyeon"');
+    expect(html).toContain('value="sehyeon"');
+  });
+  it('pick: the script address carries its version, and only that version is cached', async () => {
+    const html = await (await get(deps(), '/pick?username=sehyeon')).text();
+    expect(PICK_JS_V).toMatch(/^[0-9a-f]{10}$/);
+    expect(html).toContain(`<script src="/pick.js?v=${PICK_JS_V}" defer>`);
+    expect((await get(deps(), `/pick.js?v=${PICK_JS_V}`)).headers.get('cache-control')).toBe('public, max-age=86400');
+    for (const old of ['/pick.js', '/pick.js?v=0000000000']) expect((await get(deps(), old)).headers.get('cache-control')).toBe('no-store');
+  });
+  it('pick: the README line and the preview use the visitor\'s time zone', async () => {
+    const html = await (await get(deps(), '/pick?username=sehyeon')).text();
+    expect(PICK_JS).toContain("p.set('tz', tz)");
+    expect(html).toContain('id="tzhint"');
+    expect(html).not.toMatch(/<img class="pv"[^>]* src=/);   // the script sets it once it knows the time zone
+  });
+  it('pick: lucky fish show their lucky colours', async () => {
+    const html = await (await get(deps(), '/pick?username=sehyeon')).text();
+    const owned = computeState(PROFILES.student.snap, PROFILES.student.today).collection;
+    const cell = (ref: string) => html.split(`data-ref="${ref}"`)[1].split('</button>')[0];
+    const lucky = owned.find((f) => f.kind === 'gacha' && f.lucky > 0)!, plain = owned.find((f) => f.kind === 'gacha' && f.lucky === 0)!;
+    expect(cell(lucky.ref)).toContain(ART.find((s) => s.id === lucky.id)!.dexLucky[2]);
+    expect(cell(plain.ref)).toContain(ART.find((s) => s.id === plain.id)!.icon[2]);
+  });
+  it('a tank with a decoration value missing is only cached for 5 minutes', async () => {
+    const r = await get(deps({ getSnapshot: async () => ({ ...PROFILES.student.snap, incomplete: true }) }), '/aquarium?username=sehyeon');
+    expect((await r.text()).startsWith('<svg')).toBe(true);
+    expect(r.headers.get('cache-control')).toBe('public, max-age=300');
+  });
+  it('one person\'s GitHub data is reused for 10 minutes', async () => {
+    let now = NOW;
+    const ask = vi.fn(async (login: string) => ({ ...PROFILES.student.snap, incomplete: login === 'half' ? true : undefined }));
+    const getSnapshot = reuseSnapshots(ask as unknown as Deps['getSnapshot'], () => now);
+    const d = deps({ getSnapshot, now: () => now });
+    for (const p of ['/pick?username=sehyeon', '/aquarium?username=SeHyeon&tz=Asia/Seoul', '/aquarium?username=sehyeon&pin=1', '/collection?username=sehyeon']) await get(d, p);
+    expect(ask.mock.calls.length).toBe(1);
+    now += 10 * 60_000;
+    await get(d, '/aquarium?username=sehyeon');
+    expect(ask.mock.calls.length).toBe(2);
+    await get(d, '/aquarium?username=half'); await get(d, '/aquarium?username=half');
+    expect(ask.mock.calls.length).toBe(4);                    // an incomplete answer is never kept
+    for (let i = 0; i < 100; i++) await get(d, `/aquarium?username=u${i}`);
+    await get(d, '/aquarium?username=sehyeon');
+    expect(ask.mock.calls.length).toBe(105);                  // the oldest person made room for the newest
+  });
+  it('a failed lookup is not kept', async () => {
+    let fail = true;
+    const getSnapshot = reuseSnapshots(async () => { if (fail) throw new GitHubError({ kind: 'outage', reason: 'timeout' }); return PROFILES.student.snap; }, () => NOW);
+    const d = deps({ getSnapshot });
+    expect((await get(d, '/aquarium?username=sehyeon')).headers.get('cache-control')).toBe('public, max-age=300');
+    fail = false;
+    expect((await get(d, '/aquarium?username=sehyeon')).headers.get('cache-control')).toContain('stale-while-revalidate');
   });
   it('/ redirects to /pick', async () => {
     const r = await get(deps(), '/');

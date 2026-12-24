@@ -12,7 +12,7 @@ export function createApp(deps: Deps = realDeps) {
   app.get('/aquarium', (c) => aquariumRoute((k) => c.req.query(k), c.env ?? {}, deps));
   app.get('/collection', (c) => collectionRoute((k) => c.req.query(k), c.env ?? {}, deps));
   app.get('/pick', (c) => pickRoute(new URL(c.req.url), (k) => c.req.query(k), c.env ?? {}, deps));
-  app.get('/pick.js', () => pickJsRoute());
+  app.get('/pick.js', (c) => pickJsRoute(c.req.query('v')));
   app.get('/healthz', () => new Response(JSON.stringify({ ok: true, version: VERSION, rules: RULES_VERSION }), {
     headers: { 'content-type': 'application/json', 'cache-control': CACHE.none },
   }));

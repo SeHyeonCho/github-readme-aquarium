@@ -3,16 +3,20 @@ import { FISH_SLOTS } from '../content/thresholds';
 import { SPECIES as ART, EVENT_FISH } from '../assets/generated/species';
 import { BUDDY } from '../assets/generated/buddy';
 import { esc } from '../render/svg';
+import { buddyLuckyLook } from '../render/fish';
+import { sha256 } from '../lib/sha256';
 import { TEXT, fill, type Lang } from './i18n';
 import type { AquariumState } from '../engine/state';
 
 export interface PickCell { ref: string; img: [number, number, string]; rar: number; count: number; lucky: number; kind: 'buddy' | 'gacha' | 'achievement' | 'event' }
 const ICON = new Map<string, readonly [number, number, string]>([...ART.map((s) => [s.id as string, s.icon] as const), ...EVENT_FISH.map((s) => [s.id as string, s.icon] as const)]);
+/** Lucky fish show in their lucky colours, as in the tank and the collection card. */
+const LUCKY_ICON = new Map<string, readonly [number, number, string]>(ART.map((s) => [s.id as string, s.dexLucky] as const));
 
 export function pickCells(state: AquariumState): PickCell[] {
   const b = state.buddy;
   const [w, h] = b.stage === 'fry' ? BUDDY.fryWH : b.stage === 'young' ? BUDDY.youngWH : BUDDY.adultWH;
-  const strip = b.stage === 'fry' ? BUDDY.fry[b.pair] : (BUDDY[b.stage] as Record<string, string>)[b.look];
+  const strip = b.stage === 'fry' ? BUDDY.fry[b.pair] : (BUDDY[b.stage] as Record<string, string>)[b.stage === 'adult' && b.lucky > 0 ? buddyLuckyLook(b.look) : b.look];
   const cells: PickCell[] = [{ ref: '0', img: [w, h, strip], rar: 1, count: 1, lucky: b.lucky, kind: 'buddy' }];
   const rows = [...state.collection].sort((a, c) => {
     const ka = a.ref.startsWith('H') ? 1000 + Number(a.ref.slice(1)) : Number(a.ref);
@@ -20,7 +24,7 @@ export function pickCells(state: AquariumState): PickCell[] {
     return ka - kc;
   });
   for (const f of rows) {
-    const ic = ICON.get(f.id);
+    const ic = (f.lucky > 0 ? LUCKY_ICON.get(f.id) : undefined) ?? ICON.get(f.id);
     if (ic) cells.push({ ref: f.ref, img: [ic[0], ic[1], ic[2]], rar: f.rar, count: f.count, lucky: f.lucky, kind: f.kind });
   }
   return cells;
@@ -86,10 +90,11 @@ form.user input,.btn,.chip,.big,.seg span{background:#162430;border-color:#3b556
 .card{background:#162430;border-color:#2c4254}.df{background:#1b2c3a;border-color:#2c4254}.df .no{color:#a9bfcf}.df[aria-pressed=true]{background:#3a2716;border-color:#ff9d4a}.df .chk{background:#ff9d4a;color:#0f1b26}.big.stale{background:#ff9d4a;border-color:#ff9d4a;color:#0f1b26}.chip[aria-pressed=true],.seg input:checked+span{background:#e3eef5;border-color:#e3eef5;color:#0f1b26}
 .seg,.seg label+label span{border-color:#3b5568}.lucky{color:#f0c64a}textarea{background:#0a141c}.pv{background:#12324a}}`;
 
-export function renderPickPage(opts: { lang: Lang; origin: string; login: string | null; state: AquariumState | null; error: 'notFound' | 'outage' | null }): string {
+export function renderPickPage(opts: { lang: Lang; origin: string; login: string | null; typed?: string; state: AquariumState | null; error: 'notFound' | 'outage' | null }): string {
   const T = TEXT[opts.lang];
   const other = opts.lang === 'ko' ? 'en' : 'ko';
   const loginAttr = opts.login ? esc(opts.login) : '';
+  const typedAttr = loginAttr || esc(opts.typed ?? '');   // what they typed stays in the box when it isn't a username
   const loaded = !!(opts.state && opts.login);
   const tier = opts.state ? opts.state.tank.tier : 0;
   const slots = opts.state ? FISH_SLOTS[tier as keyof typeof FISH_SLOTS][0] : 0;
@@ -98,10 +103,10 @@ export function renderPickPage(opts: { lang: Lang; origin: string; login: string
     + (loaded ? `<p class="sub">${fill(T.sub, { login: loginAttr, tier })}</p>` : `<p class="intro">${T.intro}</p>`)
     + `</div><a class="lang" href="${langHref}">${other === 'ko' ? '한국어' : 'English'}</a></header>`;
   body += `<form class="user" method="get" action="/pick"><label for="username">${T.user}</label>`
-    + `<input id="username" name="username" value="${loginAttr}" placeholder="${T.placeholder}" autocomplete="off" autocapitalize="off" spellcheck="false" required`
+    + `<input id="username" name="username" value="${typedAttr}" placeholder="${T.placeholder}" autocomplete="off" autocapitalize="off" spellcheck="false" required`
     + (opts.error ? ' aria-invalid="true" aria-describedby="err"' : '') + '>'
     + (opts.lang === 'en' ? '<input type="hidden" name="lang" value="en">' : '') + `<button class="btn go">${T.go}</button></form>`;
-  if (opts.error) body += `<p class="err" id="err" role="alert">${opts.error === 'notFound' ? fill(T.notFound, { login: loginAttr }) : T.outage}</p>`;
+  if (opts.error) body += `<p class="err" id="err" role="alert">${opts.error === 'notFound' ? fill(T.notFound, { login: typedAttr }) : T.outage}</p>`;
   if (loaded) {
     const state = opts.state!;
     const cells = pickCells(state);
@@ -135,10 +140,11 @@ export function renderPickPage(opts: { lang: Lang; origin: string; login: string
       + `<div class="grid" id="grid">${dex}</div>`
       + (cells.length <= 1 ? `<p class="empty">${T.none}</p>` : `<p class="empty" id="nomatch" hidden>${T.noMatch}</p>`) + `</section>`
       + `<aside class="side"><section class="card" aria-labelledby="pv-h"><h2 id="pv-h">${T.preview}</h2>`
-      + `<img class="pv" id="preview" alt="${fill(T.alt, { login: loginAttr })}" width="496" height="272" src="/aquarium?username=${loginAttr}">`
+      + `<img class="pv" id="preview" alt="${fill(T.alt, { login: loginAttr })}" width="496" height="272">`
       + `<button type="button" class="big" id="refresh">${T.previewBtn}</button><p class="hint" id="pvhint" aria-live="polite" data-stale="${T.stale}" data-fresh="${T.previewHint}">${T.previewHint}</p></section>`
       + `<section class="card" aria-labelledby="st-h"><h2 id="st-h">${T.style}</h2>`
       + seg('theme', T.theme, [['auto', T.themeAuto], ['day', T.day], ['night', T.night]])
+      + `<p class="hint" id="tzhint" data-t="${T.tzHint}"></p>`
       + seg('scale', T.size, [['2', '2×'], ['3', '3×'], ['4', '4×']])
       + seg('lucky', T.luckyCap, [['', T.luckyAll], ['1', '1'], ['2', '2'], ['3', '3'], ['4', '4']]) + `</section>`
       + `<section class="card"><h2><label for="md">${T.markdown}</label></h2><textarea id="md" readonly></textarea>`
@@ -150,7 +156,7 @@ export function renderPickPage(opts: { lang: Lang; origin: string; login: string
     : '';
   return `<!doctype html><html lang="${opts.lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">`
     + `<title>${T.title}</title><style>${CSS}</style></head><body><main${data}>${body}</main>`
-    + `<script src="/pick.js" defer></script></body></html>`;
+    + `<script src="/pick.js?v=${PICK_JS_V}" defer></script></body></html>`;
 }
 
 /** Served at /pick.js. Fills the tank spaces (legendary = 3), filters the collection, builds the README line,
@@ -163,16 +169,18 @@ export const PICK_JS = `(() => {
   const cellOf = (r) => grid.querySelector('.df[data-ref="' + r + '"]');
   const cost = (r) => Number(cellOf(r)?.dataset.cost || 1);
   const pins = []; const used = () => pins.reduce((s, r) => s + cost(r), 0);
+  let tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch {}
   const val = (n) => (document.querySelector('input[name="' + n + '"]:checked') || {}).value || '';
   const say = (t) => { $('msg').textContent = t; };
   function url(base) {
     const p = new URLSearchParams({ username: login });
     const th = val('theme'), sc = val('scale'), lk = val('lucky');
+    if (tz && tz !== 'UTC') p.set('tz', tz);
     if (th && th !== 'auto') p.set('theme', th);
     if (sc && sc !== '2') p.set('scale', sc);
     if (pins.length) p.set('pin', pins.join(','));
     if (lk) p.set('lucky', lk);
-    return base + '/aquarium?' + p.toString().replace(/%2C/g, ',');
+    return base + '/aquarium?' + p.toString().replace(/%2C/g, ',').replace(/%2F/g, '/');
   }
   let shown = '';
   function drawSlots() {
@@ -230,6 +238,8 @@ export const PICK_JS = `(() => {
     try { await navigator.clipboard.writeText($('md').value); $('copymsg').textContent = T.copied; }
     catch { $('md').select(); $('copymsg').textContent = T.copyFail; }
   });
-  shown = url('');
+  if ($('tzhint')) $('tzhint').textContent = fill($('tzhint').dataset.t, { tz: tz || 'UTC' });
+  shown = url(''); $('preview').src = shown;
   update();
 })();`;
+export const PICK_JS_V = Array.from(sha256(PICK_JS).slice(0, 5), (b) => b.toString(16).padStart(2, '0')).join('');

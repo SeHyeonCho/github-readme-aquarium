@@ -18,8 +18,15 @@ export interface ParsedQuery {
 export const MAX_PINS = 14;
 const SIX_HOURS = 21_600;
 
+/** People paste "@octocat" or "https://github.com/octocat": read the username out of it. */
+export function readLogin(typed: string): string {
+  const s = typed.trim();
+  const url = /^(?:https?:\/\/)?(?:www\.)?github\.com\/([^/?#]+)/i.exec(s);
+  return (url ? url[1] : s).replace(/^@/, '');
+}
+
 export function parseQuery(q: (k: string) => string | undefined): ParsedQuery {
-  const raw = (q('username') ?? '').trim();
+  const raw = readLogin(q('username') ?? '');
   const t = (q('theme') ?? 'auto').toLowerCase();
   const sc = Number(q('scale'));
   const lk = q('lucky');

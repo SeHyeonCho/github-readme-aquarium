@@ -7,7 +7,7 @@ import { RULES, RULES_VERSION } from '../../src/content/rules';
 import { ACHIEVEMENTS } from '../../src/content/achievements';
 import { plantPixels, type PlantKind } from '../../src/render/plants';
 import { ramp, blend } from '../../src/render/colour';
-import { parsePins, resolveTheme } from '../../src/params/parse';
+import { parsePins, readLogin, resolveTheme } from '../../src/params/parse';
 import { LOGIN_RE } from '../../src/github/client';
 
 describe('sha256', () => {
@@ -99,6 +99,10 @@ describe('URL options', () => {
   it('checks logins without calling GitHub', () => {
     for (const ok of ['a', 'SeHyeonCho', 'a-b', 'x'.repeat(39)]) expect(LOGIN_RE.test(ok)).toBe(true);
     for (const bad of ['', '-a', 'a-', 'a--b', 'x'.repeat(40), 'a_b', 'a b', '../x']) expect(LOGIN_RE.test(bad)).toBe(false);
+  });
+  it('reads a username out of @name and profile addresses', () => {
+    for (const typed of ['octocat', ' @octocat ', 'https://github.com/octocat', 'github.com/octocat/', 'http://www.github.com/octocat/hello?tab=x', 'https://github.com/octocat?tab=repositories']) expect(readLogin(typed)).toBe('octocat');
+    for (const typed of ['', 'a_b', 'octo cat', 'https://example.com/octocat']) expect(LOGIN_RE.test(readLogin(typed))).toBe(false);
   });
   it('auto theme caches until the next 6:00/18:00 in tz', () => {
     const at = Date.UTC(2026, 11, 17, 8, 30, 0); // 17:30 in Seoul
