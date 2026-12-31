@@ -1,4 +1,5 @@
 import { load, log, CACHE, type Deps, type Env } from './common';
+import { SOCIAL_PNG } from '../assets/social';
 import { renderPickPage, PICK_JS, PICK_JS_V } from '../pick/page';
 
 const CSP = "default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self' data:; form-action 'self'; base-uri 'none'; frame-ancestors 'none'";
@@ -19,6 +20,11 @@ export async function pickRoute(url: URL, query: (k: string) => string | undefin
 }
 /** The page asks for /pick.js?v=<hash of the script>, so a new page never runs a script the browser kept from an older one.
  *  Only the matching version may be cached; any other request gets the current script without keeping it. */
+const socialBytes = Uint8Array.from(atob(SOCIAL_PNG), (ch) => ch.charCodeAt(0));
+/** /social.png: the link preview picture that /pick's og:image points at. */
+export const socialRoute = () => new Response(socialBytes, {
+  headers: { 'content-type': 'image/png', 'cache-control': 'public, max-age=86400', 'x-content-type-options': 'nosniff' },
+});
 export const pickJsRoute = (v: string | undefined) => new Response(PICK_JS, {
   headers: { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': v === PICK_JS_V ? 'public, max-age=86400' : CACHE.none, 'x-content-type-options': 'nosniff' },
 });

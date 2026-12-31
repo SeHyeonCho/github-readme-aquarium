@@ -174,6 +174,21 @@ describe('routes', () => {
     fail = false;
     expect((await get(d, '/aquarium?username=sehyeon')).headers.get('cache-control')).toContain('stale-while-revalidate');
   });
+  it('pick: link preview tags point at /social.png, in the page language', async () => {
+    const ko = await (await get(deps(), '/pick?username=sehyeon')).text();
+    expect(ko).toContain('<meta property="og:image" content="http://localhost/social.png">');
+    expect(ko).toContain('<meta property="og:locale" content="ko_KR">');
+    expect(ko).toContain('<meta name="twitter:card" content="summary_large_image">');
+    expect(ko).toContain('<meta property="og:url" content="http://localhost/pick">');
+    const en = await (await get(deps(), '/pick?lang=en')).text();
+    expect(en).toContain('<meta property="og:title" content="GitHub Aquarium · Customize your tank">');
+    expect(en).toContain('<meta property="og:url" content="http://localhost/pick?lang=en">');
+    const png = await get(deps(), '/social.png');
+    expect(png.headers.get('content-type')).toBe('image/png');
+    const bytes = new Uint8Array(await png.arrayBuffer());
+    expect([...bytes.slice(1, 4)].map((c) => String.fromCharCode(c)).join('')).toBe('PNG');
+    expect(new DataView(bytes.buffer).getUint32(16)).toBe(1280);
+  });
   it('/ redirects to /pick', async () => {
     const r = await get(deps(), '/');
     expect(r.status).toBe(302);

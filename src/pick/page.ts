@@ -90,6 +90,23 @@ form.user input,.btn,.chip,.big,.seg span{background:#162430;border-color:#3b556
 .card{background:#162430;border-color:#2c4254}.df{background:#1b2c3a;border-color:#2c4254}.df .no{color:#a9bfcf}.df[aria-pressed=true]{background:#3a2716;border-color:#ff9d4a}.df .chk{background:#ff9d4a;color:#0f1b26}.big.stale{background:#ff9d4a;border-color:#ff9d4a;color:#0f1b26}.chip[aria-pressed=true],.seg input:checked+span{background:#e3eef5;border-color:#e3eef5;color:#0f1b26}
 .seg,.seg label+label span{border-color:#3b5568}.lucky{color:#f0c64a}textarea{background:#0a141c}.pv{background:#12324a}}`;
 
+/** Link preview tags (Open Graph + Twitter card), so a pasted /pick link shows the picture and a short line.
+ *  og:url leaves the username out: the preview is the same page for everyone. */
+function metaTags(lang: Lang, origin: string): string {
+  const T = TEXT[lang]; const o = esc(origin);
+  const url = `${o}/pick${lang === 'en' ? '?lang=en' : ''}`;
+  const alt = lang === 'en' ? 'ko_KR' : 'en_US';
+  return `<meta name="description" content="${esc(T.ogDesc)}">`
+    + `<meta property="og:type" content="website"><meta property="og:site_name" content="GitHub Aquarium">`
+    + `<meta property="og:title" content="${esc(T.ogTitle)}"><meta property="og:description" content="${esc(T.ogDesc)}">`
+    + `<meta property="og:url" content="${url}"><meta property="og:locale" content="${T.locale}"><meta property="og:locale:alternate" content="${alt}">`
+    + `<meta property="og:image" content="${o}/social.png"><meta property="og:image:type" content="image/png">`
+    + `<meta property="og:image:width" content="1280"><meta property="og:image:height" content="640"><meta property="og:image:alt" content="${esc(T.ogAlt)}">`
+    + `<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(T.ogTitle)}">`
+    + `<meta name="twitter:description" content="${esc(T.ogDesc)}"><meta name="twitter:image" content="${o}/social.png"><meta name="twitter:image:alt" content="${esc(T.ogAlt)}">`
+    + `<link rel="alternate" hreflang="ko" href="${o}/pick"><link rel="alternate" hreflang="en" href="${o}/pick?lang=en">`;
+}
+
 export function renderPickPage(opts: { lang: Lang; origin: string; login: string | null; typed?: string; state: AquariumState | null; error: 'notFound' | 'outage' | null }): string {
   const T = TEXT[opts.lang];
   const other = opts.lang === 'ko' ? 'en' : 'ko';
@@ -155,7 +172,7 @@ export function renderPickPage(opts: { lang: Lang; origin: string; login: string
     ? ` data-origin="${esc(opts.origin)}" data-login="${loginAttr}" data-slots="${slots}" data-lang="${opts.lang}" data-t="${esc(JSON.stringify({ count: T.count, auto: T.auto, remove: T.remove, full: T.full, noRoom: T.noRoom, copied: T.copied, copyFail: T.copyFail, mdAlt: T.mdAlt }))}"`
     : '';
   return `<!doctype html><html lang="${opts.lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">`
-    + `<title>${T.title}</title><style>${CSS}</style></head><body><main${data}>${body}</main>`
+    + `<title>${T.title}</title>${metaTags(opts.lang, opts.origin)}<style>${CSS}</style></head><body><main${data}>${body}</main>`
     + `<script src="/pick.js?v=${PICK_JS_V}" defer></script></body></html>`;
 }
 

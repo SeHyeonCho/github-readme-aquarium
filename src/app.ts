@@ -1,7 +1,7 @@
-// Hono app. Routes: /aquarium, /collection, /pick (+ /pick.js), /healthz. Image routes always answer 200 + a picture.
+// Hono app. Routes: /aquarium, /collection, /pick (+ /pick.js, /social.png), /healthz. Image routes always answer 200 + a picture.
 import { Hono } from 'hono';
 import { aquariumRoute, collectionRoute } from './routes/images';
-import { pickRoute, pickJsRoute } from './routes/pick';
+import { pickRoute, pickJsRoute, socialRoute } from './routes/pick';
 import { realDeps, svgResponse, log, CACHE, type Deps, type Env } from './routes/common';
 import { renderNotice } from './render/notices';
 import { RULES_VERSION } from './content/rules';
@@ -13,6 +13,7 @@ export function createApp(deps: Deps = realDeps) {
   app.get('/collection', (c) => collectionRoute((k) => c.req.query(k), c.env ?? {}, deps));
   app.get('/pick', (c) => pickRoute(new URL(c.req.url), (k) => c.req.query(k), c.env ?? {}, deps));
   app.get('/pick.js', (c) => pickJsRoute(c.req.query('v')));
+  app.get('/social.png', () => socialRoute());
   app.get('/healthz', () => new Response(JSON.stringify({ ok: true, version: VERSION, rules: RULES_VERSION }), {
     headers: { 'content-type': 'application/json', 'cache-control': CACHE.none },
   }));

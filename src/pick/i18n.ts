@@ -2,6 +2,10 @@
 export const TEXT = {
   ko: {
     title: '내 어항 꾸미기',
+    ogTitle: 'GitHub 어항 · 내 어항 꾸미기',
+    ogDesc: 'GitHub 활동으로 물고기를 모으는 README 도트 어항입니다. 아이디를 넣고 어항에 넣을 물고기를 골라 README에 붙일 줄을 만드세요.',
+    ogAlt: '도트 흰동가리와 AQUARIUM 글자, 그 아래 작은 물고기들',
+    locale: 'ko_KR',
     intro: 'GitHub 아이디를 넣으면 지금까지 모은 물고기가 나옵니다. 어항에 넣을 물고기를 고르고 README에 붙일 줄을 복사하세요.',
     user: 'GitHub 아이디', placeholder: '예: octocat', go: '내 물고기 불러오기',
     notFound: "'{login}' 아이디를 찾지 못했습니다. 철자를 확인하고 다시 넣어 주세요.",
@@ -30,6 +34,10 @@ export const TEXT = {
   },
   en: {
     title: 'Customize your tank',
+    ogTitle: 'GitHub Aquarium · Customize your tank',
+    ogDesc: 'A pixel-art aquarium for your GitHub README. Enter your username, pick the fish to show, and copy the line for your README.',
+    ogAlt: 'A pixel clownfish next to the word AQUARIUM, with small fish below',
+    locale: 'en_US',
     intro: "Enter your GitHub username to see the fish you've collected. Pick the ones to show, then copy the line for your README.",
     user: 'GitHub username', placeholder: 'e.g. octocat', go: 'Load my fish',
     notFound: "No GitHub user named '{login}'. Check the spelling and try again.",
