@@ -323,12 +323,21 @@ def static_ui(im, t):
     ys = 110
     for x, w, ico, lab in ((5, 74, 'commit', 'CONTRIBUTIONS'), (82, 74, 'grass', 'THIS YEAR'), (159, 84, 'fish', 'SPECIES')):
         panel(im, x, ys, x + w, ys + 19, t); scene3.icon(im, x + 3, ys + 5, ico, t['icon_' + ico]); txt(im, x + 15, ys + 3, lab, t['muted'])
+# 12-22 세현 picked the pixelcore-engine backgrounds ("2번 엔진 배경"). They replace only the water inside the tank
+# (engbg/masks/imask_{tier}.npy marks those pixels); frame, lamps, sand lip and the card stay as drawn here.
+# Pasted before decor is cut so decor layers (which keep blended shadow pixels) pick up the new water colours.
+ENG = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'engbg')
+def paste_eng(im, tier, key):
+    a = np.array(im.convert('RGBA')); n = np.array(Image.open(f'{ENG}/back/{key}_back.png').convert('RGBA'))
+    m = np.load(f'{ENG}/masks/imask_{tier}.npy'); a[m] = n[m]
+    im.paste(Image.fromarray(a))
 bgs, decor_layers, glare = {}, {}, {}
 for tier in (1, 2, 3, 4):
     for th in ('day', 'night'):
         for water in ('clear', 'normal', 'murky'):
             setup(tier, water); t = TH[th]
             base = card(248, 136, th); tiers.draw_tier(base, X0, Y0, TW_, TH_, th, seed=6, parts=('back', 'plants'))
+            paste_eng(base, tier, f'{tier}-{th}-{water}')
             full = base.copy(); tiers.draw_tier(full, X0, Y0, TW_, TH_, th, seed=6, parts=('front',))
             front = diff(base, full)
             static_ui(base, t); static_ui(full, t)
@@ -379,5 +388,32 @@ write('ui', {'F35': F35, 'D46': D46, 'THEME': theme, 'MINI_STAR': C.MINI_STAR, '
 # ---------------- notice cards ----------------
 # Run-length pixels, drawn as <path>s: a scaled PNG <image> can come out blurry in browsers (rle.py).
 from rle import rle
-notices = {k: {th: rle(fn(th, 0)) for th in ('day', 'night')} for k, fn in (('notFound', I.nouser_A), ('outage', I.outage_final))}
+# 12-31: drawn on the tier-3 engine background (clear water) so they match the widget, not the old v3 tank.
+NT = 3
+def notice_tank(th):
+    setup(NT, 'clear'); t = TH[th]; im = card(248, 136, th)
+    tiers.draw_tier(im, X0, Y0, TW_, TH_, th, seed=6, parts=('back', 'plants'))
+    paste_eng(im, NT, f'{NT}-{th}-clear')
+    tiers.draw_tier(im, X0, Y0, TW_, TH_, th, seed=6, parts=('front',))
+    return im, t
+def notice_glare(im, th):
+    setup(NT, 'clear'); g = im.copy(); tiers.draw_tier(g, X0, Y0, TW_, TH_, th, seed=6, parts=('glare',)); return g
+def drain(im, t, level, k=0.45):
+    """Water let out down to `level`: the emptied part keeps the background but fades toward the card colour."""
+    m = np.load(f'{ENG}/masks/imask_{NT}.npy'); a = np.array(im.convert('RGBA')).astype(float)
+    top = m.copy(); top[level:, :] = False
+    a[top, :3] = a[top, :3] * (1 - k) + np.array(t['card'], float) * k
+    im.paste(Image.fromarray(a.astype('uint8')))
+    for x in np.where(m[level])[0]: scene3.px(im, int(x), level, t['bubble'] if x % 6 else t['bub2'])
+NG = tiers.GEO[NT]
+def notice_nouser(th, f=0):
+    im, t = notice_tank(th); I.bubbles(im, t, f, xs=(NG[0] + 22, 124, NG[1] - 24))
+    I.sign(im, 124, NG[2] + 8, ['USER NOT FOUND', 'CHECK THE USERNAME IN THE URL'], t)
+    I.mid_panel_msg(im, t, '?USERNAME=YOUR GITHUB ID'); I.stats_dash(im, t); return notice_glare(im, th)
+def notice_outage(th, f=0):
+    im, t = notice_tank(th); drain(im, t, NG[3] - 6)
+    I.bucket2(im, NG[1] - 38, NG[3] + 2, 'A', t, th, f)
+    I.sign(im, 100, NG[2] + 8, ['CHANGING THE WATER', 'BACK IN A FEW MINUTES'], t)
+    I.stats_dash(im, t); I.mid_panel_msg(im, t, 'GITHUB IS NOT RESPONDING RIGHT NOW'); return notice_glare(im, th)
+notices = {k: {th: rle(fn(th, 0)) for th in ('day', 'night')} for k, fn in (('notFound', notice_nouser), ('outage', notice_outage))}
 write('notices', {'NOTICES': notices}, 'USER NOT FOUND / CHANGING THE WATER cards (248x136, still frame) as run-length pixels (tools/export/rle.py).')
