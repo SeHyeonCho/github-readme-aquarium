@@ -86,6 +86,16 @@ describe('engine', () => {
     const cal = buildCalendar(cut, addedOn);
     expect([...runGacha(cut.id, cal, grown).level]).toEqual([...runGacha(cut.id, cal).level]);
   });
+  it('light and bubbles count the last 7 days, so Monday morning looks like Sunday', () => {
+    const snap = structuredClone(PROFILES.student.snap);          // today is Thursday 2026-12-17
+    snap.days.counts.push(4, 4, 4, 0);                            // Fri, Sat, Sun active; nothing yet on Monday
+    const sunday = computeState(snap, '2026-12-20').tank, monday = computeState(snap, '2026-12-21').tank;
+    expect([sunday.rays, sunday.raysFull]).toEqual([4, true]);
+    expect([monday.rays, monday.raysFull]).toEqual([3, false]);   // 6 of the last 7 days
+    expect(monday.bubbles).toBe(sunday.bubbles);
+    snap.days.counts.push(0, 0, 0, 0, 0, 0);                      // a quiet week empties it
+    expect(computeState(snap, '2026-12-27').tank).toMatchObject({ rays: 0, bubbles: 1 });
+  });
   it('the review decoration survives New Year', () => {
     const snap = structuredClone(PROFILES.student.snap);
     for (let i = 0; i < 15; i++) snap.days.counts.push(1);

@@ -1,4 +1,4 @@
-import { dayNum, weekday, parts } from '../lib/date';
+import { dayNum, parts } from '../lib/date';
 import type { GitHubSnapshot } from '../github/snapshot';
 
 export interface Calendar {
@@ -11,8 +11,8 @@ export interface Calendar {
   activeDays: number;
   currentStreak: number;
   last30Active: number;
-  weekTotal: number;
-  weekActive: number;
+  last7Total: number;       // the 7 days ending today, so the tank doesn't empty out every Monday
+  last7Active: number;
   yearTotal: number;
 }
 
@@ -38,12 +38,11 @@ export function buildCalendar(snap: GitHubSnapshot, todayYmd: string): Calendar 
   const currentStreak = e >= 0 && e < n ? streakAt[e] : 0;
   let last30Active = 0;
   for (let i = todayIdx - 29; i <= todayIdx; i++) if (at(i) > 0) last30Active++;
-  const wd = weekday(today);
-  let weekTotal = 0, weekActive = 0;
-  for (let i = todayIdx - wd; i <= todayIdx; i++) { const v = at(i); weekTotal += v; if (v > 0) weekActive++; }
+  let last7Total = 0, last7Active = 0;
+  for (let i = todayIdx - 6; i <= todayIdx; i++) { const v = at(i); last7Total += v; if (v > 0) last7Active++; }
   const y = parts(today).y;
   const yStart = dayNum(`${y}-01-01`) - start;
   let yearTotal = 0;
   for (let i = Math.max(0, yStart); i <= Math.min(n - 1, todayIdx); i++) yearTotal += counts[i];
-  return { start, counts, cum, streakAt, todayIdx, total: c, activeDays: active, currentStreak, last30Active, weekTotal, weekActive, yearTotal };
+  return { start, counts, cum, streakAt, todayIdx, total: c, activeDays: active, currentStreak, last30Active, last7Total, last7Active, yearTotal };
 }

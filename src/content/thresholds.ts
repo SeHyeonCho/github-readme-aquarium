@@ -2,8 +2,8 @@
 export const TIERS = [200, 1000, 3000] as const;          // total contributions -> tier 1..4
 export const TIER_NAMES = ['small bowl', 'tank', 'big aquarium', 'sea'] as const;
 export const WATER = { clear: 20, normal: 5 } as const;   // active days in the last 30
-export const BUBBLES = (week: number) => (week === 0 ? 1 : week < 10 ? 3 : week < 30 ? 6 : 10);
-export const RAYS = (days: number) => (days === 0 ? 0 : days <= 2 ? 1 : days <= 4 ? 2 : days <= 6 ? 3 : 4);
+export const BUBBLES = (total: number) => (total === 0 ? 1 : total < 10 ? 3 : total < 30 ? 6 : 10);   // contributions in the last 7 days
+export const RAYS = (days: number) => (days === 0 ? 0 : days <= 2 ? 1 : days <= 4 ? 2 : days <= 6 ? 3 : 4);   // active days in the last 7
 export const GLINTS = (streak: number) => (streak === 0 ? 0 : streak < 7 ? 6 : streak < 30 ? 12 : streak < 100 ? 20 : 26);
 export const GLINT_GOLD_AT = 100;
 export const DECOR_SLOTS = { 1: 2, 2: 3, 3: 4, 4: 5 } as const;

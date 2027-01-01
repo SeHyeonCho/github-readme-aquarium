@@ -45,7 +45,7 @@ export function tankLook(cal: Calendar, snap: GitHubSnapshot, todayYmd: string):
   const plants = snap.languages.slice(0, 4).map((l) => ({ color: l.color ?? '#8a9aa8', kind: kindFor(l.name), share: l.share }));
   return {
     tier, water: waterOf(cal.last30Active),
-    bubbles: BUBBLES(cal.weekTotal), rays: RAYS(cal.weekActive), raysFull: cal.weekActive === 7,
+    bubbles: BUBBLES(cal.last7Total), rays: RAYS(cal.last7Active), raysFull: cal.last7Active === 7,
     glints: GLINTS(cal.currentStreak), glintGold: cal.currentStreak >= GLINT_GOLD_AT,
     decor, boat, plants,
   };
