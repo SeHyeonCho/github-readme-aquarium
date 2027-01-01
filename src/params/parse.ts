@@ -3,6 +3,7 @@ import { localNow } from '../lib/date';
 import { LOGIN_RE } from '../github/client';
 import { SPECIES_COUNT } from '../content/species';
 import { EVENT_FISH_ORDER } from '../content/events';
+import { SEASONS, seasonOf, type Season } from '../engine/season';
 import type { PinItem } from '../engine/slots';
 
 export type Theme = 'day' | 'night';
@@ -14,6 +15,7 @@ export interface ParsedQuery {
   pins: PinItem[];
   luckyCap?: number;
   lang: 'en' | 'ko';
+  seasonAsked: 'auto' | 'off' | Season;
 }
 export const MAX_PINS = 14;
 const SIX_HOURS = 21_600;
@@ -30,6 +32,7 @@ export function parseQuery(q: (k: string) => string | undefined): ParsedQuery {
   const t = (q('theme') ?? 'auto').toLowerCase();
   const sc = Number(q('scale'));
   const lk = q('lucky');
+  const se = (q('season') ?? 'auto').trim().toLowerCase();
   const luckyCap = lk !== undefined && /^[1-4]$/.test(lk.trim()) ? Number(lk.trim()) : undefined;
   return {
     login: LOGIN_RE.test(raw) ? raw : null,
@@ -39,6 +42,7 @@ export function parseQuery(q: (k: string) => string | undefined): ParsedQuery {
     pins: parsePins(q('pin') ?? ''),
     luckyCap,
     lang: (q('lang') ?? '').toLowerCase() === 'en' ? 'en' : 'ko',
+    seasonAsked: se === 'off' ? 'off' : se === 'fall' ? 'autumn' : SEASONS.find((x) => x === se) ?? 'auto',
   };
 }
 
@@ -76,4 +80,9 @@ export function resolveTheme(asked: 'auto' | Theme, nowMs: number, tz: string): 
   const nextHour = h < 6 ? 6 : h < 18 ? 18 : 30;
   const secs = (nextHour - h) * 3600 - now.minute * 60 - now.second;
   return { theme, maxAge: Math.max(60, Math.min(SIX_HOURS, secs)), today: now.ymd };
+}
+
+/** &season: today's season in the widget's time zone, a fixed one, or none. */
+export function resolveSeason(asked: ParsedQuery['seasonAsked'], today: string, tz: string): Season | undefined {
+  return asked === 'off' ? undefined : asked === 'auto' ? seasonOf(today, tz) : asked;
 }

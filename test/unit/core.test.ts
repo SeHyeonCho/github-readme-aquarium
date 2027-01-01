@@ -7,7 +7,8 @@ import { RULES, RULES_VERSION } from '../../src/content/rules';
 import { ACHIEVEMENTS } from '../../src/content/achievements';
 import { plantPixels, type PlantKind } from '../../src/render/plants';
 import { ramp, blend } from '../../src/render/colour';
-import { parsePins, readLogin, resolveTheme } from '../../src/params/parse';
+import { parsePins, parseQuery, readLogin, resolveSeason, resolveTheme } from '../../src/params/parse';
+import { isSouthern, seasonOf } from '../../src/engine/season';
 import { LOGIN_RE } from '../../src/github/client';
 
 describe('sha256', () => {
@@ -114,5 +115,20 @@ describe('URL options', () => {
     expect(resolveTheme('auto', at, 'Asia/Seoul')).toMatchObject({ theme: 'day', maxAge: 1800, today: '2026-12-17' });
     expect(resolveTheme('auto', Date.UTC(2026, 11, 17, 15, 0, 0), 'Asia/Seoul')).toMatchObject({ theme: 'night', maxAge: 6 * 3600 });
     expect(resolveTheme('night', at, 'Nowhere/Bad')).toMatchObject({ theme: 'night', maxAge: 21600, today: '2026-12-17' });
+  });
+  it('season: auto by default, a fixed one or off; a typo reads as auto', () => {
+    const asked = (v?: string) => parseQuery((k) => (k === 'season' ? v : undefined)).seasonAsked;
+    expect([asked(), asked('auto'), asked('Winter'), asked(' fall '), asked('autumn'), asked('off'), asked('snow')]).toEqual(['auto', 'auto', 'winter', 'autumn', 'autumn', 'off', 'auto']);
+    expect(resolveSeason('auto', '2027-01-01', 'Asia/Seoul')).toBe('winter');
+    expect(resolveSeason('spring', '2027-01-01', 'Asia/Seoul')).toBe('spring');
+    expect(resolveSeason('off', '2027-01-01', 'Asia/Seoul')).toBe(undefined);
+  });
+  it('seasons change on the first of March, June, September and December, half a year apart in the south', () => {
+    const year = (tz: string) => Array.from({ length: 12 }, (_, m) => seasonOf(`2027-${String(m + 1).padStart(2, '0')}-01`, tz)[1]).join('');
+    expect(year('UTC')).toBe('iipppuuuuuui');   // second letters: winter, spring, summer, autumn
+    expect(seasonOf('2027-02-28', 'UTC')).toBe('winter'); expect(seasonOf('2027-08-31', 'UTC')).toBe('summer'); expect(seasonOf('2027-09-01', 'UTC')).toBe('autumn');
+    expect(seasonOf('2027-01-01', 'Australia/Sydney')).toBe('summer'); expect(seasonOf('2027-07-15', 'America/Sao_Paulo')).toBe('winter');
+    for (const tz of ['Pacific/Auckland', 'America/Argentina/Buenos_Aires', 'Africa/Johannesburg', 'America/Santiago']) expect(isSouthern(tz), tz).toBe(true);
+    for (const tz of ['UTC', 'Asia/Seoul', 'America/New_York', 'Europe/London', 'America/Bogota', 'Nowhere/Bad', '']) expect(isSouthern(tz), tz).toBe(false);
   });
 });

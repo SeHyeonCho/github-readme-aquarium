@@ -9,13 +9,15 @@ import { drawLanguagePlants } from './plants';
 import { blend } from './colour';
 import { snapCss } from './motion';
 import { artFor, classWidth, lanes, fishMarkup, type Geo } from './fish';
+import { seasonBack, seasonDrift, snowShadow } from './season';
 import { Prng } from '../lib/prng';
 import { pickSlots, type PinItem } from '../engine/slots';
 import type { AquariumState } from '../engine/state';
 import type { Tier } from '../engine/tank';
+import type { Season } from '../engine/season';
 
 export type Theme = 'day' | 'night';
-export interface AquariumOptions { theme: Theme; scale: 2 | 3 | 4; pins?: PinItem[]; luckyCap?: number; seedId: number | string }
+export interface AquariumOptions { theme: Theme; scale: 2 | 3 | 4; pins?: PinItem[]; luckyCap?: number; seedId: number | string; season?: Season }
 
 const W = 248, H = 136;
 type Crop = { x: number; y: number; w: number; h: number; png: string } | null;
@@ -64,6 +66,7 @@ export function renderAquarium(state: AquariumState, opt: AquariumOptions): { sv
   drawLanguagePlants(plants, tier, th, state.tank.plants);
   body.push(plants.toSvg());
   body.push(cropImg(bg.front));
+  if (opt.season) body.push(seasonBack(opt.season, tier, th));
   // 3. decor: still items now, moving ones inside the water (behind the fish)
   const env = (DECOR_ENV as Record<string, string>)[tier];
   const set = (DECOR_SETS as Record<string, Record<string, string>>)[env];
@@ -71,13 +74,16 @@ export function renderAquarium(state: AquariumState, opt: AquariumOptions): { sv
   const pool = DECOR_POOL as unknown as [number, number, number, number, string][];
   const poolImg = (idx: number, extra = '') => { if (idx < 0) return ''; const [x, y, w, h, png] = pool[idx]; return image(png, x, y, w, h, extra); };
   const moving: { anim: string; frames: readonly number[]; dl: number }[] = [];
-  const slotCount = (DECOR_SLOT_X as Record<string, readonly number[]>)[tier].length;
-  state.tank.decor.slice(0, slotCount).forEach((d, si) => {
+  const slotXs = (DECOR_SLOT_X as Record<string, readonly number[]>)[tier];
+  let snow = '';
+  state.tank.decor.slice(0, slotXs.length).forEach((d, si) => {
     const lay = layers[`${set[d.record]}:${si}:${d.step}`];
     if (!lay) return;
+    if (opt.season === 'winter') snow += snowShadow(tier, si, slotXs[si], `${set[d.record]}:${d.step}`, th);
     if (lay.anim) moving.push({ anim: lay.anim, frames: lay.frames, dl: -0.7 * si });
     else body.push(poolImg(lay.frames[0]));
   });
+  if (!moving.length) body.push(snow);
   if (state.tank.boat > 0 && set.orgs) {
     const lay = layers[`${set.orgs}:surf:${state.tank.boat}`];
     if (lay?.anim) moving.push({ anim: 'bob', frames: lay.frames, dl: -0.3 });
@@ -121,6 +127,10 @@ export function renderAquarium(state: AquariumState, opt: AquariumOptions): { sv
       body.push(`<polygon class="sb" style="animation-delay:${num(-k * 1.3)}s" points="${x},${TOP - 6} ${x + 12},${TOP - 6} ${x + 40},${SAND} ${x + 18},${SAND}" fill="${th === 'night' ? '#cfe0ff' : '#ffffff'}" fill-opacity="${op.toFixed(2)}"/>`);
     }
   }
+  if (opt.season) {             // behind the decor and the fish
+    const drift = seasonDrift(opt.season, g, th, new Prng(`${opt.seedId}:${opt.season}`));
+    css.push(drift.css); body.push(drift.body);
+  }
   const xs: number[] = [];
   for (let x = XL + 6; x < XR; x += 9) xs.push(x);
   const ng = Math.min(state.tank.glints, xs.length);
@@ -141,6 +151,7 @@ export function renderAquarium(state: AquariumState, opt: AquariumOptions): { sv
       if (m.anim === 'bob') body.push(poolImg(m.frames[0], ` class="dbob" style="animation-delay:${num(m.dl)}s"`));
       else m.frames.forEach((fr, j) => body.push(poolImg(fr, ` class="dz${j}" style="animation-delay:${num(m.dl)}s"`)));
     }
+    body.push(snow);
   }
   // fish: big ones first (behind)
   const { shown, more } = pickSlots(state, tier as Tier, { pins: opt.pins ?? [], luckyCap: opt.luckyCap });

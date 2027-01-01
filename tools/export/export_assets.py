@@ -378,6 +378,13 @@ write('backgrounds', {'BACKGROUNDS': bgs,
 write('decor', {'DECOR_POOL': pool, 'DECOR': decor_layers, 'DECOR_SETS': B.SETS['B'], 'DECOR_ENV': B.ENV, 'DECOR_SLOTS': decor.SLOTS},
       'Decor items per tier-theme-water: name:slot:step -> frames as DECOR_POOL indexes [x,y,w,h,png] (anim null|bob|sway).')
 
+# ---------------- seasons: one transparent picture per tier x theme x season, laid over the finished background ----------------
+import season as SE
+SE.use(ENG)
+write('seasons', {'SEASON_ART': {f'{t}-{th}-{s}': crop(SE.overlay(t, th, s)) for t in (1, 2, 3, 4) for th in ('day', 'night') for s in SE.SEASONS},
+                  'SNOW_SHADOW': SE.snow_shadows()[0], 'SNOW_BASE': SE.snow_shadows()[1]},
+      'Season looks (water tint, surface, ground, one prop). Every water state of a tier shares the same picture.')
+
 # ---------------- UI: fonts, theme colours, icons ----------------
 theme = {th: {k: (hexc(v) if isinstance(v, tuple) else [hexc(c) for c in v] if isinstance(v, list) else {a: hexc(b) for a, b in v.items()})
               for k, v in TH[th].items()} for th in ('day', 'night')}

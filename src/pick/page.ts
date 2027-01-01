@@ -80,6 +80,8 @@ fieldset{border:0;padding:0;margin:12px 0 0;display:flex;flex-wrap:wrap;align-it
 .seg{display:flex;border:2px solid #9db4c4;border-radius:10px;overflow:hidden}
 .seg label{position:relative}.seg input{position:absolute;opacity:0;inset:0;margin:0}
 .seg span{display:block;font-size:14px;padding:7px 11px;min-height:38px;line-height:24px}.seg label+label span{border-left:2px solid #9db4c4}
+.seg.long{display:grid;grid-template-columns:repeat(3,1fr);width:100%;text-align:center}.seg.long label:nth-child(n+4) span{border-top:2px solid #9db4c4}.seg.long label:nth-child(4) span{border-left:0}
+@media (max-width:480px){.seg.six{display:grid;grid-template-columns:repeat(3,1fr);width:100%;text-align:center}.seg.six label:nth-child(n+4) span{border-top:2px solid #9db4c4}.seg.six label:nth-child(4) span{border-left:0}}
 .seg input:checked+span{background:#17324a;color:#fff;font-weight:700}.seg input:focus-visible+span{outline:3px solid #f07f1f;outline-offset:-3px}
 textarea{width:100%;height:132px;resize:vertical;margin:10px 0;background:#17324a;color:#dbeaf3;border:0;border-radius:10px;padding:10px 12px;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace}
 .copyrow{display:flex;align-items:center;gap:10px}.copyrow span{font-size:13px;color:#46607a}
@@ -104,7 +106,7 @@ form.user input,.btn,.chip,.big,.seg span{background:#162430;border-color:#3b556
 .tank{background:#12324a;border-color:#6f93ad}.slot{background:rgba(255,255,255,.05);border-color:#4d6d85}.slot.auto{color:#9db7c9}.slot.on{background:#1d3040;border-color:#cfe3ef}
 .slot .x{background:#2a4053}.tank-head .btn{background:#162430}.sand{background:#6b5a33}.msg{color:#ffc27a}
 .card{background:#162430;border-color:#2c4254}.df{background:#1b2c3a;border-color:#2c4254}.df .no{color:#a9bfcf}.df[aria-pressed=true]{background:#3a2716;border-color:#ff9d4a}.df .chk{background:#ff9d4a;color:#0f1b26}.big.stale{background:#ff9d4a;border-color:#ff9d4a;color:#0f1b26}.chip[aria-pressed=true],.seg input:checked+span{background:#e3eef5;border-color:#e3eef5;color:#0f1b26}
-.seg,.seg label+label span{border-color:#3b5568}.lucky{color:#f0c64a}textarea{background:#0a141c}.pv{background:#12324a}}`;
+.seg,.seg label+label span,.seg.six label:nth-child(n) span{border-color:#3b5568}.lucky{color:#f0c64a}textarea{background:#0a141c}.pv{background:#12324a}}`;
 
 const ART_BY_ID = new Map(ART.map((s) => [s.id as string, s]));
 /** The achievements under the collection: a little tank for each one that fills up as it gets closer, its fish a shadow
@@ -199,7 +201,7 @@ export function renderPickPage(opts: { lang: Lang; origin: string; login: string
     const chips = chip('all', T.fAll) + (counts.r1 ? chip('r1', '★', T.fR1) : '') + (counts.r2 ? chip('r2', '★★', T.fR2) : '')
       + (counts.special ? chip('special', T.fSpecial) : '') + (counts.lucky ? chip('lucky', T.fLucky) : '');
     const autoSlots = Array.from({ length: slots }, () => `<li class="slot auto">${T.auto}</li>`).join('');
-    const seg = (name: string, legend: string, items: [string, string][]) => `<fieldset><legend>${legend}</legend><div class="seg">`
+    const seg = (name: string, legend: string, items: [string, string][], cls = '') => `<fieldset><legend>${legend}</legend><div class="seg${cls}">`
       + items.map(([v, t], i) => `<label><input type="radio" name="${name}" value="${v}"${i === 0 ? ' checked' : ''}><span>${t}</span></label>`).join('') + `</div></fieldset>`;
     body += `<section class="tank" id="tank" aria-labelledby="tank-h"><div class="tank-head"><h2 id="tank-h">${T.tank}</h2>`
       + `<span class="cnt" id="count" aria-live="polite">${fill(T.count, { used: 0, n: slots })}</span><button type="button" class="btn" id="clear">${T.clear}</button></div>`
@@ -216,6 +218,7 @@ export function renderPickPage(opts: { lang: Lang; origin: string; login: string
       + `<section class="card" aria-labelledby="st-h"><h2 id="st-h">${T.style}</h2>`
       + seg('theme', T.theme, [['auto', T.themeAuto], ['day', T.day], ['night', T.night]])
       + `<p class="hint" id="tzhint" data-t="${T.tzHint}"></p>`
+      + seg('season', T.season, [['', T.seasonOn], ['spring', T.spring], ['summer', T.summer], ['autumn', T.autumn], ['winter', T.winter], ['off', T.seasonOff]], opts.lang === 'en' ? ' six long' : ' six')
       + seg('scale', T.size, [['2', '2×'], ['3', '3×'], ['4', '4×']])
       + seg('lucky', T.luckyCap, [['', T.luckyAll], ['1', '1'], ['2', '2'], ['3', '3'], ['4', '4']]) + `</section>`
       + `<section class="card"><h2><label for="md">${T.markdown}</label></h2><textarea id="md" readonly></textarea>`
@@ -249,9 +252,10 @@ export const PICK_JS = `(() => {
   if ($('docksay')) new IntersectionObserver((e) => $('dock').classList.toggle('away', e[e.length - 1].intersectionRatio < 0.9), { threshold: 0.9 }).observe($('msg'));
   function url(base) {
     const p = new URLSearchParams({ username: login });
-    const th = val('theme'), sc = val('scale'), lk = val('lucky');
+    const th = val('theme'), sc = val('scale'), lk = val('lucky'), se = val('season');
     if (tz && tz !== 'UTC') p.set('tz', tz);
     if (th && th !== 'auto') p.set('theme', th);
+    if (se) p.set('season', se);
     if (sc && sc !== '2') p.set('scale', sc);
     if (pins.length) p.set('pin', pins.join(','));
     if (lk) p.set('lucky', lk);

@@ -105,6 +105,8 @@ Your tank grows as your contributions add up, and the water gets clearer the mor
 
 Stars, followers, merged PRs and other stats add decorations to your tank, such as coral, a treasure chest or garden eels.
 
+The scenery changes with the seasons: cherry blossoms in spring, a beach day in summer, falling leaves in autumn and snow in winter.
+
 ## <img src="docs/icons/sec_gear.png" width="24" align="absmiddle" alt=""> Options
 
 Customize the card with URL parameters.
@@ -113,7 +115,8 @@ Customize the card with URL parameters.
 | --- | --- | --- |
 | `username` | Your GitHub username (required) | |
 | `theme` | `day`, `night` or `auto` (night from 6 PM to 6 AM) | `auto` |
-| `tz` | IANA time zone, e.g. `America/New_York`. Used for streaks and `theme=auto` | `UTC` |
+| `tz` | IANA time zone, e.g. `America/New_York`. Used for streaks, `theme=auto` and `season=auto` | `UTC` |
+| `season` | `spring`, `summer`, `autumn`, `winter`, `auto` (by date) or `off` | `auto` |
 | `scale` | `2` (496px), `3` (744px) or `4` (992px) | `2` |
 | `pin` | Collection numbers to show first, e.g. `1,4,5`. Use `1:2` to also set that fish's Lucky level | |
 | `lucky` | Show Lucky fish at a lower level (`1`–`4`) | Highest earned level |

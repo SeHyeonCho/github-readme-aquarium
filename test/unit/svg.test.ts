@@ -7,6 +7,7 @@ import { renderCollection } from '../../src/render/collection';
 import { SPECIES } from '../../src/assets/generated/species';
 import { FONT_DIGITS } from '../../src/render/text';
 import { renderNotice, rlePaths } from '../../src/render/notices';
+import { SEASONS } from '../../src/engine/season';
 import { NOTICES } from '../../src/assets/generated/notices';
 
 function checks(svg: string, maxBytes: number) {
@@ -26,6 +27,9 @@ function checks(svg: string, maxBytes: number) {
   for (const m of svg.matchAll(/<[a-z]+ [^>]*class="([^"]+)"[^>]*>/g)) {
     if (m[1].split(' ').some((c) => animated.has(c))) expect(m[0]).not.toMatch(/ transform="/);
   }
+  // Fish, effects, seasons and bubbles share one stylesheet: a class or keyframe name used twice breaks the earlier one.
+  const names = [...svg.matchAll(/(\.[\w-]+)\{[^}]*animation:|@keyframes ([\w-]+)\{/g)].map((m) => m[1] ?? m[2]);
+  expect(names.filter((n, i) => names.indexOf(n) !== i)).toEqual([]);
   const png = new Resvg(svg).render(); // throws on invalid XML
   expect(png.width).toBeGreaterThan(0);
 }
@@ -38,6 +42,25 @@ describe('svg', () => {
       it(`${key} ${theme}: aquarium`, () => checks(renderAquarium(s, { theme, scale: 2, seedId: p.snap.id }).svg, 140_000));
       it(`${key} ${theme}: collection`, () => checks(renderCollection(s, { theme, scale: 2, seedId: p.snap.id }), 250_000));
     }
+  }
+  for (const key of ['new-user', 'student', 'veteran'] as const) {
+    it(`${key}: every season, day and night`, () => {
+      const p = PROFILES[key]; const s = computeState(p.snap, p.today);
+      for (const theme of ['day', 'night'] as const) {
+        const plain = renderAquarium(s, { theme, scale: 2, seedId: p.snap.id }).svg;
+        for (const season of SEASONS) {
+          const { svg } = renderAquarium(s, { theme, scale: 2, seedId: p.snap.id, season });
+          checks(svg, 140_000);
+          expect(svg.length - plain.length, season).toBeLessThan(8_000);
+          // the fish swim the same way in every season
+          const cruise = (v: string) => v.match(/@keyframes m\d+\{.*?\}\}/g)!.join('');
+          expect(cruise(svg)).toBe(cruise(plain));
+          // petals, leaves and snow fall a whole cell at a time
+          for (const m of svg.matchAll(/@keyframes s[fs]\{((?:[^{}]*\{[^{}]*\})*)\}/g)) expect(m[1]).not.toMatch(/\d\.\d+px/);
+          if (season !== 'summer') expect(svg).toMatch(/\.sf\{animation:sf \d+s steps\((\d+)\) infinite\}@keyframes sf\{from\{transform:translateY\(0\)\}to\{transform:translateY\(\1px\)\}\}/);
+        }
+      }
+    });
   }
   it('same state, same picture', () => {
     const p = PROFILES.veteran; const s = computeState(p.snap, p.today);

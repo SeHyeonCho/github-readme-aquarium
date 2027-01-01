@@ -36,6 +36,13 @@ describe('routes', () => {
     const r2 = await get(deps({ now: () => Date.parse('2026-12-17T08:30:00Z') }), '/aquarium?username=sehyeon&tz=Asia/Seoul');
     expect(r2.headers.get('cache-control')).toBe('public, max-age=1800, stale-while-revalidate=3600');
   });
+  it('the season follows the date in tz, and &season= fixes it or turns it off', async () => {
+    const d = deps({ now: () => Date.parse('2027-02-28T16:00:00Z') });   // already March 1 in Seoul
+    const svg = async (q: string) => (await get(d, `/aquarium?username=sehyeon&theme=day${q}`)).text();
+    const [utc, seoul, sydney, off] = await Promise.all([svg(''), svg('&tz=Asia/Seoul'), svg('&tz=Australia/Sydney'), svg('&season=off')]);
+    expect(utc).toBe(await svg('&season=winter')); expect(seoul).toContain('#ff9cc8'); expect(sydney).toContain('#d8452e');
+    expect(off).not.toContain('@keyframes sf{'); expect(off).not.toContain('@keyframes sg{');
+  });
   it('bad login: notFound picture without calling GitHub', async () => {
     const getSnapshot = vi.fn();
     const r = await get(deps({ getSnapshot }), '/aquarium?username=-bad--name');
