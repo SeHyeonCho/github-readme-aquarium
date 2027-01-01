@@ -63,7 +63,7 @@ export function log(entry: { route: string; login: string | null; result: LogRes
 }
 
 export type Loaded =
-  | { ok: true; q: ParsedQuery; theme: Theme; maxAge: number; state: AquariumState; snap: GitHubSnapshot; stats: FetchStats }
+  | { ok: true; q: ParsedQuery; theme: Theme; maxAge: number; today: string; state: AquariumState; snap: GitHubSnapshot; stats: FetchStats }
   | { ok: false; q: ParsedQuery; theme: Theme; kind: NoticeKind; result: LogResult; stats: FetchStats; reason?: string };
 
 export async function load(query: (k: string) => string | undefined, env: Env, deps: Deps): Promise<Loaded> {
@@ -73,7 +73,7 @@ export async function load(query: (k: string) => string | undefined, env: Env, d
   if (!q.login) return { ok: false, q, theme, kind: 'notFound', result: 'not_found', stats, reason: 'bad_login' };
   try {
     const snap = await deps.getSnapshot(q.login, env, stats);
-    return { ok: true, q, theme, maxAge, state: computeState(snap, today), snap, stats };
+    return { ok: true, q, theme, maxAge, today, state: computeState(snap, today), snap, stats };
   } catch (e) {
     if (e instanceof GitHubError) {
       const f = e.failure;

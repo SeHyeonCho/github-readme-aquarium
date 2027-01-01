@@ -1,6 +1,8 @@
 import { load, log, CACHE, type Deps, type Env } from './common';
 import { SOCIAL_PNG } from '../assets/social';
 import { renderPickPage, PICK_JS, PICK_JS_V } from '../pick/page';
+import { buildCalendar } from '../engine/calendar';
+import { achievementProgress } from '../engine/achievements';
 
 const CSP = "default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self' data:; form-action 'self'; base-uri 'none'; frame-ancestors 'none'";
 const html = (body: string, cache: string) => new Response(body, {
@@ -16,7 +18,7 @@ export async function pickRoute(url: URL, query: (k: string) => string | undefin
     return html(renderPickPage({ lang, origin: url.origin, login: l.q.login, typed: raw.slice(0, 100), state: null, error: l.kind }), l.kind === 'notFound' ? CACHE.pick : CACHE.outage);
   }
   log({ route: 'pick', login: l.q.login, result: 'ok', ghMs: l.stats.ghMs, ghRemaining: l.stats.ghRemaining });
-  return html(renderPickPage({ lang, origin: url.origin, login: l.q.login, state: l.state, error: null }), CACHE.pick);
+  return html(renderPickPage({ lang, origin: url.origin, login: l.q.login, state: l.state, progress: achievementProgress(buildCalendar(l.snap, l.today), l.snap, l.state.collection), error: null }), CACHE.pick);
 }
 /** The page asks for /pick.js?v=<hash of the script>, so a new page never runs a script the browser kept from an older one.
  *  Only the matching version may be cached; any other request gets the current script without keeping it. */

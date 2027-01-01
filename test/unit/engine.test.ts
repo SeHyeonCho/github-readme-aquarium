@@ -8,6 +8,8 @@ import { pickSlots } from '../../src/engine/slots';
 import { FISH_SLOTS } from '../../src/content/thresholds';
 import { SPECIES } from '../../src/content/species';
 import { dayNum, ymdOf } from '../../src/lib/date';
+import { achievementProgress } from '../../src/engine/achievements';
+import { COUNTING, SECRET_FISH } from '../../src/content/achievements';
 
 describe('engine', () => {
   for (const [key, p] of Object.entries(PROFILES)) {
@@ -140,5 +142,42 @@ describe('engine', () => {
     const s = computeState(synth({ id: 1, login: 'a', createdAt: '2026-12-17', start: '2026-12-17', today: '2026-12-17', total: 0, activeRate: 0 }), '2026-12-17');
     expect(s.collection).toEqual([]);
     expect(pickSlots(s, 1, { pins: [] }).shown.map((f) => f.id)).toEqual(['buddy']);
+  });
+});
+
+describe('achievement progress (/pick)', () => {
+  const at = (snap: typeof PROFILES.student.snap, today: string) => new Map(achievementProgress(buildCalendar(snap, today), snap, computeState(snap, today).collection).map((p) => [p.achievement.id, p]));
+  it('agrees with the judges: below the goal until it is done, and never below it afterwards', () => {
+    for (const [key, p] of Object.entries(PROFILES)) {
+      const done = computeState(p.snap, p.today).achievements;
+      for (const [id, g] of at(p.snap, p.today)) {
+        expect(!!g.doneOn, `${key} ${id}`).toBe(done.includes(id));
+        if (SECRET_FISH.has(g.achievement.fish)) { expect(COUNTING[id]).toBe(undefined); continue; }
+        expect(COUNTING[id], id).toBeTruthy();
+        if (!g.doneOn) expect(g.have, `${key} ${id}`).toBeLessThan(g.need);
+        else if (id !== 'full-year') expect(Math.max(g.have, g.best ?? 0), `${key} ${id}`).toBeGreaterThanOrEqual(g.need);
+      }
+    }
+  });
+  it('counts runs, records and this year', () => {
+    const base = { ...PROFILES.starter.snap, createdAt: '2026-01-01T00:00:00Z', years: {} };
+    const days = (start: string, counts: number[], today: string) => at({ ...base, days: { start, counts } }, today);
+    // Mon 12-28 .. Sun 01-03: four active days, a gap, then two; today is Sunday and still empty
+    const g = days('2026-12-28', [3, 1, 1, 9, 0, 2, 0], '2027-01-03');
+    expect(g.get('streak-7')).toMatchObject({ have: 1, best: 4, need: 7, doneOn: null, times: 0 });
+    expect(g.get('day-30')).toMatchObject({ have: 9 });
+    expect(g.get('week-100')).toMatchObject({ have: 16 });
+    expect(g.get('year-500')).toMatchObject({ have: 2, best: 14 });
+    expect(g.get('weekend-52')).toMatchObject({ have: 1 });
+    expect(g.get('active-100')).toMatchObject({ have: 5 });
+    expect(g.get('weekly-12')).toMatchObject({ have: 1 });
+    expect(g.get('full-year')).toMatchObject({ have: 0, missed: true });
+    // every day so far this year, with today still open
+    expect(days('2027-01-01', [1, 1, 0], '2027-01-03').get('full-year')).toMatchObject({ have: 2, need: 365 });
+    expect(days('2028-01-01', [1, 1, 1], '2028-01-03').get('full-year')).toMatchObject({ have: 3, need: 366 });
+    // a week run survives a quiet start of the week and ends after a whole quiet one
+    const weeks = Array.from({ length: 21 }, (_, i) => (i % 7 === 0 ? 1 : 0));
+    expect(days('2026-11-02', [...weeks, 0, 0], '2026-11-24').get('weekly-12')).toMatchObject({ have: 3, best: 3 });
+    expect(days('2026-11-02', [...weeks, 0, 0, 0, 0, 0, 0, 0, 0], '2026-11-30').get('weekly-12')).toMatchObject({ have: 0, best: 3 });
   });
 });

@@ -124,6 +124,8 @@ Customize the card with URL parameters.
 
 Each achievement unlocks its own fish. There are 22 listed below, plus 4 hidden ones that are revealed when you unlock them. More achievements will be added over time.
 
+To see how close you are to each one, enter your username in the [picker](https://github-readme-aquarium.sehyeoncho.workers.dev/pick?lang=en) and scroll down to Achievements.
+
 <img src="docs/icons/badge_3.png" height="27" alt="★★★">
 
 <table>

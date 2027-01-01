@@ -129,7 +129,8 @@ GitHub 테마에 맞춰 낮·밤 어항을 바꾸려면 `<picture>`로 감쌉니
 
 업적을 달성하면 그 업적의 물고기가 해금됩니다.\
 아래 22개 외에 비밀 업적도 4개 있습니다.\
-업적은 앞으로도 계속 추가될 예정입니다.
+업적은 앞으로도 계속 추가될 예정입니다.\
+업적마다 얼마나 남았는지는 [고르기 페이지](https://github-readme-aquarium.sehyeoncho.workers.dev/pick)에 아이디를 넣으면 볼 수 있습니다.
 
 <img src="docs/icons/badge_3.png" height="27" alt="★★★">
 

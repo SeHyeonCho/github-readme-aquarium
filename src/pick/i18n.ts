@@ -31,6 +31,17 @@ export const TEXT = {
     copyFail: '복사하지 못했습니다. 줄을 직접 선택해 복사해 주세요.',
     alt: '{login}의 GitHub 어항 미리보기',
     mdAlt: '내 GitHub 어항',
+    ach: '업적', achCount: '{all}개 중 {done}개 달성', achLink: '업적 진행도 보기',
+    achHint: '달성에 가까울수록 물이 차오르고, 가득 차면 물고기가 들어옵니다. 많이 찬 업적부터 보여 줍니다.',
+    achAll: '모든 업적을 달성했습니다.',
+    achDone: '달성한 업적 {n}개', achOn: '{date} 달성', achIn: '{year}년 달성', achTimes: '{date} 처음 달성, 모두 {n}번',
+    secret: '비밀 업적', secretHint: '이름과 조건은 달성하면 보입니다',
+    unit: { day: '일', week: '주', time: '번', item: '개', place: '곳' },
+    note: {
+      streak: '지금 연속 기록', weeks: '지금 이어지는 기록', dayBest: '가장 많이 활동한 하루', weekBest: '가장 많이 활동한 한 주',
+      year: '올해 활동', full: '1월 1일부터 하루도 빠짐없이', missed: '올해는 빠진 날이 있어 내년 1월 1일부터 다시 셉니다',
+    },
+    best: '{note}, 최고 {n}{unit}',
   },
   en: {
     title: 'Customize your tank',
@@ -63,6 +74,17 @@ export const TEXT = {
     copyFail: "Couldn't copy. Select the line and copy it yourself.",
     alt: "{login}'s GitHub aquarium preview",
     mdAlt: 'My GitHub aquarium',
+    ach: 'Achievements', achCount: '{done} of {all} unlocked', achLink: 'See achievement progress',
+    achHint: 'The water rises as you get closer, and the fish moves in when the tank is full. The fullest ones come first.',
+    achAll: 'You unlocked every achievement.',
+    achDone: '{n} unlocked', achOn: 'Unlocked {date}', achIn: 'Unlocked in {year}', achTimes: 'First unlocked {date}, {n} times so far',
+    secret: 'Hidden achievements', secretHint: 'Revealed when you unlock them',
+    unit: { day: '', week: '', time: '', item: '', place: '' },
+    note: {
+      streak: 'Your current streak', weeks: 'Weeks in a row right now', dayBest: 'Your best day', weekBest: 'Your best week',
+      year: 'This year', full: 'Every day since January 1', missed: 'You missed a day this year, so this starts over on January 1',
+    },
+    best: '{note}. Best: {n}',
   },
 } as const;
 export type Lang = keyof typeof TEXT;

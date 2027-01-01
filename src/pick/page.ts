@@ -6,7 +6,10 @@ import { esc } from '../render/svg';
 import { buddyLuckyLook } from '../render/fish';
 import { sha256 } from '../lib/sha256';
 import { TEXT, fill, type Lang } from './i18n';
+import { COUNTING, SECRET_FISH } from '../content/achievements';
+import { commas } from '../render/aquarium';
 import type { AquariumState } from '../engine/state';
+import type { AchievementProgress } from '../engine/achievements';
 
 export interface PickCell { ref: string; img: [number, number, string]; rar: number; count: number; lucky: number; kind: 'buddy' | 'gacha' | 'achievement' | 'event' }
 const ICON = new Map<string, readonly [number, number, string]>([...ART.map((s) => [s.id as string, s.icon] as const), ...EVENT_FISH.map((s) => [s.id as string, s.icon] as const)]);
@@ -81,17 +84,65 @@ fieldset{border:0;padding:0;margin:12px 0 0;display:flex;flex-wrap:wrap;align-it
 textarea{width:100%;height:132px;resize:vertical;margin:10px 0;background:#17324a;color:#dbeaf3;border:0;border-radius:10px;padding:10px 12px;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace}
 .copyrow{display:flex;align-items:center;gap:10px}.copyrow span{font-size:13px;color:#46607a}
 .empty{color:#46607a;margin:12px 0 0}
+.to-ach{margin-left:auto;font-size:14px}
+.ach{margin-top:22px;word-break:keep-all}.ach .dex-head h2{scroll-margin-top:16px}.goals{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(310px,100%),1fr));gap:18px 26px}
+.goal{display:flex;gap:14px;align-items:center;min-width:0}
+.bowl{position:relative;flex:none;width:84px;height:66px;border:3px solid #4a6a85;border-top:0;border-radius:0 0 10px 10px;background:#f2f9fc;overflow:hidden;display:flex;align-items:center;justify-content:center;padding-bottom:6px}
+.bowl::after{content:"";position:absolute;inset:auto 0 0;height:6px;background:#e9d8a6}
+.lv{position:absolute;inset:auto 0 0;background:#9fd6ec}.lv::before{content:"";position:absolute;left:0;right:0;top:-3px;height:3px;background:repeating-linear-gradient(90deg,#9fd6ec 0 9px,transparent 9px 18px)}
+.bowl .spr,.bowl .q{position:relative}.bowl .shade{filter:brightness(0);opacity:.42}.bowl .q{font-size:26px;font-weight:800;color:#17324a;opacity:.6}
+.goal .what{min-width:0}.goal .what b{display:block;font-size:15px;line-height:1.35}.num{display:block;font-size:14px;color:#46607a}.num strong{font-size:18px;color:#17324a}.goal .note{display:block;font-size:13px;line-height:1.4;color:#46607a}
+.done{margin-top:20px;border-top:2px solid #e3eef4;padding-top:12px}.done summary{cursor:pointer;font-weight:700;padding:6px 0}
 .dock{display:none;gap:8px;align-items:center;position:fixed;left:calc(50% - 201px);bottom:14px;transform:translateX(-50%);background:#17324a;color:#fff;border-radius:999px;padding:10px 18px;font-weight:700;text-decoration:none;box-shadow:0 2px 0 #0b1a27;white-space:nowrap;z-index:5}
 .dock.note{flex-wrap:wrap;justify-content:center;gap:4px 8px;width:calc(100% - 28px);max-width:420px;border-radius:16px;padding:12px 14px}.dock.note.away{display:flex}
 .dock span.say{display:none}.dock.note span.say{display:block;flex-basis:100%;text-align:center;white-space:pre-line;word-break:keep-all;text-wrap:balance;font-size:14px;line-height:1.45;color:#ffc48a}
 @media (max-width:900px){main{padding-bottom:96px}.dock{display:flex;left:50%}}main:has(.dock.note){padding-bottom:120px}
 @media (prefers-color-scheme:dark){.err{background:#3a1c1c;border-color:#7a3a36;color:#ffd7d2}.dock{background:#e3eef5;color:#0f1b26;box-shadow:none}.dock.note span.say{color:#8a4a00}
-body{background:#0f1b26;color:#e3eef5}a{color:#8cc4ea}.top .sub,.top .intro,.hint,.meta,.dex-head span,.slot .lab,.copyrow span,.empty{color:#a9bfcf}
+body{background:#0f1b26;color:#e3eef5}a{color:#8cc4ea}.top .sub,.top .intro,.hint,.meta,.dex-head span,.slot .lab,.copyrow span,.empty,.num,.goal .note{color:#a9bfcf}
+.bowl{background:#12283a;border-color:#6f93ad}.bowl::after{background:#8a7544}.lv{background:#2c6a8f}.lv::before{background:repeating-linear-gradient(90deg,#2c6a8f 0 9px,transparent 9px 18px)}.bowl .shade{filter:brightness(0) invert(1);opacity:.5}.bowl .q,.num strong{color:#e3eef5}.done{border-color:#2c4254}
 form.user input,.btn,.chip,.big,.seg span{background:#162430;border-color:#3b5568;color:#e3eef5}.btn.go{background:#e3eef5;border-color:#e3eef5;color:#0f1b26}
 .tank{background:#12324a;border-color:#6f93ad}.slot{background:rgba(255,255,255,.05);border-color:#4d6d85}.slot.auto{color:#9db7c9}.slot.on{background:#1d3040;border-color:#cfe3ef}
 .slot .x{background:#2a4053}.tank-head .btn{background:#162430}.sand{background:#6b5a33}.msg{color:#ffc27a}
 .card{background:#162430;border-color:#2c4254}.df{background:#1b2c3a;border-color:#2c4254}.df .no{color:#a9bfcf}.df[aria-pressed=true]{background:#3a2716;border-color:#ff9d4a}.df .chk{background:#ff9d4a;color:#0f1b26}.big.stale{background:#ff9d4a;border-color:#ff9d4a;color:#0f1b26}.chip[aria-pressed=true],.seg input:checked+span{background:#e3eef5;border-color:#e3eef5;color:#0f1b26}
 .seg,.seg label+label span{border-color:#3b5568}.lucky{color:#f0c64a}textarea{background:#0a141c}.pv{background:#12324a}}`;
+
+const ART_BY_ID = new Map(ART.map((s) => [s.id as string, s]));
+/** The achievements under the collection: a little tank for each one that fills up as it gets closer, its fish a shadow
+ *  until it's done. Secret ones only say how many are done. */
+export function achievementSection(list: AchievementProgress[], lang: Lang): string {
+  const T = TEXT[lang];
+  const sprite = (img: readonly [number, number, string], shade: boolean) => {
+    const [w, h, b64] = img, k = Math.max(1, Math.min(3, Math.floor(Math.min(66 / w, 48 / h))));
+    return `<span class="spr${shade ? ' shade' : ''}" style="width:${w * k}px;height:${h * k}px;background-image:url(data:image/png;base64,${b64});background-size:auto ${h * k}px"></span>`;
+  };
+  const bowl = (ratio: number, inside: string) => `<span class="bowl" aria-hidden="true">${ratio > 0 ? `<span class="lv" style="height:${6 + Math.max(3, Math.round((ratio * 54) / 3) * 3)}px"></span>` : ''}${inside}</span>`;
+  const goal = (pic: string, name: string, lines: string) => `<li class="goal">${pic}<span class="what"><b>${name}</b>${lines}</span></li>`;
+  const num = (have: string, rest: string) => `<span class="num"><strong>${have}</strong>${rest}</span>`;
+  const note = (t: string) => `<span class="note">${t}</span>`;
+  const name = (p: AchievementProgress) => (lang === 'ko' ? p.achievement.ko : p.achievement.label);
+  const isSecret = (p: AchievementProgress) => SECRET_FISH.has(p.achievement.fish);
+  const done = list.filter((p) => p.doneOn), secrets = list.filter(isSecret), secretsDone = secrets.filter((p) => p.doneOn).length;
+  const ratio = (p: AchievementProgress) => Math.min(p.have, p.need) / p.need;
+  const open = list.filter((p) => !p.doneOn && !isSecret(p)).sort((a, b) => ratio(b) - ratio(a));   // a stable sort keeps the list order on ties
+  const goals = open.map((p) => {
+    const { id, fish } = p.achievement, c = COUNTING[id], art = ART_BY_ID.get(fish)!, u = T.unit[c.unit];
+    const base = p.missed ? T.note.missed : c.note ? T.note[c.note] : '';
+    const say = !p.missed && p.best !== undefined && p.best > p.have ? fill(T.best, { note: base, n: commas(p.best), unit: u }) : base;
+    return goal(bowl(ratio(p), sprite([art.dex[0], art.dex[1], art.dexSil.day], true)), name(p),
+      num(commas(Math.min(p.have, p.need)), ` / ${commas(p.need)}${u}`) + (say ? note(say) : ''));
+  });
+  if (secretsDone < secrets.length) goals.push(goal(bowl(secretsDone / secrets.length, '<span class="q">?</span>'), T.secret, num(String(secretsDone), ` / ${secrets.length}${T.unit.item}`) + note(T.secretHint)));
+  const finished = [...done].sort((a, b) => (a.doneOn! < b.doneOn! ? 1 : a.doneOn! > b.doneOn! ? -1 : 0)).map((p) => {
+    const art = ART_BY_ID.get(p.achievement.fish)!;
+    // other-repos-5 only knows the year (the day is fixed to January 1)
+    const date = p.doneOn!;
+    const when = p.achievement.id === 'other-repos-5' ? fill(T.achIn, { year: date.slice(0, 4) }) : p.times > 1 ? fill(T.achTimes, { date, n: p.times }) : fill(T.achOn, { date });
+    return goal(bowl(1, sprite([art.dex[0], art.dex[1], art.dex[2]], false)), name(p), note(when));
+  });
+  return `<section class="card ach" aria-labelledby="ach-h"><div class="dex-head"><h2 id="ach-h">${T.ach}</h2><span>${fill(T.achCount, { done: done.length, all: list.length })}</span></div>`
+    + (goals.length ? `<p class="hint">${T.achHint}</p><ul class="goals">${goals.join('')}</ul>` : `<p class="hint">${T.achAll}</p>`)
+    + (finished.length ? `<details class="done"><summary>${fill(T.achDone, { n: finished.length })}</summary><ul class="goals">${finished.join('')}</ul></details>` : '') + `</section>`;
+}
 
 /** Link preview tags (Open Graph + Twitter card), so a pasted /pick link shows the picture and a short line.
  *  og:url leaves the username out: the preview is the same page for everyone. */
@@ -110,7 +161,7 @@ function metaTags(lang: Lang, origin: string): string {
     + `<link rel="alternate" hreflang="ko" href="${o}/pick"><link rel="alternate" hreflang="en" href="${o}/pick?lang=en">`;
 }
 
-export function renderPickPage(opts: { lang: Lang; origin: string; login: string | null; typed?: string; state: AquariumState | null; error: 'notFound' | 'outage' | null }): string {
+export function renderPickPage(opts: { lang: Lang; origin: string; login: string | null; typed?: string; state: AquariumState | null; progress?: AchievementProgress[]; error: 'notFound' | 'outage' | null }): string {
   const T = TEXT[opts.lang];
   const other = opts.lang === 'ko' ? 'en' : 'ko';
   const loginAttr = opts.login ? esc(opts.login) : '';
@@ -154,7 +205,7 @@ export function renderPickPage(opts: { lang: Lang; origin: string; login: string
       + `<span class="cnt" id="count" aria-live="polite">${fill(T.count, { used: 0, n: slots })}</span><button type="button" class="btn" id="clear">${T.clear}</button></div>`
       + `<ol class="slots" id="slots" style="--n:${slots}">${autoSlots}</ol><div class="sand"></div>`
       + `<p class="hint">${T.tankHint}</p><p class="msg" id="msg" role="status" aria-live="polite"></p></section>`
-      + `<div class="row"><section class="card" aria-labelledby="dex-h"><div class="dex-head"><h2 id="dex-h">${T.dex}</h2><span>${fill(T.dexCount, { n: cells.length })}</span></div>`
+      + `<div class="row"><section class="card" aria-labelledby="dex-h"><div class="dex-head"><h2 id="dex-h">${T.dex}</h2><span>${fill(T.dexCount, { n: cells.length })}</span>${opts.progress ? `<a class="to-ach" href="#ach-h">${T.achLink}</a>` : ''}</div>`
       + `<p class="hint">${T.dexHint}</p>`
       + (cells.length > 1 ? `<div class="chips" role="group" aria-label="${T.filter}">${chips}</div>` : '')
       + `<div class="grid" id="grid">${dex}</div>`
@@ -169,6 +220,7 @@ export function renderPickPage(opts: { lang: Lang; origin: string; login: string
       + seg('lucky', T.luckyCap, [['', T.luckyAll], ['1', '1'], ['2', '2'], ['3', '3'], ['4', '4']]) + `</section>`
       + `<section class="card"><h2><label for="md">${T.markdown}</label></h2><textarea id="md" readonly></textarea>`
       + `<div class="copyrow"><button type="button" class="btn go" id="copy">${T.copy}</button><span id="copymsg" role="status" aria-live="polite"></span></div></section></aside></div>`
+      + (opts.progress ? achievementSection(opts.progress, opts.lang) : '')
       + `<a class="dock" id="dock" href="#tank"><span class="say" id="docksay" aria-hidden="true"></span>${T.tank} <span id="dockn">${fill(T.count, { used: 0, n: slots })}</span></a>`;
   }
   const data = loaded

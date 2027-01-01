@@ -1,7 +1,7 @@
 import { dayNum, weekday, parts } from '../lib/date';
 import { unit3 } from '../lib/sha256';
 import { RULES } from '../content/rules';
-import { ACHIEVEMENTS } from '../content/achievements';
+import { ACHIEVEMENTS, type Achievement } from '../content/achievements';
 import type { Calendar } from './calendar';
 import type { GitHubSnapshot } from '../github/snapshot';
 
@@ -118,3 +118,68 @@ export function judgeAchievements(id: number, cal: Calendar, snap: GitHubSnapsho
   return out;
 }
 export const JUDGE_IDS = () => Object.keys(JUDGES);
+
+/** How far an achievement is, for /pick. have and need are in the achievement's own unit (days, weeks, contributions...). */
+export interface AchievementProgress {
+  achievement: Achievement;
+  have: number; need: number;
+  best?: number;                 // the record so far, when `have` is a run that can start over
+  missed?: boolean;              // full-year only: a day was missed, so it can't happen this year
+  doneOn: string | null;         // first time it was achieved (YYYY-MM-DD)
+  times: number;
+}
+type Count = { have: number; need: number; best?: number; missed?: boolean };
+/** Contributions per week (keyed by its Monday), and the most in one calendar year. */
+function periods(cal: Calendar): { weeks: Map<number, number>; bestYear: number } {
+  const weeks = new Map<number, number>();
+  let bestYear = 0, sum = 0, next = -Infinity;
+  for (let i = 0; i < cal.counts.length; i++) {
+    const day = cal.start + i, w = weekStart(day);
+    weeks.set(w, (weeks.get(w) ?? 0) + cal.counts[i]);
+    if (day >= next) { sum = 0; next = dayNum(`${yearStart(day) + 1}-01-01`); }
+    bestYear = Math.max(bestYear, sum += cal.counts[i]);
+  }
+  return { weeks, bestYear };
+}
+const countDays = (cal: Calendar, f: (i: number) => boolean) => cal.counts.reduce((n, _v, i) => n + (f(i) ? 1 : 0), 0);
+
+/** Counts what the judges above count, from the same data; `owned` (state.collection) says which ones are done.
+ *  Never used for who owns which fish. */
+export function achievementProgress(cal: Calendar, snap: GitHubSnapshot, owned: readonly { id: string; day: string; count: number }[]): AchievementProgress[] {
+  const today = cal.start + cal.todayIdx, year = yearStart(today);
+  const bestStreak = Math.max(0, ...cal.streakAt);
+  const { weeks, bestYear } = periods(cal);
+  let weekRun = 0, bestWeekRun = 0, last = NaN;
+  for (const [w, n] of weeks) { if (!n) continue; weekRun = w - last === 7 ? weekRun + 1 : 1; last = w; bestWeekRun = Math.max(bestWeekRun, weekRun); }
+  if (!(weekStart(today) - last <= 7)) weekRun = 0;      // a quiet week so far doesn't end the run
+  // full-year: every day from January 1 to yesterday; today can still be filled in.
+  const jan1 = dayNum(`${year}-01-01`), yearDays = dayNum(`${year + 1}-01-01`) - jan1;
+  const activeOn = (d: number) => (cal.counts[d - cal.start] ?? 0) > 0;
+  let sinceJan1 = 0;
+  while (jan1 + sinceJan1 <= today && activeOn(jan1 + sinceJan1)) sinceJan1++;
+  const streak = (need: number): Count => ({ have: cal.currentStreak, need, best: bestStreak });
+  const thisYear = (need: number): Count => ({ have: cal.yearTotal, need, best: bestYear });
+  const otherRepos = new Set(Object.values(snap.years).flatMap((y) => y.otherRepos)).size;
+  const count: Record<string, () => Count> = {
+    'streak-7': () => streak(7), 'streak-30': () => streak(30), 'streak-50': () => streak(50), 'streak-100': () => streak(100),
+    'active-100': () => ({ have: cal.activeDays, need: 100 }), 'active-365': () => ({ have: cal.activeDays, need: 365 }), 'active-1000': () => ({ have: cal.activeDays, need: 1000 }),
+    'weekend-52': () => ({ have: countDays(cal, (i) => active(cal, i) && weekday(cal.start + i) >= 5), need: 52 }),
+    'weekly-12': () => ({ have: weekRun, need: 12, best: bestWeekRun }),
+    'day-30': () => ({ have: Math.max(0, ...cal.counts), need: 30 }),
+    'week-100': () => ({ have: Math.max(0, ...weeks.values()), need: 100 }),
+    'year-500': () => thisYear(500), 'year-1000': () => thisYear(1000),
+    'total-1000': () => ({ have: cal.total, need: 1000 }), 'total-5000': () => ({ have: cal.total, need: 5000 }),
+    'full-year': () => (jan1 + sinceJan1 >= today ? { have: sinceJan1, need: yearDays } : { have: 0, need: yearDays, missed: true }),
+    'first-merged-pr': () => ({ have: Math.min(1, snap.mergedPrs), need: 1 }),
+    'repos-10': () => ({ have: snap.publicRepos, need: 10 }),           // same filter as the 10 dates the judge reads
+    'issues-20': () => ({ have: snap.issuesOpened, need: 20 }),
+    'reviews-20': () => ({ have: Object.values(snap.years).reduce((n, y) => n + y.reviewDates.length, 0), need: 20 }),
+    'pr-elsewhere-10': () => ({ have: snap.mergedPrsElsewhere ?? 0, need: 10 }),
+    'other-repos-5': () => ({ have: otherRepos, need: 5 }),
+  };
+  return ACHIEVEMENTS.map((achievement) => {
+    const fish = owned.find((f) => f.id === achievement.fish);   // ★★★ and Legendary fish only come from their achievement
+    const c = count[achievement.id]?.() ?? { have: fish ? 1 : 0, need: 1 };   // secret ones are only done or not
+    return { achievement, ...c, doneOn: fish?.day ?? null, times: fish?.count ?? 0 };
+  });
+}

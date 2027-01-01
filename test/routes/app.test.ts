@@ -6,7 +6,8 @@ import { reuseSnapshots, type Deps } from '../../src/routes/common';
 import { computeState } from '../../src/engine/state';
 import { FISH_SLOTS } from '../../src/content/thresholds';
 import { PICK_JS, PICK_JS_V } from '../../src/pick/page';
-import { TEXT } from '../../src/pick/i18n';
+import { TEXT, fill } from '../../src/pick/i18n';
+import { ACHIEVEMENTS } from '../../src/content/achievements';
 import { SPECIES as ART } from '../../src/assets/generated/species';
 
 const NOW = Date.parse('2026-12-17T03:00:00Z'); // 12:00 in Seoul
@@ -152,6 +153,23 @@ describe('routes', () => {
     expect(PICK_JS).toContain("p.set('tz', tz)");
     expect(html).toContain('id="tzhint"');
     expect(html).not.toMatch(/<img class="pv"[^>]* src=/);   // the script sets it once it knows the time zone
+  });
+  it('pick: the achievements show how far each one is, and keep the secret ones secret', async () => {
+    const ko = await (await get(deps(), '/pick?username=sehyeon')).text(), en = await (await get(deps(), '/pick?username=sehyeon&lang=en')).text();
+    const s = computeState(PROFILES.student.snap, PROFILES.student.today);
+    for (const [html, lang] of [[ko, 'ko'], [en, 'en']] as const) {
+      const sec = html.split('<section class="card ach"')[1].split('</section>')[0];
+      expect(sec).toContain(fill(TEXT[lang].achCount, { done: s.achievements.length, all: ACHIEVEMENTS.length }));
+      expect(html).toContain(`href="#ach-h">${TEXT[lang].achLink}</a>`);
+      for (const a of ACHIEVEMENTS) {
+        const shown = sec.includes(`<b>${lang === 'ko' ? a.ko : a.label}</b>`);
+        expect(shown, a.id).toBe(a.category !== 'secret' || s.achievements.includes(a.id));
+      }
+      expect(sec).toContain('<strong>1,234</strong> / 5,000');
+      for (const m of sec.matchAll(/<strong>([\d,]+)<\/strong> \/ ([\d,]+)/g)) expect(Number(m[1].replace(',', ''))).toBeLessThan(Number(m[2].replace(',', '')));
+    }
+    const all = await (await get(deps(), '/pick')).text();
+    expect(all).not.toContain('class="card ach"');   // nothing to show before a username is in
   });
   it('pick: lucky fish show their lucky colours', async () => {
     const html = await (await get(deps(), '/pick?username=sehyeon')).text();

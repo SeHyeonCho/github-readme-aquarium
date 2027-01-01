@@ -30,4 +30,14 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: 'full-year', category: 'legend', fish: 'orca', label: 'Every day of a year', ko: '한 해 365일 모두 활동' },
   { id: 'active-1000', category: 'legend', fish: 'oarfish', label: '1,000 active days', ko: '활동한 날 1,000일' },
 ];
+/** What /pick counts for each achievement that isn't secret, and the line it shows under the count. */
+export type CountUnit = 'day' | 'week' | 'time' | 'item' | 'place';
+export type CountNote = 'streak' | 'weeks' | 'dayBest' | 'weekBest' | 'year' | 'full';
+export const COUNTING: Record<string, { unit: CountUnit; note?: CountNote }> = {
+  'streak-7': { unit: 'day', note: 'streak' }, 'streak-30': { unit: 'day', note: 'streak' }, 'streak-50': { unit: 'day', note: 'streak' }, 'streak-100': { unit: 'day', note: 'streak' },
+  'active-100': { unit: 'day' }, 'active-365': { unit: 'day' }, 'active-1000': { unit: 'day' }, 'weekend-52': { unit: 'day' }, 'weekly-12': { unit: 'week', note: 'weeks' },
+  'day-30': { unit: 'time', note: 'dayBest' }, 'week-100': { unit: 'time', note: 'weekBest' }, 'year-500': { unit: 'time', note: 'year' }, 'year-1000': { unit: 'time', note: 'year' },
+  'total-1000': { unit: 'time' }, 'total-5000': { unit: 'time' }, 'full-year': { unit: 'day', note: 'full' },
+  'first-merged-pr': { unit: 'item' }, 'repos-10': { unit: 'item' }, 'issues-20': { unit: 'item' }, 'reviews-20': { unit: 'time' }, 'pr-elsewhere-10': { unit: 'item' }, 'other-repos-5': { unit: 'place' },
+};
 export const SECRET_FISH = new Set(ACHIEVEMENTS.filter((a) => a.category === 'secret').map((a) => a.fish));

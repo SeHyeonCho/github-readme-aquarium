@@ -38,6 +38,10 @@ Without a token the image routes answer with the "temporarily unavailable" pictu
 
 The page loads `/pick.js?v=<hash of the script>`. Browsers keep that version for a day; a new script gets a new address, so a page never runs an older script. The script reads the visitor's time zone and adds `tz` to the preview and the README line.
 
+## Achievement progress
+
+`/pick` shows how far each achievement is. `achievementProgress` (`src/engine/achievements.ts`) counts from the same snapshot as the judges, and only `/pick` calls it, so the image routes don't pay for it. A new achievement needs a judge, a count there and a line in `COUNTING` (`src/content/achievements.ts`); a test fails when the count and the judge disagree. Secret achievements have no `COUNTING` line: the page only says how many of them are done until they are unlocked.
+
 ## Checks
 
 ```sh
