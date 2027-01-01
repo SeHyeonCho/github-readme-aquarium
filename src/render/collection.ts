@@ -16,7 +16,7 @@ export function renderCollection(state: AquariumState, opt: { theme: Theme; scal
   const th = opt.theme, t = THEME[th], gold = GOLD[th];
   const rnd = new Prng(`${opt.seedId}:dex`);
   const owned = new Map(state.collection.map((f) => [f.id, f]));
-  type Cell = { label: string; labelFont: 'digits' | 'small'; art?: { strip?: string; still?: string; w: number; h: number }; q?: boolean; lucky: number };
+  type Cell = { label: string; labelFont: 'digits' | 'small'; art?: { strip?: string; flap?: number; still?: string; w: number; h: number }; q?: boolean; lucky: number };
   const cells: Cell[] = [];
   const b = state.buddy;
   const [bw, bh] = b.stage === 'fry' ? BUDDY.fryWH : b.stage === 'young' ? BUDDY.youngWH : BUDDY.adultWH;
@@ -41,7 +41,7 @@ export function renderCollection(state: AquariumState, opt: { theme: Theme; scal
   EVENT_FISH.forEach((e, k) => {
     if (!owned.has(e.id)) return;          // event cells only for fish this user got
     const fits = e.w <= BOX_W && e.h <= BOX_H;
-    cells.push({ label: `H${k + 1}`, labelFont: 'small', art: fits ? { strip: e.strip, w: e.w, h: e.h } : { still: e.dex[2], w: e.dex[0], h: e.dex[1] }, lucky: 0 });
+    cells.push({ label: `H${k + 1}`, labelFont: 'small', art: fits ? { strip: e.strip, w: e.w, h: e.h, flap: e.flap || undefined } : { still: e.dex[2], w: e.dex[0], h: e.dex[1] }, lucky: 0 });
   });
 
   const rows = Math.ceil(cells.length / COLS), H = Y0 + rows * CH + 6;
@@ -68,7 +68,7 @@ export function renderCollection(state: AquariumState, opt: { theme: Theme; scal
       const x = cx + CW - 3 - w - Math.floor((BOX_W - w) / 2), y = cy + Math.floor((CH - 2 - h) / 2);
       if (c.art.strip) {
         const i = sprites.length;
-        css.push(`@keyframes d${i}{to{transform:translateX(-${4 * w}px)}}.d${i}{animation:d${i} 0.7s steps(4) ${-(Math.round(rnd.random() * 100) / 100)}s infinite}`);
+        css.push(`@keyframes d${i}{to{transform:translateX(-${4 * w}px)}}.d${i}{animation:d${i} ${c.art.flap ?? 0.7}s steps(4) ${-(Math.round(rnd.random() * 100) / 100)}s infinite}`);
         sprites.push(`<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" overflow="hidden"><image class="d${i}" width="${4 * w}" height="${h}" href="${href(c.art.strip)}"/></svg>`);
       } else if (c.art.still) {
         sprites.push(image(c.art.still, x, y, w, h));

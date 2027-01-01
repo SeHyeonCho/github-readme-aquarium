@@ -8,6 +8,8 @@ import { pickSlots } from '../../src/engine/slots';
 import { FISH_SLOTS } from '../../src/content/thresholds';
 import { SPECIES } from '../../src/content/species';
 import { dayNum, ymdOf } from '../../src/lib/date';
+import { EVENTS, EVENT_EMOJI, EVENT_FISH_ORDER } from '../../src/content/events';
+import { EVENT_FISH } from '../../src/assets/generated/species';
 import { achievementProgress } from '../../src/engine/achievements';
 import { COUNTING, SECRET_FISH } from '../../src/content/achievements';
 
@@ -123,9 +125,35 @@ describe('engine', () => {
     expect(reviews('2026-12-31')).toBeTruthy();
     expect(reviews('2027-01-01')).toEqual(reviews('2026-12-31'));
   });
-  it('christmas fish only for years in the table', () => {
+  it('holiday fish only for the rounds in the table, in the order they came', () => {
     const s = computeState(PROFILES.christmas.snap, PROFILES.christmas.today);
-    expect(s.collection.filter((f) => f.kind === 'event').map((f) => `${f.ref} ${f.id}`)).toEqual(['H1 tree-lionfish', 'H2 rudolph-seahorse']);
+    expect(s.collection.filter((f) => f.kind === 'event').map((f) => `${f.ref} ${f.id}`)).toEqual(['H1 tree-lionfish', 'H3 pouch-puffer', 'H2 rudolph-seahorse']);
+  });
+  it('holiday rounds: past ones never move, each has its own dates and fish', () => {
+    // Changing a round whose window has started changes what people already got. Add new rounds, never edit these.
+    expect(EVENTS.flatMap((e) => e.rounds.map((r) => `${e.id} ${r.year} ${r.from} ${r.to} ${r.fish}`))).toEqual([
+      'christmas 2026 2026-12-18 2026-12-25 tree-lionfish',
+      'christmas 2027 2027-12-18 2027-12-25 rudolph-seahorse',
+      'seollal 2027 2027-02-04 2027-02-10 pouch-puffer',
+    ]);
+    const fish = EVENTS.flatMap((e) => e.rounds.map((r) => r.fish));
+    expect(new Set(fish).size).toBe(fish.length);
+    expect([...fish].sort()).toEqual([...EVENT_FISH_ORDER].sort());
+    expect(EVENT_FISH.map((e) => e.id)).toEqual(EVENT_FISH_ORDER);          // H numbers match the pictures
+    for (const f of EVENT_FISH_ORDER) expect(EVENT_EMOJI.get(f)).toBeTruthy();
+    for (const e of EVENTS) for (const r of e.rounds) { expect(r.from <= r.to).toBe(true); expect(r.from.slice(0, 4)).toBe(String(r.year)); }
+  });
+  it('the Seollal fish comes on the first active day from February 4 to 10, 2027', () => {
+    const got = (counts: Record<string, number>, today: string) => {
+      const start = '2027-02-01', n = dayNum(today) - dayNum(start) + 1;
+      const base = synth({ id: 7, login: 'a', createdAt: start, start, today, total: 0, activeRate: 0 });
+      const snap = { ...base, days: { start, counts: Array.from({ length: n }, (_, i) => counts[ymdOf(dayNum(start) + i)] ?? 0) } };
+      return computeState(snap, today).collection.filter((f) => f.kind === 'event').map((f) => `${f.ref} ${f.day}`);
+    };
+    expect(got({ '2027-02-03': 3, '2027-02-11': 2 }, '2027-02-12')).toEqual([]);
+    expect(got({ '2027-02-04': 1 }, '2027-02-04')).toEqual(['H3 2027-02-04']);
+    expect(got({ '2027-02-07': 1, '2027-02-08': 4 }, '2027-02-09')).toEqual(['H3 2027-02-07']);
+    expect(got({ '2027-02-10': 1 }, '2027-03-01')).toEqual(['H3 2027-02-10']);
   });
   it('slots: pins first, legend costs 3, never more than the tier allows', () => {
     const s = computeState(PROFILES.heavy.snap, PROFILES.heavy.today);

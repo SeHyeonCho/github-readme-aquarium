@@ -50,7 +50,7 @@ Contributions are everything counted on your GitHub contribution graph: commits,
 <tr><td align="center" width="120"><img src="docs/icons/badge_1.png" height="27" alt="★"> <img src="docs/icons/badge_2.png" height="27" alt="★★"></td><td>You get a new fish every 5 contributions: ★ 75%, ★★ 25% (30% while you're on a 7-day streak). Pity: after 10 ★ in a row, the next fish is always ★★. Within each rarity, species you don't have yet come first.<br><img src="docs/fish/01.gif" alt="Goldfish"> <img src="docs/fish/04.gif" alt="Neon tetra"> <img src="docs/fish/05.gif" alt="Guppy"> <img src="docs/fish/09.gif" alt="Clownfish"> <img src="docs/fish/10.gif" alt="Blue tang"> <img src="docs/fish/12.gif" alt="Pufferfish"></td></tr>
 <tr><td align="center" width="120"><img src="docs/icons/badge_3.png" height="27" alt="★★★"> <img src="docs/icons/badge_legend.png" height="27" alt="Legendary"></td><td>Unlocked by achievements only. Each achievement, such as a streak or a contribution milestone, has its own fish. <a href="#-achievements">See achievements</a><br><img src="docs/fish/37.gif" alt="Salmon"> <img src="docs/fish/32.gif" alt="Turtle"> <img src="docs/fish/39.gif" alt="Flying fish"></td></tr>
 <tr><td align="center" width="120"><img src="docs/icons/lucky.png" width="32" alt=""><br><b>Lucky</b></td><td>Any species can show up as a Lucky fish with its own colors (1/64 chance, or 1/32 if you already have that species). A species that hasn't shone yet is guaranteed to be Lucky on its 12th catch. After that, each new catch of the same species has a 1/8 chance to raise its glow by one level, and you're guaranteed level 2, 3 and 4 after 4, 12 and 25 more catches. Level 4 is the max.<br><img src="docs/fish/plain_01.gif" alt="Goldfish" align="absmiddle"> → <img src="docs/fish/lucky_01.gif" alt="Lucky goldfish" align="absmiddle"></td></tr>
-<tr><td align="center" width="120"><img src="docs/icons/gift.png" width="32" alt=""><br><b>Holiday fish</b></td><td>Contribute at least once during a holiday event to get that holiday's fish. There's a new fish every year. Current events are listed under Holiday events below.<br><img src="docs/fish/xmas.gif" alt="Christmas fish"></td></tr>
+<tr><td align="center" width="120"><img src="docs/icons/gift.png" width="32" alt=""><br><b>Holiday fish</b></td><td>Contribute at least once during a holiday event to get that holiday's fish. There's a new fish every year. Current events are listed under Holiday events below.<br><img src="docs/fish/xmas.gif" alt="Christmas fish"> <img src="docs/fish/seollal.gif" alt="Seollal fish"></td></tr>
 </table>
 
 Which fish you get is deterministic. It comes from your GitHub user ID and the fish number, so you see the same tank on every refresh.
@@ -59,9 +59,10 @@ Which fish you get is deterministic. It comes from your GitHub user ID and the f
 
 | Holiday | Dates | Fish |
 | --- | --- | --- |
+| Seollal (Korean New Year) | 3 days before to 3 days after (February 4–10 in 2027) | A new fish every year |
 | Christmas | December 18–25 | A new fish every year |
 
-Christmas is the only event for now. More holidays are on the way.
+More holidays are on the way.
 
 ## <img src="docs/icons/sec_book.png" width="24" align="absmiddle" alt=""> Collection and pinning
 

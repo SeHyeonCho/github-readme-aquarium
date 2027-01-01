@@ -14,7 +14,7 @@ export type Cls = 'S' | 'M' | 'T' | 'L' | 'X';
 const SPEED: Record<Cls, number> = { S: 6, M: 5, T: 4.5, L: 4.2, X: 3.2 };
 const FLAP: Record<Cls, number> = { S: 0.55, M: 0.7, T: 0.8, L: 0.9, X: 1.5 };
 
-export interface FishArt { key: string; no: number; cls: Cls; w: number; h: number; strip: string; bottom: boolean; gap: number; anemone: boolean; look?: string }
+export interface FishArt { key: string; no: number; cls: Cls; w: number; h: number; strip: string; bottom: boolean; gap: number; anemone: boolean; look?: string; flap?: number }
 const ART_BY_ID = new Map(ART.map((s) => [s.id as string, s]));
 const EVENT_BY_ID = new Map(EVENT_FISH.map((s) => [s.id as string, s]));
 
@@ -27,7 +27,7 @@ export function artFor(id: string, buddy?: Buddy): FishArt {
   const s = ART_BY_ID.get(id);
   if (s) return { key: id, no: s.no, cls: s.cls as Cls, w: s.w, h: s.h, strip: s.strip, bottom: s.bottom, gap: s.gap, anemone: id === 'clownfish' };
   const e = EVENT_BY_ID.get(id)!;
-  return { key: id, no: -1, cls: e.cls as Cls, w: e.w, h: e.h, strip: e.strip, bottom: false, gap: 1, anemone: false };
+  return { key: id, no: -1, cls: e.cls as Cls, w: e.w, h: e.h, strip: e.strip, bottom: e.bottom, gap: e.gap, anemone: false, flap: e.flap || undefined };
 }
 export const classWidth = (a: FishArt) => CLASS_W[a.cls];
 
@@ -71,7 +71,7 @@ export function phaseAt(s: Start): number {
 
 export function fishMarkup(i: number, a: FishArt, cy: number, lucky: number, th: 'day' | 'night', g: Geo, rnd: Prng, start?: Start): FishOut {
   const { w, h } = a;
-  const flap = FLAP[a.cls];
+  const flap = a.flap ?? FLAP[a.cls];   // seconds for the 4 swim frames
   const css: string[] = [];
   css.push(`@keyframes s${i}{to{transform:translateX(-${4 * w}px)}}.s${i}{animation:s${i} ${flap}s steps(4) ${num(-rnd.random())}s infinite}`);
   let sprite = `<svg x="${num(-w / 2)}" y="${num(-h / 2)}" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" overflow="hidden">`

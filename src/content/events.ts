@@ -1,8 +1,18 @@
-// Yearly events. Table rule (03): add a year's fish BEFORE its window starts; never edit or add a year
-// whose window has started. A year missing from the table gives no fish. test/unit/engine.test.ts pins past rows.
-export interface EventDef { id: string; from: string; to: string; fishByYear: Record<number, string> }
+// Holiday events. Table rule (03): write a year's round BEFORE its window starts; never edit or add a round
+// whose window has started. A year missing from the table gives no fish. test/unit/engine.test.ts pins past rounds.
+// Every round carries its own dates: lunar holidays move every year (Seollal: 2027-02-07, 2028-01-27).
+export interface EventRound { year: number; from: string; to: string; fish: string }
+export interface EventDef { id: string; emoji: string; rounds: EventRound[] }
 export const EVENTS: EventDef[] = [
-  { id: 'christmas', from: '12-18', to: '12-25', fishByYear: { 2026: 'tree-lionfish', 2027: 'rudolph-seahorse' } },
+  { id: 'christmas', emoji: '🎄', rounds: [
+    { year: 2026, from: '2026-12-18', to: '2026-12-25', fish: 'tree-lionfish' },
+    { year: 2027, from: '2027-12-18', to: '2027-12-25', fish: 'rudolph-seahorse' },
+  ] },
+  // Three days before Seollal to three days after
+  { id: 'seollal', emoji: '🎊', rounds: [
+    { year: 2027, from: '2027-02-04', to: '2027-02-10', fish: 'pouch-puffer' },
+  ] },
 ];
-// Event fish numbers for &pin (H1, H2, ...): order of first appearance in the table, append only.
-export const EVENT_FISH_ORDER = ['tree-lionfish', 'rudolph-seahorse'];
+// Event fish numbers for &pin (H1, H2, ...): append only, never reorder.
+export const EVENT_FISH_ORDER = ['tree-lionfish', 'rudolph-seahorse', 'pouch-puffer'];
+export const EVENT_EMOJI = new Map(EVENTS.flatMap((e) => e.rounds.map((r) => [r.fish, e.emoji] as const)));

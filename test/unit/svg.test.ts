@@ -139,3 +139,16 @@ describe('collection lucky cells (design 01: swimming fish + shine level)', () =
     for (const s of SPECIES) expect(s.iconLucky.slice(0, 2)).toEqual(s.icon.slice(0, 2));
   });
 });
+
+describe('swim speed', () => {
+  it('a holiday fish can swim at its own pace; the others keep the pace of their size', () => {
+    const st = computeState(PROFILES.starter.snap, PROFILES.starter.today);
+    const day = st.collection[0].day;
+    st.collection = [{ ...st.collection[0], id: 'pouch-puffer', ref: 'H3', rar: 0, kind: 'event', day, lucky: 0 }, { ...st.collection[0], id: 'angelfish', ref: '26', rar: 2, kind: 'gacha', day, lucky: 0 }];
+    const svg = renderAquarium(st, { theme: 'day', scale: 2, seedId: 1, pins: [{ ref: 'H3' }, { ref: '26' }] }).svg;
+    const times = [...svg.matchAll(/\.s\d+\{animation:s\d+ ([\d.]+)s steps\(4\)/g)].map((m) => m[1]);
+    expect(times).toContain('1.2');   // pouch puffer: slow enough to see it puff up
+    expect(times).toContain('0.8');   // angelfish: size T
+    expect(renderCollection(st, { theme: 'day', scale: 2, seedId: 1 })).toMatch(/\.d\d+\{animation:d\d+ 1\.2s steps\(4\)/);
+  });
+});

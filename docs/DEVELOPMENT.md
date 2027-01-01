@@ -54,7 +54,11 @@ If an engine change moves a golden file, that is a rule change for every existin
 
 ## Adding a species
 
-Append it at the end of the list. A new ★ or ★★ species also needs the day it goes live in `ADDED_ON` (`src/content/species.ts`): pulls up to and including that day keep choosing from the older species, so nobody loses a fish or a lucky level, and pulls after it can land on the new one. A test fails if the date is missing. ★★★ and Legendary species come from achievements and don't need one.
+Append it at the end of the list (`SPECIES_ADDED` in the art source's `tank3/additions.py`, then `npm run assets`). A new ★ or ★★ species also needs the day it goes live in `ADDED_ON` (`src/content/species.ts`): pulls up to and including that day keep choosing from the older species, so nobody loses a fish or a lucky level, and pulls after it can land on the new one. A test fails if the date is missing. ★★★ and Legendary species come from achievements and don't need one.
+
+## Adding a holiday fish
+
+Add a round to `EVENTS` (`src/content/events.ts`) before its first day, with the year, the dates and the fish. Lunar holidays move, so every round has its own dates. Append the fish to `EVENT_FISH_ORDER` and, in the art source, to `EVENT_ADDED` (`tank3/additions.py`) in the same order; the last value there is how many seconds its four swim frames take. Never touch a round whose window has started: people already have that fish. Rounds so far end with Christmas 2027 and Seollal 2027; a year without a round gives no fish.
 
 ## Seasons
 

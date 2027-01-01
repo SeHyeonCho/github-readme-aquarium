@@ -7,11 +7,12 @@ import { buddyLuckyLook } from '../render/fish';
 import { sha256 } from '../lib/sha256';
 import { TEXT, fill, type Lang } from './i18n';
 import { COUNTING, SECRET_FISH } from '../content/achievements';
+import { EVENT_EMOJI } from '../content/events';
 import { commas } from '../render/aquarium';
 import type { AquariumState } from '../engine/state';
 import type { AchievementProgress } from '../engine/achievements';
 
-export interface PickCell { ref: string; img: [number, number, string]; rar: number; count: number; lucky: number; kind: 'buddy' | 'gacha' | 'achievement' | 'event' }
+export interface PickCell { ref: string; img: [number, number, string]; rar: number; count: number; lucky: number; kind: 'buddy' | 'gacha' | 'achievement' | 'event'; emoji?: string }
 const ICON = new Map<string, readonly [number, number, string]>([...ART.map((s) => [s.id as string, s.icon] as const), ...EVENT_FISH.map((s) => [s.id as string, s.icon] as const)]);
 /** Lucky fish show in their lucky colours, as in the tank and the collection card. */
 const LUCKY_ICON = new Map<string, readonly [number, number, string]>(ART.map((s) => [s.id as string, s.dexLucky] as const));
@@ -28,7 +29,7 @@ export function pickCells(state: AquariumState): PickCell[] {
   });
   for (const f of rows) {
     const ic = (f.lucky > 0 ? LUCKY_ICON.get(f.id) : undefined) ?? ICON.get(f.id);
-    if (ic) cells.push({ ref: f.ref, img: [ic[0], ic[1], ic[2]], rar: f.rar, count: f.count, lucky: f.lucky, kind: f.kind });
+    if (ic) cells.push({ ref: f.ref, img: [ic[0], ic[1], ic[2]], rar: f.rar, count: f.count, lucky: f.lucky, kind: f.kind, emoji: EVENT_EMOJI.get(f.id) });
   }
   return cells;
 }
@@ -183,13 +184,13 @@ export function renderPickPage(opts: { lang: Lang; origin: string; login: string
   if (loaded) {
     const state = opts.state!;
     const cells = pickCells(state);
-    const star = (r: number, kind: string) => (kind === 'event' ? '🎄' : r === 4 ? '👑' : '★'.repeat(Math.max(1, r)));
+    const star = (r: number, emoji?: string) => (emoji ? emoji : r === 4 ? '👑' : '★'.repeat(Math.max(1, r)));
     const group = (c: PickCell) => (c.kind === 'achievement' || c.kind === 'event' ? 'special' : c.kind === 'buddy' || c.rar === 1 ? 'r1' : c.rar === 2 ? 'r2' : 'other');
     const dex = cells.map((c) => {
       const [w, h, b64] = c.img;
       const k = Math.max(1, Math.min(3, Math.floor(Math.min(76 / w, 36 / h))));
       const label = c.kind === 'buddy' ? `${T.buddy} ${esc(state.buddy.name)}` : `#${c.ref}`;
-      const rarity = c.kind === 'buddy' ? `♥ ${T.buddy}` : `${c.kind === 'achievement' ? '🏆' : ''}${star(c.rar, c.kind)}`;
+      const rarity = c.kind === 'buddy' ? `♥ ${T.buddy}` : `${c.kind === 'achievement' ? '🏆' : ''}${star(c.rar, c.emoji)}`;
       const title = c.kind === 'buddy' ? label : c.kind === 'achievement' ? `#${c.ref} ${T.trophy}` : c.kind === 'event' ? `#${c.ref} ${T.event}` : `#${c.ref}`;
       return `<button type="button" class="df" aria-pressed="false" data-ref="${c.ref}" data-cost="${c.rar === 4 ? 3 : 1}" data-g="${group(c)}" data-lucky="${c.lucky}" data-label="${c.kind === 'buddy' ? T.buddy : '#' + c.ref}" title="${title}" aria-label="${title}, ${rarity} ×${c.count}${c.lucky ? `, ✦${c.lucky}` : ''}">`
         + `<span class="no">#${c.ref}</span><span class="chk" aria-hidden="true"></span><span class="art"><span class="spr" style="width:${w * k}px;height:${h * k}px;background-image:url(data:image/png;base64,${b64});background-size:auto ${h * k}px"></span></span>`

@@ -11,6 +11,7 @@ os.chdir(f'{ROOT}/tank3')
 import numpy as np
 from PIL import Image
 import catalog; catalog.install()
+import additions; ADDED = additions.install()   # species added after launch, in the order they went live
 import tiers, decor, decor_b as B, ui4, bgpolish, tank4 as T4
 import fxlib as F, traitfx as TF, traitfx2 as T2
 import mock_users as M, welcome as W, anniv2 as A, infocards as I
@@ -52,14 +53,14 @@ EN = ['goldfish', 'white-goldfish', 'black-goldfish', 'neon-tetra', 'guppy', 'bl
       'platy', 'swordtail', 'baby-manta', 'little-shark', 'lanternfish', 'angelfish', 'golden-angel', 'jellyfish', 'pink-jellyfish', 'seahorse',
       'crab', 'turtle', 'anglerfish', 'humpback-whale', 'great-white', 'whale-shark', 'salmon', 'cleaner-wrasse', 'flying-fish', 'sturgeon',
       'goby-buddy', 'red-sea-bream', 'orca', 'ribbon-eel', 'little-shrimp', 'nautilus', 'hermit-crab', 'firefly-squid', 'oarfish']
-BASE = catalog.BASE
-assert len(BASE) == 49 and len(EN) == 49
+assert len(catalog.BASE) == 49 and len(EN) == 49
+BASE = catalog.BASE + ADDED; EN += [s['_id'] for s in ADDED]
 import fxall as FA
 FX_OPT = {n: o for n, lab, fx, o in FA.SPEC}
 # Bottom dwellers: the tank4 list plus effects that walk the sand (fxall 'bottom' option = gap to the sand, 12-18).
 def bottom_gap(n):
     if 'bottom' in FX_OPT.get(n, {}): return FX_OPT[n]['bottom']
-    return 1 if n in T4.BOTTOM else None
+    return 1 if n in T4.BOTTOM else catalog.BY[n].get('_bottom')
 
 # ---------------- species ----------------
 SIL = {'day': (196, 208, 222), 'night': (44, 58, 96)}
@@ -80,10 +81,10 @@ for no, sp in enumerate(BASE, 1):
                         dexSil={th: b64(sil(dex, SIL[th])) for th in ('day', 'night')}))
 # event fish (kept apart from the gacha list so adding one never changes pulls)
 EVENT = []
-for key, ko, fn in (('tree-lionfish', '트리 쏠배감펭', A.xmas_tree), ('rudolph-seahorse', '루돌프 해마', A.rudolph)):
+for key, ko, fn, cls, gap, flap in (('tree-lionfish', '트리 쏠배감펭', A.xmas_tree, 'T', None, None), ('rudolph-seahorse', '루돌프 해마', A.rudolph, 'T', None, None), *additions.EVENT_ADDED):
     fr = [fn(f).convert('RGBA') for f in range(4)]; w, h = fr[0].size
     icon = C.fit(fr[0], 18, 13); dex = C.fit(fr[0], 20, 16)
-    EVENT.append(dict(id=key, ko=ko, cls='T', w=w, h=h, strip=b64(strip(fr)), icon=[icon.width, icon.height, b64(icon)],
+    EVENT.append(dict(id=key, ko=ko, cls=cls, w=w, h=h, bottom=gap is not None, gap=1 if gap is None else gap, flap=flap or 0, strip=b64(strip(fr)), icon=[icon.width, icon.height, b64(icon)],
                       dex=[dex.width, dex.height, b64(dex)], dexSil={th: b64(sil(dex, SIL[th])) for th in ('day', 'night')}))
 an_home, _ = anemone()
 write('species', {'SPECIES': species, 'EVENT_FISH': EVENT, 'ANEMONE': an_home,
