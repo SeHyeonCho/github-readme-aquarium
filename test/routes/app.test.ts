@@ -116,6 +116,12 @@ describe('routes', () => {
     expect(TEXT.ko.full).toBe('어항 칸이 꽉 찼습니다. 물고기를 빼고 다시 넣어 주세요.');
     expect(TEXT.en.full).not.toContain('×');
   });
+  it('pick: the floating bar on phones repeats the message, one sentence per line', async () => {
+    const html = await (await get(deps(), '/pick?username=sehyeon')).text();
+    expect(html).toContain('<a class="dock" id="dock" href="#tank"><span class="say" id="docksay" aria-hidden="true"></span>');
+    expect(PICK_JS).toContain("$('docksay').textContent = t.replace('. ', '.\\n')");
+    for (const T of [TEXT.ko, TEXT.en]) for (const t of [T.full, T.noRoom]) expect(t.split('. ')).toHaveLength(2);
+  });
   it('pick: something that is not a username stays in the box and in the message, escaped', async () => {
     const getSnapshot = vi.fn();
     const html = await (await get(deps({ getSnapshot }), `/pick?username=${encodeURIComponent('octo_cat"><b>')}`)).text();

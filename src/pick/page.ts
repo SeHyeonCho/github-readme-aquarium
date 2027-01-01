@@ -81,8 +81,10 @@ fieldset{border:0;padding:0;margin:12px 0 0;display:flex;flex-wrap:wrap;align-it
 textarea{width:100%;height:132px;resize:vertical;margin:10px 0;background:#17324a;color:#dbeaf3;border:0;border-radius:10px;padding:10px 12px;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace}
 .copyrow{display:flex;align-items:center;gap:10px}.copyrow span{font-size:13px;color:#46607a}
 .empty{color:#46607a;margin:12px 0 0}
-.dock{display:none}@media (max-width:900px){main{padding-bottom:96px}.dock{display:flex;gap:8px;align-items:center;position:fixed;left:50%;bottom:14px;transform:translateX(-50%);background:#17324a;color:#fff;border-radius:999px;padding:10px 18px;font-weight:700;text-decoration:none;box-shadow:0 2px 0 #0b1a27;white-space:nowrap;z-index:5}}
-@media (prefers-color-scheme:dark){.err{background:#3a1c1c;border-color:#7a3a36;color:#ffd7d2}.dock{background:#e3eef5;color:#0f1b26;box-shadow:none}
+.dock{display:none}@media (max-width:900px){main{padding-bottom:96px}.dock{display:flex;gap:8px;align-items:center;position:fixed;left:50%;bottom:14px;transform:translateX(-50%);background:#17324a;color:#fff;border-radius:999px;padding:10px 18px;font-weight:700;text-decoration:none;box-shadow:0 2px 0 #0b1a27;white-space:nowrap;z-index:5}
+.dock.note{flex-wrap:wrap;justify-content:center;gap:4px 8px;width:calc(100% - 28px);max-width:420px;border-radius:16px;padding:12px 14px}main:has(.dock.note){padding-bottom:120px}
+.dock span.say{display:none}.dock.note span.say{display:block;flex-basis:100%;text-align:center;white-space:pre-line;word-break:keep-all;text-wrap:balance;font-size:14px;line-height:1.45;color:#ffc48a}}
+@media (prefers-color-scheme:dark){.err{background:#3a1c1c;border-color:#7a3a36;color:#ffd7d2}.dock{background:#e3eef5;color:#0f1b26;box-shadow:none}.dock.note span.say{color:#8a4a00}
 body{background:#0f1b26;color:#e3eef5}a{color:#8cc4ea}.top .sub,.top .intro,.hint,.meta,.dex-head span,.slot .lab,.copyrow span,.empty{color:#a9bfcf}
 form.user input,.btn,.chip,.big,.seg span{background:#162430;border-color:#3b5568;color:#e3eef5}.btn.go{background:#e3eef5;border-color:#e3eef5;color:#0f1b26}
 .tank{background:#12324a;border-color:#6f93ad}.slot{background:rgba(255,255,255,.05);border-color:#4d6d85}.slot.auto{color:#9db7c9}.slot.on{background:#1d3040;border-color:#cfe3ef}
@@ -166,7 +168,7 @@ export function renderPickPage(opts: { lang: Lang; origin: string; login: string
       + seg('lucky', T.luckyCap, [['', T.luckyAll], ['1', '1'], ['2', '2'], ['3', '3'], ['4', '4']]) + `</section>`
       + `<section class="card"><h2><label for="md">${T.markdown}</label></h2><textarea id="md" readonly></textarea>`
       + `<div class="copyrow"><button type="button" class="btn go" id="copy">${T.copy}</button><span id="copymsg" role="status" aria-live="polite"></span></div></section></aside></div>`
-      + `<a class="dock" href="#tank">${T.tank} <span id="dockn">${fill(T.count, { used: 0, n: slots })}</span></a>`;
+      + `<a class="dock" id="dock" href="#tank"><span class="say" id="docksay" aria-hidden="true"></span>${T.tank} <span id="dockn">${fill(T.count, { used: 0, n: slots })}</span></a>`;
   }
   const data = loaded
     ? ` data-origin="${esc(opts.origin)}" data-login="${loginAttr}" data-slots="${slots}" data-lang="${opts.lang}" data-t="${esc(JSON.stringify({ count: T.count, auto: T.auto, remove: T.remove, full: T.full, noRoom: T.noRoom, copied: T.copied, copyFail: T.copyFail, mdAlt: T.mdAlt }))}"`
@@ -188,7 +190,8 @@ export const PICK_JS = `(() => {
   const pins = []; const used = () => pins.reduce((s, r) => s + cost(r), 0);
   let tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch {}
   const val = (n) => (document.querySelector('input[name="' + n + '"]:checked') || {}).value || '';
-  const say = (t) => { $('msg').textContent = t; };
+  // On a phone the tank has scrolled away by the time you tap a fish, so the floating bar repeats the message, a sentence per line.
+  const say = (t) => { $('msg').textContent = t; if ($('docksay')) { $('docksay').textContent = t.replace('. ', '.\\n'); $('dock').classList.toggle('note', !!t); } };
   function url(base) {
     const p = new URLSearchParams({ username: login });
     const th = val('theme'), sc = val('scale'), lk = val('lucky');
