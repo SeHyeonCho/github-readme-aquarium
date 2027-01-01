@@ -1,7 +1,7 @@
 // /aquarium: the 248x136 card (tiers.svg + ui4.layers, ported). Pure: state + options in, SVG string out.
 import { BACKGROUNDS, CLIP, GEO, BUBX, MURK } from '../assets/generated/backgrounds';
 import { DECOR, DECOR_POOL, DECOR_SETS, DECOR_ENV, DECOR_SLOTS as DECOR_SLOT_X } from '../assets/generated/decor';
-import { THEME, PLUS_ICON } from '../assets/generated/ui';
+import { THEME, PLUS_ICON, MINI_STAR } from '../assets/generated/ui';
 import { SPECIES as ART, EVENT_FISH, ANEMONE } from '../assets/generated/species';
 import { image, num, PixelLayer, PIXEL_IMAGE_CSS } from './svg';
 import { drawText, textWidth, FONT_DIGITS } from './text';
@@ -26,6 +26,22 @@ const ICON_BY_ID = new Map<string, readonly [number, number, string]>([
   ...ART.map((s) => [s.id as string, s.icon] as const),
   ...EVENT_FISH.map((s) => [s.id as string, s.icon] as const),
 ]);
+const LUCKY_ICON_BY_ID = new Map<string, readonly [number, number, string]>(ART.map((s) => [s.id as string, s.iconLucky] as const));
+const AROUND = [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]] as const;
+
+/** Free space in the NEW cell after n fish: how many more contributions until the next one, as a number and a 5-step bar. */
+function drawNextFish(ui: PixelLayer, n: number, left: number, y0: number, t: (typeof THEME)[Theme]) {
+  const x = 7 + n * 20;
+  if (n === 3) {      // one free space: no room for the bar
+    drawText(ui, x + 2, y0 + 9, 'NEXT', t.muted);
+    drawText(ui, x + 6, y0 + 15, String(left), t.text, FONT_DIGITS);
+    return;
+  }
+  const label = 'NEXT FISH';
+  drawText(ui, x + 1, y0 + 9, label, t.muted);
+  drawText(ui, Math.min(x + 1 + textWidth(label) + 4, 84), y0 + 8, String(left), t.text, FONT_DIGITS);   // 84: inside the cell with two fish
+  for (let q = 0; q < 5; q++) ui.rect(x + 1 + q * 7, y0 + 17, x + 7 + q * 7, y0 + 20, q < 5 - left ? t.barfill : t.lock);
+}
 
 export function renderAquarium(state: AquariumState, opt: AquariumOptions): { svg: string; shown: number; more: number } {
   const th = opt.theme, t = THEME[th];
@@ -67,15 +83,22 @@ export function renderAquarium(state: AquariumState, opt: AquariumOptions): { sv
     if (lay?.anim) moving.push({ anim: 'bob', frames: lay.frames, dl: -0.3 });
     else if (lay) body.push(poolImg(lay.frames[0]));
   }
-  // 4. NEW icons, grade counts, stats (labels and panels are baked; values are drawn here)
+  // 4. NEW cell, grade counts, stats (labels and panels are baked; values are drawn here)
   const ui = new PixelLayer();
   const y0 = 84;
-  state.collection.slice(-4).reverse().forEach((f, i) => {
-    const ic = ICON_BY_ID.get(f.id);
+  state.recent.forEach((f, i) => {
+    const ic = (f.lucky ? LUCKY_ICON_BY_ID.get(f.id) : undefined) ?? ICON_BY_ID.get(f.id);
     if (!ic) return;
     const x = 7 + i * 20;
     body.push(image(ic[2], x + Math.floor((19 - ic[0]) / 2), y0 + 8 + Math.floor((14 - ic[1]) / 2), ic[0], ic[1]));
+    if (f.lucky === 1) {            // it started to shine: a small star on the corner
+      MINI_STAR.forEach((row, j) => { for (let k = 0; k < row.length; k++) if (row[k] !== '.') ui.put(x + 14 + k, y0 + 7 + j, row[k] === 'a' ? t.star2 : t.star); });
+    } else if (f.lucky > 1) {       // it went up a level: the new level, outlined so it reads over a tail
+      for (const [dx, dy] of AROUND) drawText(ui, x + 15 + dx, y0 + 16 + dy, String(f.lucky), t.panel);
+      drawText(ui, x + 15, y0 + 16, String(f.lucky), t.star2);
+    }
   });
+  if (state.recent.length < 4) drawNextFish(ui, state.recent.length, state.numbers.toNextFish, y0, t);
   state.byRarity.forEach(({ got, total }, k) => {
     const x = 92 + k * 38, v = `${got}/${total}`;
     drawText(ui, x + Math.floor((36 - textWidth(v, FONT_DIGITS)) / 2), y0 + 9, v, t.text, FONT_DIGITS);

@@ -7,7 +7,7 @@ import { RULES } from '../../src/content/rules';
 import { pickSlots } from '../../src/engine/slots';
 import { FISH_SLOTS } from '../../src/content/thresholds';
 import { SPECIES } from '../../src/content/species';
-import { dayNum } from '../../src/lib/date';
+import { dayNum, ymdOf } from '../../src/lib/date';
 
 describe('engine', () => {
   for (const [key, p] of Object.entries(PROFILES)) {
@@ -95,6 +95,24 @@ describe('engine', () => {
     expect(monday.bubbles).toBe(sunday.bubbles);
     snap.days.counts.push(0, 0, 0, 0, 0, 0);                      // a quiet week empties it
     expect(computeState(snap, '2026-12-27').tank).toMatchObject({ rays: 0, bubbles: 1 });
+  });
+  it('NEW holds the 4 species with the latest news: caught, started to shine, or went up a level', () => {
+    // Replay an account day by day and remember when each species appeared or its lucky level changed.
+    // Only the calendar grows here, so leave out the achievements that carry their own dates.
+    const snap = { ...synth({ id: 91003000, login: 'news', createdAt: '2026-01-01', start: '2026-01-01', today: '2026-12-17', total: 1400, activeRate: 0.8 }),
+      years: {}, firstMergedPrAt: null, issue20At: null, repo10At: null, prElsewhere10At: null };
+    const last = new Map<string, number>(), seen = new Set<number>();
+    let before = new Map<string, number>();
+    for (let d = 1; d <= snap.days.counts.length; d += 1) {
+      const s = computeState({ ...snap, days: { ...snap.days, counts: snap.days.counts.slice(0, d) } }, ymdOf(dayNum(snap.days.start) + d - 1));
+      const now = new Map(s.collection.map((f) => [f.id, f.lucky] as const));
+      for (const [id, lucky] of now) if (before.get(id) !== lucky) last.set(id, d);
+      before = now;
+      expect(s.recent.map((f) => last.get(f.id))).toEqual([...last.values()].sort((a, b) => b - a).slice(0, 4));
+      for (const f of s.recent) { expect(f.lucky).toBe(now.get(f.id)); seen.add(f.lucky); }
+      expect(new Set(s.recent.map((f) => f.id)).size).toBe(s.recent.length);
+    }
+    expect([...seen].sort()).toEqual([0, 1, 2, 3, 4]);
   });
   it('the review decoration survives New Year', () => {
     const snap = structuredClone(PROFILES.student.snap);

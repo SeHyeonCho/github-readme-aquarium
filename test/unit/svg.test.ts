@@ -84,4 +84,35 @@ describe('collection lucky cells (design 01: swimming fish + shine level)', () =
     expect(small).toBeGreaterThan(0);
     expect(big).toBeGreaterThan(0);
   });
+  it('NEW cell: lucky colours with a star or the new level, and the count to the next fish in the free space', () => {
+    const p = PROFILES.student, base = computeState(p.snap, p.today);
+    const draw = (recent: typeof base.recent, toNextFish = 3) =>
+      renderAquarium({ ...base, recent, numbers: { ...base.numbers, toNextFish } }, { theme: 'day', scale: 2, seedId: 1 }).svg;
+    const icon = (id: string, k: 'icon' | 'iconLucky') => SPECIES.find((s) => s.id === id)![k];
+    const has = (svg: string, x: number, y: number, fill: string) => {       // is pixel (x, y) painted in that colour?
+      for (const m of svg.matchAll(/<path fill="([^"]+)" d="([^"]+)"/g)) {
+        if (m[1] === fill) for (const r of m[2].matchAll(/M(\d+),(\d+)h(\d+)/g)) if (+r[2] === y && x >= +r[1] && x < +r[1] + +r[3]) return true;
+      }
+      return false;
+    };
+    const full = draw([{ id: 'goldfish', lucky: 3 }, { id: 'neon-tetra', lucky: 1 }, { id: 'turtle', lucky: 0 }, { id: 'guppy', lucky: 2 }]);
+    for (const [id, k] of [['goldfish', 'iconLucky'], ['neon-tetra', 'iconLucky'], ['turtle', 'icon'], ['guppy', 'iconLucky']] as const) expect(full).toContain(icon(id, k)[2]);
+    expect(full).not.toContain(icon('goldfish', 'icon')[2]);
+    expect(has(full, 27 + 16, 93, '#f6c43c')).toBe(true);                     // the star's centre, second cell
+    expect(has(full, 7 + 15, 100, '#d6961e')).toBe(true);                     // the 3, first cell
+    expect(has(full, 47 + 15, 100, '#d6961e')).toBe(false);                   // a plain new species has no mark
+    const bar = (svg: string, n: number) => [0, 1, 2, 3, 4].map((q) => (has(svg, 8 + n * 20 + q * 7, 102, '#38a4d6') ? 1 : has(svg, 8 + n * 20 + q * 7, 102, '#b2c4d0') ? 0 : -1));
+    expect(bar(full, 0)).toEqual([-1, -1, -1, -1, -1]);
+    expect(bar(draw([], 5), 0)).toEqual([0, 0, 0, 0, 0]);
+    expect(bar(draw([{ id: 'turtle', lucky: 0 }], 4), 1)).toEqual([1, 0, 0, 0, 0]);
+    expect(bar(draw([{ id: 'turtle', lucky: 0 }, { id: 'guppy', lucky: 0 }], 1), 2)).toEqual([1, 1, 1, 1, 0]);
+    // Nothing is drawn past the cell (x 5-88) on the way to the next one (from x 92).
+    for (let n = 0; n < 4; n++) for (let y = 90; y < 106; y++) for (const x of [89, 90, 91]) {
+      const svg = draw([{ id: 'turtle', lucky: 0 }, { id: 'guppy', lucky: 0 }, { id: 'koi', lucky: 0 }].slice(0, n));
+      for (const c of ['#1e2c36', '#708492', '#b2c4d0', '#38a4d6']) if (has(svg, x, y, c)) throw new Error(`n=${n} (${x},${y}) ${c}`);
+    }
+  });
+  it('a lucky icon is the same size as the plain one', () => {
+    for (const s of SPECIES) expect(s.iconLucky.slice(0, 2)).toEqual(s.icon.slice(0, 2));
+  });
 });
