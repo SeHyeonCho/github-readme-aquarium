@@ -183,7 +183,7 @@ Images are cached for 6 hours, and GitHub also caches images in READMEs, so chan
 <details>
 <summary>Do private contributions count?</summary>
 
-Yes, if "Include private contributions on my profile" is enabled in your GitHub settings. Only the numbers on your contribution graph are used. Repository names and code are never read. Turning this setting on or off changes your contribution count, so later fish may change too.
+Yes, if "Include private contributions on my profile" is enabled in your GitHub settings. Only the numbers on your contribution graph are used. Repository names and code are never read. Turning this setting on or off changes your contribution count, so later fish may change too. Deleting a repository you contributed to can also change fish you already have.
 </details>
 
 <details>
