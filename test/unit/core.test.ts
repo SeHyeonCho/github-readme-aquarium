@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { sha256, unit3 } from '../../src/lib/sha256';
-import { SPECIES } from '../../src/content/species';
+import { ADDED_ON, SPECIES } from '../../src/content/species';
 import { RULES, RULES_VERSION } from '../../src/content/rules';
 import { ACHIEVEMENTS } from '../../src/content/achievements';
 import { plantPixels, type PlantKind } from '../../src/render/plants';
@@ -28,6 +28,11 @@ describe('content that must never move', () => {
     expect(SPECIES.map((s) => s.id).join(' ')).toBe(
       'goldfish white-goldfish black-goldfish neon-tetra guppy blue-guppy betta sky-betta clownfish blue-tang yellow-tang pufferfish discus zebra-danio corydoras catfish koi golden-carp medaka rasbora platy swordtail baby-manta little-shark lanternfish angelfish golden-angel jellyfish pink-jellyfish seahorse crab turtle anglerfish humpback-whale great-white whale-shark salmon cleaner-wrasse flying-fish sturgeon goby-buddy red-sea-bream orca ribbon-eel little-shrimp nautilus hermit-crab firefly-squid oarfish');
     expect(SPECIES.map((s) => s.no)).toEqual(SPECIES.map((_, i) => i + 1));
+  });
+  it('a ★ or ★★ species added after launch has the day it was added', () => {
+    for (const s of SPECIES.slice(49)) if (s.rar <= 2) expect(s.addedOn ?? `${s.id} is missing in ADDED_ON`).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    for (const s of SPECIES.slice(0, 49)) expect(s.addedOn).toBe(undefined);
+    for (const id of Object.keys(ADDED_ON)) expect(SPECIES.some((s) => s.id === id)).toBe(true);
   });
   it('result rules are pinned to RULES_VERSION', () => {
     expect(RULES_VERSION).toBe('2');

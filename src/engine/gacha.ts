@@ -1,6 +1,7 @@
 import { unit3, unit3 as roll } from '../lib/sha256';
+import { dayNum } from '../lib/date';
 import { RULES } from '../content/rules';
-import { SPECIES, type Rarity } from '../content/species';
+import { SPECIES, type Rarity, type Species } from '../content/species';
 import type { Calendar } from './calendar';
 
 export interface Pull { i: number; day: number; species: string; rar: Rarity; lucky: boolean }
@@ -12,8 +13,10 @@ export interface GachaResult {
   firstDay: Map<string, number>;
   firstSeq: Map<string, number>;
 }
-const ONE = SPECIES.filter((s) => s.rar === 1).map((s) => s.id);
-const TWO = SPECIES.filter((s) => s.rar === 2).map((s) => s.id);
+type Entry = Pick<Species, 'id' | 'rar' | 'addedOn'>;
+/** ★ or ★★ species a pull on this day can land on, in collection order: the ones added before that day. */
+const poolOn = (species: readonly Entry[], rar: Rarity, day: number) =>
+  species.filter((s) => s.rar === rar && (!s.addedOn || dayNum(s.addedOn) < day)).map((s) => s.id);
 
 /** Day index (into cal.counts) of each ticket: the first day the running total reaches 5 x i. */
 export function ticketDays(cal: Calendar): number[] {
@@ -27,38 +30,44 @@ export function ticketDays(cal: Calendar): number[] {
   return out;
 }
 
-export function runGacha(id: number, cal: Calendar): GachaResult {
+export function runGacha(id: number, cal: Calendar, species: readonly Entry[] = SPECIES): GachaResult {
   const days = ticketDays(cal);
   const count = new Map<string, number>(), shineAt = new Map<string, number>(), level = new Map<string, number>();
   const firstDay = new Map<string, number>(), firstSeq = new Map<string, number>();
   const owned = new Set<string>();
   const pulls: Pull[] = [];
   let pity = 0;
+  const added = species.filter((s) => s.addedOn).map((s) => dayNum(s.addedOn!)).sort((a, b) => a - b);
+  let one = poolOn(species, 1, -Infinity), two = poolOn(species, 2, -Infinity), passed = 0;
   for (let k = 0; k < days.length; k++) {
-    const i = k + 1, day = days[k];
+    const i = k + 1, day = days[k], date = cal.start + day;
+    if (passed < added.length && added[passed] < date) {      // pulls come in date order, so the pools only ever grow
+      while (passed < added.length && added[passed] < date) passed++;
+      one = poolOn(species, 1, date); two = poolOn(species, 2, date);
+    }
     const [u0, u1, u2] = unit3(`${id}:${i}`);
     let rar: Rarity;
     if (pity >= RULES.pity) rar = 2;
     else rar = u0 < (cal.streakAt[day] >= RULES.streakBoostAt ? RULES.twoStarChanceOnStreak : RULES.twoStarChance) ? 2 : 1;
     pity = rar === 1 ? pity + 1 : 0;
-    const pool = rar === 1 ? ONE : TWO;
+    const pool = rar === 1 ? one : two;
     const missing = pool.filter((s) => !owned.has(s));
     const list = missing.length ? missing : pool;
-    const species = list[Math.floor(u1 * list.length)];
-    const dup = owned.has(species);
-    owned.add(species);
-    const c = (count.get(species) ?? 0) + 1;
-    count.set(species, c);
-    if (!firstDay.has(species)) { firstDay.set(species, day); firstSeq.set(species, i); }
+    const got = list[Math.floor(u1 * list.length)];
+    const dup = owned.has(got);
+    owned.add(got);
+    const c = (count.get(got) ?? 0) + 1;
+    count.set(got, c);
+    if (!firstDay.has(got)) { firstDay.set(got, day); firstSeq.set(got, i); }
     let lucky = false;
-    const at = shineAt.get(species);
+    const at = shineAt.get(got);
     if (at === undefined) {
-      if (c === RULES.luckyGuaranteedAt || u2 < (dup ? RULES.luckyChanceDuplicate : RULES.luckyChance)) { shineAt.set(species, c); level.set(species, 1); lucky = true; }
+      if (c === RULES.luckyGuaranteedAt || u2 < (dup ? RULES.luckyChanceDuplicate : RULES.luckyChance)) { shineAt.set(got, c); level.set(got, 1); lucky = true; }
     } else {
-      const lv = level.get(species)!;
-      if (lv < 4 && (c - at >= RULES.luckyLevelSteps[lv - 1] || roll(`${id}:${i}:glow`)[0] < RULES.luckyLevelChance)) level.set(species, lv + 1);
+      const lv = level.get(got)!;
+      if (lv < 4 && (c - at >= RULES.luckyLevelSteps[lv - 1] || roll(`${id}:${i}:glow`)[0] < RULES.luckyLevelChance)) level.set(got, lv + 1);
     }
-    pulls.push({ i, day, species, rar, lucky });
+    pulls.push({ i, day, species: got, rar, lucky });
   }
   return { pulls, count, shineAt, level, firstDay, firstSeq };
 }

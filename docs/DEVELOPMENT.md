@@ -48,6 +48,10 @@ npm run preview -- out/  # fixture pictures + CPU timing on the heaviest fixture
 
 If an engine change moves a golden file, that is a rule change for every existing user: bump `RULES_VERSION` in `src/content/rules.ts` on purpose, or fix the change.
 
+## Adding a species
+
+Append it at the end of the list. A new ★ or ★★ species also needs the day it goes live in `ADDED_ON` (`src/content/species.ts`): pulls up to and including that day keep choosing from the older species, so nobody loses a fish or a lucky level, and pulls after it can land on the new one. A test fails if the date is missing. ★★★ and Legendary species come from achievements and don't need one.
+
 ## Assets
 
 The art source lives in the design repo (`design-src/tank3`). `npm run assets` re-exports it. The water inside every tank comes from pixelcore-engine renders kept in `tools/export/engbg/` (MIT, see its README); the exporter pastes them in before it cuts decor and the notice cards. All nine high-grade trait effects are final (12-18). An effect normally draws around the sprite; the ribbon eel's `body` template cuts the sprite into 1-cell slices instead. Lucky fish use a 12-frame shine strip per species, level and theme. The lucky ribbon eel cuts that whole strip into 1-cell slices that wave (`luckyBody`). The buddy shines from 100/200/300/500 contributions: its adult sprite in a lucky colour pair (picked from its look, never sharing a colour with it) between an under layer (glow ring) and an over layer (stars, sparkles, rainbow edge) kept per shape and tail in `buddyLucky.ts`; the exporter checks the stack against the design's picture. In the collection card a lucky fish that fits its 20x16 box swims in its lucky colours (`luckyStrip`); bigger ones stay still. The shine needs 7px of room around the body, so the cell shows the level as the gold star and dots.

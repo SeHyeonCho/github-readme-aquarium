@@ -6,6 +6,8 @@ import { runGacha, luckyLevel } from '../../src/engine/gacha';
 import { RULES } from '../../src/content/rules';
 import { pickSlots } from '../../src/engine/slots';
 import { FISH_SLOTS } from '../../src/content/thresholds';
+import { SPECIES } from '../../src/content/species';
+import { dayNum } from '../../src/lib/date';
 
 describe('engine', () => {
   for (const [key, p] of Object.entries(PROFILES)) {
@@ -65,6 +67,24 @@ describe('engine', () => {
     const snap2 = structuredClone(p.snap); snap2.days.counts.push(17);
     const after = computeState(snap2, '2026-12-18').collection;
     expect(after.slice(0, before.length).map((f) => f.id + f.day)).toEqual(before.map((f) => f.id + f.day));
+  });
+  it('adding a species leaves every pull up to that day alone, and it can appear afterwards', () => {
+    const addedOn = '2026-10-15', added = dayNum(addedOn);
+    const grown = [...SPECIES, { id: 'new-one', rar: 1 as const, addedOn }, { id: 'new-two', rar: 2 as const, addedOn }];
+    for (const key of ['starter', 'student', 'veteran', 'heavy'] as const) {
+      const p = PROFILES[key], cal = buildCalendar(p.snap, p.today);
+      const before = runGacha(p.snap.id, cal), after = runGacha(p.snap.id, cal, grown);
+      const old = before.pulls.filter((x) => cal.start + x.day <= added).length;
+      expect(after.pulls.slice(0, old)).toEqual(before.pulls.slice(0, old));
+      for (const x of after.pulls) if (x.species.startsWith('new-')) expect(cal.start + x.day).toBeGreaterThan(added);
+      for (const sp of before.count.keys()) if (before.pulls.findIndex((x) => x.species === sp) < old) expect(after.count.has(sp)).toBe(true);
+    }
+    const heavy = PROFILES.heavy;
+    expect(runGacha(heavy.snap.id, buildCalendar(heavy.snap, heavy.today), grown).count.has('new-one')).toBe(true);
+    // a whole account that stops before the new species keeps the same lucky levels too
+    const cut = structuredClone(heavy.snap); cut.days.counts.length = added - dayNum(cut.days.start) + 1;
+    const cal = buildCalendar(cut, addedOn);
+    expect([...runGacha(cut.id, cal, grown).level]).toEqual([...runGacha(cut.id, cal).level]);
   });
   it('the review decoration survives New Year', () => {
     const snap = structuredClone(PROFILES.student.snap);
