@@ -81,9 +81,10 @@ fieldset{border:0;padding:0;margin:12px 0 0;display:flex;flex-wrap:wrap;align-it
 textarea{width:100%;height:132px;resize:vertical;margin:10px 0;background:#17324a;color:#dbeaf3;border:0;border-radius:10px;padding:10px 12px;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace}
 .copyrow{display:flex;align-items:center;gap:10px}.copyrow span{font-size:13px;color:#46607a}
 .empty{color:#46607a;margin:12px 0 0}
-.dock{display:none}@media (max-width:900px){main{padding-bottom:96px}.dock{display:flex;gap:8px;align-items:center;position:fixed;left:50%;bottom:14px;transform:translateX(-50%);background:#17324a;color:#fff;border-radius:999px;padding:10px 18px;font-weight:700;text-decoration:none;box-shadow:0 2px 0 #0b1a27;white-space:nowrap;z-index:5}
-.dock.note{flex-wrap:wrap;justify-content:center;gap:4px 8px;width:calc(100% - 28px);max-width:420px;border-radius:16px;padding:12px 14px}main:has(.dock.note){padding-bottom:120px}
-.dock span.say{display:none}.dock.note span.say{display:block;flex-basis:100%;text-align:center;white-space:pre-line;word-break:keep-all;text-wrap:balance;font-size:14px;line-height:1.45;color:#ffc48a}}
+.dock{display:none;gap:8px;align-items:center;position:fixed;left:calc(50% - 201px);bottom:14px;transform:translateX(-50%);background:#17324a;color:#fff;border-radius:999px;padding:10px 18px;font-weight:700;text-decoration:none;box-shadow:0 2px 0 #0b1a27;white-space:nowrap;z-index:5}
+.dock.note{flex-wrap:wrap;justify-content:center;gap:4px 8px;width:calc(100% - 28px);max-width:420px;border-radius:16px;padding:12px 14px}.dock.note.away{display:flex}
+.dock span.say{display:none}.dock.note span.say{display:block;flex-basis:100%;text-align:center;white-space:pre-line;word-break:keep-all;text-wrap:balance;font-size:14px;line-height:1.45;color:#ffc48a}
+@media (max-width:900px){main{padding-bottom:96px}.dock{display:flex;left:50%}}main:has(.dock.note){padding-bottom:120px}
 @media (prefers-color-scheme:dark){.err{background:#3a1c1c;border-color:#7a3a36;color:#ffd7d2}.dock{background:#e3eef5;color:#0f1b26;box-shadow:none}.dock.note span.say{color:#8a4a00}
 body{background:#0f1b26;color:#e3eef5}a{color:#8cc4ea}.top .sub,.top .intro,.hint,.meta,.dex-head span,.slot .lab,.copyrow span,.empty{color:#a9bfcf}
 form.user input,.btn,.chip,.big,.seg span{background:#162430;border-color:#3b5568;color:#e3eef5}.btn.go{background:#e3eef5;border-color:#e3eef5;color:#0f1b26}
@@ -190,8 +191,10 @@ export const PICK_JS = `(() => {
   const pins = []; const used = () => pins.reduce((s, r) => s + cost(r), 0);
   let tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch {}
   const val = (n) => (document.querySelector('input[name="' + n + '"]:checked') || {}).value || '';
-  // On a phone the tank has scrolled away by the time you tap a fish, so the floating bar repeats the message, a sentence per line.
+  // The tank may have scrolled away by the time you tap a fish, so the floating bar repeats the message, a sentence per line.
+  // Phones always show the bar; wide screens only while there is a message and the one in the tank is out of sight (.away).
   const say = (t) => { $('msg').textContent = t; if ($('docksay')) { $('docksay').textContent = t.replace('. ', '.\\n'); $('dock').classList.toggle('note', !!t); } };
+  if ($('docksay')) new IntersectionObserver((e) => $('dock').classList.toggle('away', e[e.length - 1].intersectionRatio < 0.9), { threshold: 0.9 }).observe($('msg'));
   function url(base) {
     const p = new URLSearchParams({ username: login });
     const th = val('theme'), sc = val('scale'), lk = val('lucky');
