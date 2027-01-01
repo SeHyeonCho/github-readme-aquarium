@@ -6,6 +6,7 @@ import { reuseSnapshots, type Deps } from '../../src/routes/common';
 import { computeState } from '../../src/engine/state';
 import { FISH_SLOTS } from '../../src/content/thresholds';
 import { PICK_JS, PICK_JS_V } from '../../src/pick/page';
+import { TEXT } from '../../src/pick/i18n';
 import { SPECIES as ART } from '../../src/assets/generated/species';
 
 const NOW = Date.parse('2026-12-17T03:00:00Z'); // 12:00 in Seoul
@@ -110,6 +111,10 @@ describe('routes', () => {
     // The dark theme sets light body text, so the error box needs its own dark background and text colour.
     expect(html).toMatch(/prefers-color-scheme:dark\)\{[^@]*\.err\{background:#3a1c1c[^}]*color:#ffd7d2/);
     expect(html).toMatch(/\.err\{[^}]*color:#8a1f17/);
+  });
+  it('pick: the full-tank message says what to do without pointing at a symbol', () => {
+    expect(TEXT.ko.full).toBe('어항 칸이 꽉 찼습니다. 물고기를 빼고 다시 넣어 주세요.');
+    expect(TEXT.en.full).not.toContain('×');
   });
   it('pick: something that is not a username stays in the box and in the message, escaped', async () => {
     const getSnapshot = vi.fn();
