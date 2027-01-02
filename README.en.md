@@ -5,8 +5,8 @@
 **A pixel-art aquarium that fills up with fish as you contribute on GitHub**
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://github-readme-aquarium.sehyeoncho.workers.dev/aquarium?username=SeHyeonCho&theme=night&scale=3">
-  <img alt="SeHyeonCho's aquarium" src="https://github-readme-aquarium.sehyeoncho.workers.dev/aquarium?username=SeHyeonCho&theme=day&scale=3">
+  <source media="(prefers-color-scheme: dark)" srcset="https://github-readme-aquarium.sehyeoncho.workers.dev/aquarium?username=SeHyeonCho&tz=Asia/Seoul&theme=night&scale=3">
+  <img alt="SeHyeonCho's aquarium" src="https://github-readme-aquarium.sehyeoncho.workers.dev/aquarium?username=SeHyeonCho&tz=Asia/Seoul&theme=day&scale=3">
 </picture>
 
 **English** · [한국어](README.md)
@@ -28,7 +28,7 @@ Copy this line into your README and change `YOUR_ID` to your GitHub username.
 
 That's it. No sign-up, no token, no GitHub Action. Your tank updates on its own as you contribute.
 
-Day and night follow UTC by default. To use your own time zone, add `&tz=` to the URL, for example `&tz=America/New_York`. The [picker](https://github-readme-aquarium.sehyeoncho.workers.dev/pick?lang=en) fills it in for you.
+Dates and the day/night switch follow UTC by default. To use your own time zone, add `&tz=` to the URL, for example `&tz=America/New_York`. The [picker](https://github-readme-aquarium.sehyeoncho.workers.dev/pick?lang=en) fills it in for you.
 
 ### Dark mode
 
@@ -40,6 +40,8 @@ To match GitHub's light and dark themes, use a `<picture>` element:
   <img alt="GitHub Aquarium" src="https://github-readme-aquarium.sehyeoncho.workers.dev/aquarium?username=YOUR_ID&theme=day">
 </picture>
 ```
+
+If you use `&tz=`, add it to both URLs. Even with a fixed theme, it decides when a new day starts for your streak and yearly count.
 
 ## <img src="docs/icons/sec_fish.png" width="24" align="absmiddle" alt=""> Collecting fish
 

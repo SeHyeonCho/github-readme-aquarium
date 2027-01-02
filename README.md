@@ -5,8 +5,8 @@
 **GitHub에서 활동할수록 물고기가 늘어나는 도트 어항**
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://github-readme-aquarium.sehyeoncho.workers.dev/aquarium?username=SeHyeonCho&theme=night&scale=3">
-  <img alt="SeHyeonCho의 어항" src="https://github-readme-aquarium.sehyeoncho.workers.dev/aquarium?username=SeHyeonCho&theme=day&scale=3">
+  <source media="(prefers-color-scheme: dark)" srcset="https://github-readme-aquarium.sehyeoncho.workers.dev/aquarium?username=SeHyeonCho&tz=Asia/Seoul&theme=night&scale=3">
+  <img alt="SeHyeonCho의 어항" src="https://github-readme-aquarium.sehyeoncho.workers.dev/aquarium?username=SeHyeonCho&tz=Asia/Seoul&theme=day&scale=3">
 </picture>
 
 [English](README.en.md) · **한국어**
@@ -27,7 +27,7 @@ README에 아래 한 줄을 붙여 넣고 `YOUR_ID`를 내 GitHub 아이디로 �
 ![My Aquarium](https://github-readme-aquarium.sehyeoncho.workers.dev/aquarium?username=YOUR_ID&tz=Asia/Seoul)
 ```
 
-`tz=Asia/Seoul`은 한국 시간에 맞춰 낮과 밤을 바꾸는 옵션입니다.\
+`tz=Asia/Seoul`은 날짜와 낮·밤을 한국 시간에 맞추는 옵션입니다.\
 다른 나라에 산다면 그 나라의 시간대로 바꿉니다.
 
 가입이나 설치, 토큰 없이 바로 쓸 수 있습니다.\
@@ -39,10 +39,12 @@ GitHub 테마에 맞춰 낮·밤 어항을 바꾸려면 `<picture>`로 감쌉니
 
 ```html
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://github-readme-aquarium.sehyeoncho.workers.dev/aquarium?username=YOUR_ID&theme=night">
-  <img alt="My Aquarium" src="https://github-readme-aquarium.sehyeoncho.workers.dev/aquarium?username=YOUR_ID&theme=day">
+  <source media="(prefers-color-scheme: dark)" srcset="https://github-readme-aquarium.sehyeoncho.workers.dev/aquarium?username=YOUR_ID&tz=Asia/Seoul&theme=night">
+  <img alt="My Aquarium" src="https://github-readme-aquarium.sehyeoncho.workers.dev/aquarium?username=YOUR_ID&tz=Asia/Seoul&theme=day">
 </picture>
 ```
+
+날짜가 바뀌는 시각도 `tz`를 따르기 때문에 두 주소에 모두 넣습니다.
 
 ## <img src="docs/icons/sec_fish.png" width="24" align="absmiddle" alt=""> 물고기 모으기
 
