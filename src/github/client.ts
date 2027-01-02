@@ -12,7 +12,7 @@ export interface ClientOptions {
   token: string;
   fetchFn?: typeof fetch;
   timeoutMs?: number;          // whole fetch budget (05: 8s)
-  minRemaining?: number;       // below this, treat new users as an outage to protect the cache (05: 200)
+  minRemaining?: number;       // below this, stop asking: whoever has a copy is drawn from it (05: 200)
   maxRepoPages?: number;       // 3 pages = 300 repos
 }
 

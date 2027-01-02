@@ -1,12 +1,12 @@
 # Development
 
-Cloudflare Worker (Hono + TypeScript). No database: every request reads the user's public GitHub data with one token, computes the tank, and returns an animated SVG. Workers Cache sits in front of the Worker (`wrangler.jsonc` → `cache.enabled`).
+Cloudflare Worker (Hono + TypeScript). No database: every request reads the user's public GitHub data with one token, computes the tank, and returns an animated SVG. The last good answer per user stays in Workers KV for 30 days, only for when GitHub doesn't answer. Workers Cache sits in front of the Worker (`wrangler.jsonc` → `cache.enabled`).
 
 ## Layout
 
 ```
 src/
-  github/    GraphQL queries and the fetch client -> GitHubSnapshot (the only I/O)
+  github/    GraphQL queries and the fetch client -> GitHubSnapshot, and the last copy in KV (the only I/O)
   engine/    pure functions: calendar, gacha, achievements, buddy, events, slots -> AquariumState
   render/    strings only: aquarium card, collection card, notices
   routes/    /aquarium, /collection, /pick, /pick.js, /healthz
@@ -27,12 +27,15 @@ cp .dev.vars.example .dev.vars   # put a classic GitHub token with no scopes her
 npm run dev                      # http://localhost:8787/aquarium?username=<login>
 ```
 
-Without a token the image routes answer with the "temporarily unavailable" picture (HTTP 200, 5 min cache). `.dev.vars` is gitignored. In production the token is a Worker secret (`wrangler secret put GITHUB_TOKEN`); it never goes into code, config or logs. Use a classic token: some of the GraphQL queries refuse fine-grained ones.
+`wrangler dev` keeps its own local KV. Without a token the image routes answer with the "temporarily unavailable" picture (HTTP 200, 5 min cache). `.dev.vars` is gitignored. In production the token is a Worker secret (`wrangler secret put GITHUB_TOKEN`); it never goes into code, config or logs. Use a classic token: some of the GraphQL queries refuse fine-grained ones.
 
 ## GitHub limits and failures
 
 - One picture costs 3 to 6 GraphQL requests, and all users share the token's 5,000 points per hour. `reuseSnapshots` (`src/routes/common.ts`) keeps one person's data in the Worker instance's memory for 10 minutes, so opening `/pick` and pressing preview a few times usually costs one lookup. It is best effort: another instance starts empty.
-- When GitHub returns an error only for values that decorate the tank (followers, organizations, stars and languages, reviews in the last year), the tank is drawn without them and cached for 5 minutes. An error in anything that decides which fish a user owns still shows CHANGING THE WATER.
+- When GitHub returns an error only for values that decorate the tank (followers, organizations, stars and languages, reviews in the last year), the tank is drawn without them and cached for 5 minutes. An error in anything that decides which fish a user owns counts as GitHub being down.
+- When GitHub is down, out of budget or refuses the token, the tank is drawn from that user's last copy (`src/github/copies.ts`, KV binding `SNAPSHOTS`) as of the day it was taken, and cached for 5 minutes. Pictures use the copy after 2.5 seconds without an answer, because GitHub's image proxy doesn't wait much longer. Only a user without a copy sees CHANGING THE WATER.
+- A copy is the `GitHubSnapshot`, 5 to 30 KB: daily contribution counts, totals, achievement dates, top languages and the names of other people's public repositories they contributed to. It is written when the contribution total moved and the last copy is an hour old, or once a week, and KV drops it 30 days after the last write. The free plan allows 1,000 KV writes a day; past that, the picture is still drawn and only the copy is skipped.
+- The log line keeps the real reason in `result` (`outage`, `rate_limited`, `token_invalid`, `slow`) and adds `copy` with the copy's date, so a dead token still shows up in the logs while the tanks look fine.
 
 ## /pick script
 

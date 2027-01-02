@@ -1,4 +1,4 @@
-import { load, log, CACHE, type Deps, type Env } from './common';
+import { load, log, drawn, CACHE, type Deps, type Env, type Later } from './common';
 import { SOCIAL_PNG } from '../assets/social';
 import { renderPickPage, PICK_JS, PICK_JS_V } from '../pick/page';
 import { buildCalendar } from '../engine/calendar';
@@ -8,17 +8,17 @@ const CSP = "default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; i
 const html = (body: string, cache: string) => new Response(body, {
   headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': cache, 'content-security-policy': CSP, 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer' },
 });
-export async function pickRoute(url: URL, query: (k: string) => string | undefined, env: Env, deps: Deps): Promise<Response> {
+export async function pickRoute(url: URL, query: (k: string) => string | undefined, env: Env, deps: Deps, later: Later): Promise<Response> {
   const lang = (query('lang') ?? '').toLowerCase() === 'en' ? 'en' : 'ko';   // Korean first; ?lang=en for English
   const raw = (query('username') ?? '').trim();
   if (!raw) return html(renderPickPage({ lang, origin: url.origin, login: null, state: null, error: null }), CACHE.pick);
-  const l = await load(query, env, deps);
+  const l = await load(query, env, deps, later);
   if (!l.ok) {
     log({ route: 'pick', login: l.q.login, result: l.result, reason: l.reason });
     return html(renderPickPage({ lang, origin: url.origin, login: l.q.login, typed: raw.slice(0, 100), state: null, error: l.kind }), l.kind === 'notFound' ? CACHE.pick : CACHE.outage);
   }
-  log({ route: 'pick', login: l.q.login, result: 'ok', ghMs: l.stats.ghMs, ghRemaining: l.stats.ghRemaining });
-  return html(renderPickPage({ lang, origin: url.origin, login: l.q.login, state: l.state, today: l.today, progress: achievementProgress(buildCalendar(l.snap, l.today), l.snap, l.state.collection), error: null }), CACHE.pick);
+  log({ route: 'pick', ...drawn(l) });
+  return html(renderPickPage({ lang, origin: url.origin, login: l.q.login, state: l.state, today: l.today, progress: achievementProgress(buildCalendar(l.snap, l.asOf), l.snap, l.state.collection), error: null }), l.trouble ? CACHE.outage : CACHE.pick);
 }
 /** The page asks for /pick.js?v=<hash of the script>, so a new page never runs a script the browser kept from an older one.
  *  Only the matching version may be cached; any other request gets the current script without keeping it. */

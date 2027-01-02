@@ -7,5 +7,8 @@
   "observability": { "enabled": true },
   // Workers Cache in front of the Worker (05): a cached image costs no CPU. Keep cross_version_cache off so a deploy
   // shows new pictures at once.
-  "cache": { "enabled": true, "cross_version_cache": false }
+  "cache": { "enabled": true, "cross_version_cache": false },
+  // The last good GitHub answer per user, for when GitHub is down. No id on purpose: `wrangler deploy` creates the
+  // namespace in your account the first time and finds it again after that.
+  "kv_namespaces": [{ "binding": "SNAPSHOTS" }]
 }
