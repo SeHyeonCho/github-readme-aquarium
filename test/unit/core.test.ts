@@ -27,7 +27,7 @@ describe('content that must never move', () => {
   it('species order is append-only', () => {
     // Changing anything here changes every user's collection. Add new species only at the end.
     expect(SPECIES.map((s) => s.id).join(' ')).toBe(
-      'goldfish white-goldfish black-goldfish neon-tetra guppy blue-guppy betta sky-betta clownfish blue-tang yellow-tang pufferfish discus zebra-danio corydoras catfish koi golden-carp medaka rasbora platy swordtail baby-manta little-shark lanternfish angelfish golden-angel jellyfish pink-jellyfish seahorse crab turtle anglerfish humpback-whale great-white whale-shark salmon cleaner-wrasse flying-fish sturgeon goby-buddy red-sea-bream orca ribbon-eel little-shrimp nautilus hermit-crab firefly-squid oarfish');
+      'goldfish white-goldfish black-goldfish neon-tetra guppy blue-guppy betta sky-betta clownfish blue-tang yellow-tang pufferfish discus zebra-danio corydoras catfish koi golden-carp medaka rasbora platy swordtail baby-manta little-shark lanternfish angelfish golden-angel jellyfish pink-jellyfish seahorse crab turtle anglerfish humpback-whale great-white whale-shark salmon cleaner-wrasse flying-fish sturgeon goby-buddy red-sea-bream orca ribbon-eel little-shrimp nautilus hermit-crab firefly-squid oarfish royal-gramma piranha emperor-angelfish mandarinfish clown-triggerfish');
     expect(SPECIES.map((s) => s.no)).toEqual(SPECIES.map((_, i) => i + 1));
   });
   it('a ★ or ★★ species added after launch has the day it was added', () => {

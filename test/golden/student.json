@@ -6,7 +6,7 @@
   "total": 1234,
   "thisYear": 364,
   "species": 36,
-  "speciesMax": 49,
+  "speciesMax": 54,
   "lucky": 11,
   "toNextFish": 1
  },
@@ -20,11 +20,11 @@
  "byRarity": [
   {
    "got": 10,
-   "total": 10
+   "total": 12
   },
   {
    "got": 13,
-   "total": 13
+   "total": 16
   },
   {
    "got": 13,

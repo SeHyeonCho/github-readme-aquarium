@@ -14,7 +14,7 @@ export function image(b64: string, x: number, y: number, w: number, h: number, e
 export const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
 /** Pixels (x,y,colour) -> one <path> per colour, horizontal runs merged. Later pixels win, like PIL putpixel. */
-const GRID = 256;   // every card fits in 256x256 viewBox units (aquarium 248x136, collection at most 248x202)
+const GRID = 256;   // every card fits in 256x256 viewBox units (aquarium 248x136, collection 248x224 with 54 species; 10 rows of 7 still fit)
 export class PixelLayer {
   // Dense grid of palette indexes (0 = empty): far cheaper than a Map when a card fills big rectangles.
   private grid = new Uint16Array(GRID * GRID);

@@ -129,6 +129,24 @@ describe('engine', () => {
     const s = computeState(PROFILES.christmas.snap, PROFILES.christmas.today);
     expect(s.collection.filter((f) => f.kind === 'event').map((f) => `${f.ref} ${f.id}`)).toEqual(['H1 tree-lionfish', 'H3 pouch-puffer', 'H2 rudolph-seahorse']);
   });
+  it('species added later: people keep every fish they had, and the next missing one comes from the new ones', () => {
+    const added = SPECIES.filter((x) => x.addedOn), old = SPECIES.filter((x) => !x.addedOn);
+    expect(added.length).toBeGreaterThan(0);
+    for (const key of ['student', 'veteran', 'heavy'] as const) {
+      const p = PROFILES[key], cal = buildCalendar(p.snap, p.today);           // all of these end before the first added day
+      const withNew = runGacha(p.snap.id, cal), without = runGacha(p.snap.id, cal, old);
+      expect(withNew.pulls.map((x) => x.species).join()).toBe(without.pulls.map((x) => x.species).join());
+      expect([...withNew.level]).toEqual([...without.level]);
+    }
+    // 60 more days at 5 a day after the release: whoever had all the old ones now gets each new one first
+    const p = PROFILES.heavy, snap = structuredClone(p.snap);
+    const end = dayNum(added[0].addedOn!) + 60;
+    while (dayNum(snap.days.start) + snap.days.counts.length <= end) snap.days.counts.push(5);
+    const before = computeState(p.snap, p.today), after = computeState(snap, ymdOf(end));
+    const had = new Map(after.collection.map((f) => [f.id, f]));
+    for (const f of before.collection) { expect(had.get(f.id)?.day).toBe(f.day); expect(had.get(f.id)!.lucky).toBeGreaterThanOrEqual(f.lucky); }
+    for (const s of added) expect(had.get(s.id)?.day ?? s.id).toMatch(/^2027-/);
+  });
   it('holiday rounds: past ones never move, each has its own dates and fish', () => {
     // Changing a round whose window has started changes what people already got. Add new rounds, never edit these.
     expect(EVENTS.flatMap((e) => e.rounds.map((r) => `${e.id} ${r.year} ${r.from} ${r.to} ${r.fish}`))).toEqual([

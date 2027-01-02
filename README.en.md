@@ -66,7 +66,7 @@ More holidays are on the way.
 
 ## <img src="docs/icons/sec_book.png" width="24" align="absmiddle" alt=""> Collection and pinning
 
-There are 49 species right now: ★ 10, ★★ 13, ★★★ 21 and Legendary 5. More species will be added over time. Species you haven't caught yet appear as silhouettes.
+There are 54 species right now: ★ 12, ★★ 16, ★★★ 21 and Legendary 5. More species will be added over time. Species you haven't caught yet appear as silhouettes.
 
 ```md
 ![My Collection](https://github-readme-aquarium.sehyeoncho.workers.dev/collection?username=YOUR_ID)

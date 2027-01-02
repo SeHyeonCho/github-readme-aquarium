@@ -1,4 +1,4 @@
-// /collection: the dex card (dex_pin.dex, ported). #0 buddy, 1-49, then this user's event fish.
+// /collection: the dex card (dex_pin.dex, ported). #0 buddy, every species, then this user's event fish.
 import { SPECIES as ART, EVENT_FISH } from '../assets/generated/species';
 import { BUDDY } from '../assets/generated/buddy';
 import { THEME, GOLD } from '../assets/generated/ui';
