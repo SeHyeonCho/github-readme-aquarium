@@ -44,7 +44,8 @@ GitHub 테마에 맞춰 낮·밤 어항을 바꾸려면 `<picture>`로 감쌉니
 </picture>
 ```
 
-날짜가 바뀌는 시각도 `tz`를 따르기 때문에 두 주소에 모두 넣습니다.
+날짜가 바뀌는 시각도 `tz`를 따르기 때문에 두 주소에 모두 넣습니다.\
+[고르기 페이지](https://github-readme-aquarium.sehyeoncho.workers.dev/pick)에서 '다크 모드에 맞추기'를 켜면 이 코드를 그대로 복사할 수 있습니다.
 
 ## <img src="docs/icons/sec_fish.png" width="24" align="absmiddle" alt=""> 물고기 모으기
 
@@ -93,7 +94,8 @@ GitHub 테마에 맞춰 낮·밤 어항을 바꾸려면 `<picture>`로 감쌉니
 
 단짝은 도감 0번이라서, 단짝을 늘 어항에 두려면 `pin=0`을 넣으면 됩니다.\
 [고르기 페이지](https://github-readme-aquarium.sehyeoncho.workers.dev/pick)에서는 도감을 보면서 쉽게 고를 수 있습니다.\
-아이디를 넣고 물고기를 누르면 README에 붙일 줄이 바로 만들어집니다.
+아이디를 넣고 물고기를 누르면 README에 붙일 줄이 바로 만들어집니다.\
+도감 카드를 붙이는 줄도 여기서 복사할 수 있습니다.
 
 ## <img src="docs/icons/sec_tank.png" width="24" align="absmiddle" alt=""> 어항 등급과 수질
 

@@ -36,7 +36,7 @@ Without a token the image routes answer with the "temporarily unavailable" pictu
 
 ## /pick script
 
-The page loads `/pick.js?v=<hash of the script>`. Browsers keep that version for a day; a new script gets a new address, so a page never runs an older script. The script reads the visitor's time zone and adds `tz` to the preview and the README line.
+The page loads `/pick.js?v=<hash of the script>`. Browsers keep that version for a day; a new script gets a new address, so a page never runs an older script. The script reads the visitor's time zone and adds `tz` to the preview and the README line. That line can be the tank or the collection card, as Markdown or as a `<picture>` that follows GitHub's dark mode.
 
 ## Achievement progress
 

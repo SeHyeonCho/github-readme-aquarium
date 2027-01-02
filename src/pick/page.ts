@@ -91,7 +91,7 @@ fieldset{border:0;padding:0;margin:12px 0 0;display:flex;flex-wrap:wrap;align-it
 @media (max-width:480px){.seg.six{display:grid;grid-template-columns:repeat(3,1fr);width:100%;text-align:center}.seg.six label:nth-child(n+4) span{border-top:2px solid #9db4c4}.seg.six label:nth-child(4) span{border-left:0}}
 .seg input:checked+span{background:#17324a;color:#fff;font-weight:700}.seg input:focus-visible+span{outline:3px solid #f07f1f;outline-offset:-3px}
 textarea{width:100%;height:132px;resize:vertical;margin:10px 0;background:#17324a;color:#dbeaf3;border:0;border-radius:10px;padding:10px 12px;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace}
-.copyrow{display:flex;align-items:center;gap:10px}.copyrow span{font-size:13px;color:#46607a}
+#mdhint{word-break:keep-all}.copyrow{display:flex;align-items:center;gap:10px}.copyrow span{font-size:13px;color:#46607a}
 .empty{color:#46607a;margin:12px 0 0}
 .to-ach{margin-left:auto;font-size:14px}
 .ach{margin-top:22px;word-break:keep-all}.ach .dex-head h2{scroll-margin-top:16px}.goals{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(310px,100%),1fr));gap:18px 26px}
@@ -261,13 +261,15 @@ export function renderPickPage(opts: { lang: Lang; origin: string; login: string
       + seg('season', T.season, [['', T.seasonOn], ['spring', T.spring], ['summer', T.summer], ['autumn', T.autumn], ['winter', T.winter], ['off', T.seasonOff]], opts.lang === 'en' ? ' six long' : ' six')
       + seg('scale', T.size, [['2', '2×'], ['3', '3×'], ['4', '4×']])
       + seg('lucky', T.luckyCap, [['', T.luckyAll], ['1', '1'], ['2', '2'], ['3', '3'], ['4', '4']]) + `</section>`
-      + `<section class="card"><h2><label for="md">${T.markdown}</label></h2><textarea id="md" readonly></textarea>`
+      + `<section class="card"><h2><label for="md">${T.markdown}</label></h2>`
+      + seg('what', T.what, [['aquarium', T.whatTank], ['collection', T.whatDex]]) + seg('dark', T.dark, [['', T.darkOff], ['on', T.darkOn]])
+      + `<p class="hint" id="mdhint" aria-live="polite" data-dark="${T.darkHint}" data-dex="${T.dexMdHint}" hidden></p><textarea id="md" readonly></textarea>`
       + `<div class="copyrow"><button type="button" class="btn go" id="copy">${T.copy}</button><span id="copymsg" role="status" aria-live="polite"></span></div></section></aside></div>`
       + (opts.progress ? achievementSection(opts.progress, opts.lang) : '')
       + `<a class="dock" id="dock" href="#tank"><span class="say" id="docksay" aria-hidden="true"></span>${T.tank} <span id="dockn">${fill(T.count, { used: 0, n: slots })}</span></a>`;
   }
   const data = loaded
-    ? ` data-origin="${esc(opts.origin)}" data-login="${loginAttr}" data-slots="${slots}" data-lang="${opts.lang}" data-t="${esc(JSON.stringify({ count: T.count, auto: T.auto, remove: T.remove, full: T.full, noRoom: T.noRoom, copied: T.copied, copyFail: T.copyFail, mdAlt: T.mdAlt, fest: T.fest }))}"`
+    ? ` data-origin="${esc(opts.origin)}" data-login="${loginAttr}" data-slots="${slots}" data-lang="${opts.lang}" data-t="${esc(JSON.stringify({ count: T.count, auto: T.auto, remove: T.remove, full: T.full, noRoom: T.noRoom, copied: T.copied, copyFail: T.copyFail, mdAlt: T.mdAlt, mdDexAlt: T.mdDexAlt, fest: T.fest }))}"`
     : '';
   return `<!doctype html><html lang="${opts.lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">`
     + `<title>${T.title}</title>${metaTags(opts.lang, opts.origin)}<style>${CSS}</style></head><body><main${data}>${body}</main>`
@@ -290,16 +292,16 @@ export const PICK_JS = `(() => {
   // Phones always show the bar; wide screens only while there is a message and the one in the tank is out of sight (.away).
   const say = (t) => { $('msg').textContent = t; if ($('docksay')) { $('docksay').textContent = t.replace('. ', '.\\n'); $('dock').classList.toggle('note', !!t); } };
   if ($('docksay')) new IntersectionObserver((e) => $('dock').classList.toggle('away', e[e.length - 1].intersectionRatio < 0.9), { threshold: 0.9 }).observe($('msg'));
-  function url(base) {
+  function url(base, what = 'aquarium', theme = val('theme')) {
     const p = new URLSearchParams({ username: login });
-    const th = val('theme'), sc = val('scale'), lk = val('lucky'), se = val('season');
+    const sc = val('scale'), lk = val('lucky'), se = val('season'), tank = what === 'aquarium';   // /collection has no season, pin or lucky
     if (tz && tz !== 'UTC') p.set('tz', tz);
-    if (th && th !== 'auto') p.set('theme', th);
-    if (se) p.set('season', se);
+    if (theme && theme !== 'auto') p.set('theme', theme);
+    if (se && tank) p.set('season', se);
     if (sc && sc !== '2') p.set('scale', sc);
-    if (pins.length) p.set('pin', pins.join(','));
-    if (lk) p.set('lucky', lk);
-    return base + '/aquarium?' + p.toString().replace(/%2C/g, ',').replace(/%2F/g, '/');
+    if (pins.length && tank) p.set('pin', pins.join(','));
+    if (lk && tank) p.set('lucky', lk);
+    return base + '/' + what + '?' + p.toString().replace(/%2C/g, ',').replace(/%2F/g, '/');
   }
   let shown = '';
   function drawSlots() {
@@ -321,7 +323,12 @@ export const PICK_JS = `(() => {
     drawSlots();
     $('count').textContent = $('dockn').textContent = fill(T.count, { used: used(), n: slots });
     const back = origin + '/pick?username=' + login + (main.dataset.lang === 'en' ? '&lang=en' : '');
-    $('md').value = '[![' + T.mdAlt + '](' + url(origin) + ')](' + back + ')';
+    const what = val('what'), dark = val('dark') === 'on', alt = what === 'collection' ? T.mdDexAlt : T.mdAlt, h = $('mdhint');
+    $('md').value = dark
+      ? '<a href="' + back + '">\\n  <picture>\\n    <source media="(prefers-color-scheme: dark)" srcset="' + url(origin, what, 'night') + '">\\n    <img alt="' + alt + '" src="' + url(origin, what, 'day') + '">\\n  </picture>\\n</a>'
+      : '[![' + alt + '](' + url(origin, what) + ')](' + back + ')';
+    h.textContent = [dark && h.dataset.dark, what === 'collection' && h.dataset.dex].filter(Boolean).join(' '); h.hidden = !h.textContent;
+    $('md').style.height = ''; $('md').style.height = Math.min(232, Math.max(132, $('md').scrollHeight)) + 'px';
     const stale = url('') !== shown;
     $('refresh').classList.toggle('stale', stale);
     $('pvhint').textContent = stale ? $('pvhint').dataset.stale : $('pvhint').dataset.fresh;

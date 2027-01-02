@@ -41,7 +41,7 @@ To match GitHub's light and dark themes, use a `<picture>` element:
 </picture>
 ```
 
-If you use `&tz=`, add it to both URLs. Even with a fixed theme, it decides when a new day starts for your streak and yearly count.
+If you use `&tz=`, add it to both URLs. Even with a fixed theme, it decides when a new day starts for your streak and yearly count. The [picker](https://github-readme-aquarium.sehyeoncho.workers.dev/pick?lang=en) can generate this snippet for you: turn on "Match GitHub dark mode".
 
 ## <img src="docs/icons/sec_fish.png" width="24" align="absmiddle" alt=""> Collecting fish
 
@@ -85,7 +85,7 @@ Add `pin` with collection numbers to show those fish first. The remaining slots 
 ```
 
 Your buddy is #0, so add `pin=0` to always keep it in your tank.
-The [picker](https://github-readme-aquarium.sehyeoncho.workers.dev/pick?lang=en) makes this easy: enter your username, select fish from your collection and copy the generated Markdown. It's available in English and Korean.
+The [picker](https://github-readme-aquarium.sehyeoncho.workers.dev/pick?lang=en) makes this easy: enter your username, select fish from your collection and copy the generated Markdown. It can generate the collection card too. It's available in English and Korean.
 
 ## <img src="docs/icons/sec_tank.png" width="24" align="absmiddle" alt=""> Tank and water
 

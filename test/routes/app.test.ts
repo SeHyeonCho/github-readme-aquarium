@@ -216,6 +216,18 @@ describe('routes', () => {
     expect(html).toContain('2월 4일~10일에 한 번만 활동하면 들어옵니다.');
     expect(html.split('class="fest"')[1].split('</section>')[0]).not.toContain(FISH_NAME.ko.get('pouch-puffer')!);   // a surprise until it's in
   });
+  it('pick: the README line can be the tank or the collection, and follow GitHub dark mode', async () => {
+    for (const lang of ['ko', 'en'] as const) {
+      const html = await (await get(deps(), `/pick?username=sehyeon&lang=${lang}`)).text();
+      for (const v of ['name="what" value="aquarium" checked', 'name="what" value="collection"', 'name="dark" value="" checked', 'name="dark" value="on"']) expect(html).toContain(v);
+      expect(html).toContain(`data-dark="${TEXT[lang].darkHint}"`);
+      for (const k of ['mdAlt', 'mdDexAlt'] as const) expect(TEXT[lang][k]).not.toMatch(/["<>[\]]/);   // they go into alt="" and ![]
+    }
+    expect(PICK_JS).toContain('<source media="(prefers-color-scheme: dark)" srcset="');
+    expect(PICK_JS).toContain("url(origin, what, 'night')");
+    expect(PICK_JS).toContain("if (pins.length && tank) p.set('pin'");      // /collection takes only tz, theme and scale
+    expect(PICK_JS).not.toMatch(/picture>\n/);                              // line breaks are written as \\n inside the script's strings
+  });
   it('pick: lucky fish show their lucky colours', async () => {
     const html = await (await get(deps(), '/pick?username=sehyeon')).text();
     const owned = computeState(PROFILES.student.snap, PROFILES.student.today).collection;
