@@ -50,6 +50,8 @@ npm test                 # engine, SVG, client and route tests
 npm run preview -- out/  # fixture pictures + CPU timing on the heaviest fixture
 ```
 
+GitHub Actions runs the type check and the tests on every push and pull request (`.github/workflows/test.yml`). It doesn't hold back a deploy: Cloudflare Workers Builds deploys `main` on its own.
+
 If an engine change moves a golden file, that is a rule change for every existing user: bump `RULES_VERSION` in `src/content/rules.ts` on purpose, or fix the change.
 
 ## Adding a species
