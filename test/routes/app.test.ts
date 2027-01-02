@@ -1,7 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { createApp } from '../../src/app';
 import { GitHubError } from '../../src/github/client';
-import { PROFILES } from '../fixtures/snapshots';
+import { PROFILES, synth } from '../fixtures/snapshots';
+import { dayNum, ymdOf } from '../../src/lib/date';
 import { reuseSnapshots, type Deps } from '../../src/routes/common';
 import { computeState } from '../../src/engine/state';
 import { FISH_SLOTS } from '../../src/content/thresholds';
@@ -193,6 +194,27 @@ describe('routes', () => {
       expect(cell('0')).toContain(`<b>${s.buddy.name}</b>`);
       expect(cell('0')).toContain(`♥ ${TEXT[lang].buddy}`);
     }
+  });
+  it('pick: the next holiday fish is announced 60 days ahead, counted down, and marked once it is in', async () => {
+    const at = async (day: string, active: string[] = [], lang = 'ko') => {
+      const start = '2026-12-01', n = dayNum(day) - dayNum(start) + 1;
+      const base = synth({ id: 7, login: 'a', createdAt: start, start, today: day, total: 0, activeRate: 0 });
+      const snap = { ...base, days: { start, counts: Array.from({ length: n }, (_, i) => (active.includes(ymdOf(dayNum(start) + i)) ? 1 : 0)) } };
+      const html = await (await get(deps({ getSnapshot: async () => snap, now: () => Date.parse(`${day}T12:00:00Z`) }), `/pick?username=a&lang=${lang}`)).text();
+      return [...html.matchAll(/<section class="fest"[^>]*data-s="(\w+)" data-from="([^"]+)"[^>]*?( hidden)?>.*?<span class="dday">([^<]+)<\/span>/g)].filter((m) => !m[3]).map((m) => `${m[1]} ${m[2]} ${m[4]}`);
+    };
+    expect(await at('2027-01-02')).toEqual(['before 2027-02-04 33일 뒤']);
+    expect(await at('2027-01-02', [], 'en')).toEqual(['before 2027-02-04 In 33 days']);
+    expect(await at('2027-02-03')).toEqual(['before 2027-02-04 내일부터']);
+    expect(await at('2027-02-04')).toEqual(['on 2027-02-04 6일 남음']);
+    expect(await at('2027-02-10')).toEqual(['on 2027-02-04 오늘까지']);
+    expect(await at('2027-02-05', ['2027-02-05'])).toEqual(['got 2027-02-04 받음']);
+    expect(await at('2027-02-11')).toEqual([]);                                         // Christmas is still far away
+    expect(await at('2027-10-19')).toEqual(['before 2027-12-18 60일 뒤']);
+    expect(await at('2027-12-26')).toEqual([]);                                         // no round written for 2028 yet
+    const html = await (await get(deps({ now: () => Date.parse('2027-01-02T12:00:00Z') }), '/pick?username=sehyeon')).text();
+    expect(html).toContain('2월 4일~10일에 한 번만 활동하면 들어옵니다.');
+    expect(html.split('class="fest"')[1].split('</section>')[0]).not.toContain(FISH_NAME.ko.get('pouch-puffer')!);   // a surprise until it's in
   });
   it('pick: lucky fish show their lucky colours', async () => {
     const html = await (await get(deps(), '/pick?username=sehyeon')).text();

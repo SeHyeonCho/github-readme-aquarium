@@ -60,7 +60,7 @@ Append it at the end of the list (`SPECIES_ADDED` in the art source's `tank3/add
 
 ## Adding a holiday fish
 
-Add a round to `EVENTS` (`src/content/events.ts`) before its first day, with the year, the dates and the fish. Lunar holidays move, so every round has its own dates. Append the fish to `EVENT_FISH_ORDER` and, in the art source, to `EVENT_ADDED` (`tank3/additions.py`) in the same order; the last value there is how many seconds its four swim frames take. Never touch a round whose window has started: people already have that fish. Rounds so far end with Christmas 2027 and Seollal 2027; a year without a round gives no fish.
+Add a round to `EVENTS` (`src/content/events.ts`) before its first day, with the year, the dates and the fish. Lunar holidays move, so every round has its own dates. Append the fish to `EVENT_FISH_ORDER` and, in the art source, to `EVENT_ADDED` (`tank3/additions.py`) in the same order; the last value there is how many seconds its four swim frames take. Never touch a round whose window has started: people already have that fish. Rounds so far end with Christmas 2027 and Seollal 2027; a year without a round gives no fish. `/pick` announces the next round 60 days ahead (`holidayNotice` in `src/pick/page.ts`), so a round that is written early is also announced early.
 
 ## Seasons
 

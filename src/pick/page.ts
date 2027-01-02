@@ -7,9 +7,10 @@ import { buddyLuckyLook } from '../render/fish';
 import { sha256 } from '../lib/sha256';
 import { TEXT, fill, type Lang } from './i18n';
 import { COUNTING, SECRET_FISH } from '../content/achievements';
-import { EVENT_EMOJI } from '../content/events';
+import { EVENTS, EVENT_EMOJI } from '../content/events';
 import { FISH_NAME } from '../content/names';
 import { commas } from '../render/aquarium';
+import { dayNum, parts } from '../lib/date';
 import type { AquariumState } from '../engine/state';
 import type { AchievementProgress } from '../engine/achievements';
 
@@ -58,6 +59,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .slot.auto{border-style:dotted;color:#3e5a72;font-size:12px}.slot.on{background:#fff;border:2px solid #17324a}.slot.wide{grid-column:span 3}
 .slot .ord{position:absolute;left:6px;top:3px;font-size:12px;font-weight:800}.slot .lab{position:absolute;left:2px;right:2px;bottom:3px;height:28px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:11px;font-weight:600;line-height:13px;word-break:keep-all;color:#46607a}.slot.on .art{margin-bottom:12px}
 .slot .x{position:absolute;right:3px;top:3px;width:26px;height:26px;border-radius:7px;border:0;background:#e3eef4;font-size:14px;font-weight:800;line-height:1;padding:0}
+.fest{display:flex;align-items:center;gap:12px;margin:0 0 18px;background:#fff;border:2px solid #c9dae5;border-radius:14px;padding:10px 16px;word-break:keep-all}.fest[hidden]{display:none}
+.fest .bowl{width:68px;height:54px}.fest .what{min-width:0}.fest b{display:block;line-height:1.35}.fest .what span{display:block;font-size:14px;line-height:1.45;color:#46607a}
+.fest .dday{flex:none;margin-left:auto;border-radius:999px;padding:4px 12px;font-size:14px;font-weight:700;background:#e3eef4}.fest[data-s=on]{border-color:#f07f1f}.fest[data-s=on] .dday{background:#f07f1f;color:#17324a}
+.fest [data-v]{display:none}.fest[data-s=before] [data-v=before],.fest[data-s=on] [data-v=on],.fest[data-s=got] [data-v=got]{display:block}
 .sand{height:10px;margin-top:12px;border-radius:6px;background:#e9d8a6}
 .hint{font-size:13px;color:#46607a;margin:8px 0 0}.msg{margin:6px 0 0;font-weight:700;color:#8a4a00;min-height:1.2em;font-size:14px}
 .row{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:22px;margin-top:22px;align-items:start}
@@ -102,12 +107,12 @@ textarea{width:100%;height:132px;resize:vertical;margin:10px 0;background:#17324
 .dock span.say{display:none}.dock.note span.say{display:block;flex-basis:100%;text-align:center;white-space:pre-line;word-break:keep-all;text-wrap:balance;font-size:14px;line-height:1.45;color:#ffc48a}
 @media (max-width:900px){main{padding-bottom:96px}.dock{display:flex;left:50%}}main:has(.dock.note){padding-bottom:120px}
 @media (prefers-color-scheme:dark){.err{background:#3a1c1c;border-color:#7a3a36;color:#ffd7d2}.dock{background:#e3eef5;color:#0f1b26;box-shadow:none}.dock.note span.say{color:#8a4a00}
-body{background:#0f1b26;color:#e3eef5}a{color:#8cc4ea}.top .sub,.top .intro,.hint,.meta,.dex-head span,.slot .lab,.copyrow span,.empty,.num,.goal .note{color:#a9bfcf}
+body{background:#0f1b26;color:#e3eef5}a{color:#8cc4ea}.top .sub,.top .intro,.hint,.meta,.dex-head span,.slot .lab,.copyrow span,.empty,.num,.goal .note,.fest .what span{color:#a9bfcf}
 .bowl{background:#12283a;border-color:#6f93ad}.bowl::after{background:#8a7544}.lv{background:#2c6a8f}.lv::before{background:repeating-linear-gradient(90deg,#2c6a8f 0 9px,transparent 9px 18px)}.bowl .shade{filter:brightness(0) invert(1);opacity:.5}.bowl .q,.num strong{color:#e3eef5}.done{border-color:#2c4254}
 form.user input,.btn,.chip,.big,.seg span{background:#162430;border-color:#3b5568;color:#e3eef5}.btn.go{background:#e3eef5;border-color:#e3eef5;color:#0f1b26}
 .tank{background:#12324a;border-color:#6f93ad}.slot{background:rgba(255,255,255,.05);border-color:#4d6d85}.slot.auto{color:#9db7c9}.slot.on{background:#1d3040;border-color:#cfe3ef}
 .meta b{color:#e3eef5}.slot .x{background:#2a4053}.tank-head .btn{background:#162430}.sand{background:#6b5a33}.msg{color:#ffc27a}
-.card{background:#162430;border-color:#2c4254}.df{background:#1b2c3a;border-color:#2c4254}.df .no{color:#a9bfcf}.df[aria-pressed=true]{background:#3a2716;border-color:#ff9d4a}.df .chk{background:#ff9d4a;color:#0f1b26}.big.stale{background:#ff9d4a;border-color:#ff9d4a;color:#0f1b26}.chip[aria-pressed=true],.seg input:checked+span{background:#e3eef5;border-color:#e3eef5;color:#0f1b26}
+.card,.fest{background:#162430;border-color:#2c4254}.fest .dday{background:#2a4053}.fest[data-s=on]{border-color:#ff9d4a}.fest[data-s=on] .dday{background:#ff9d4a;color:#0f1b26}.df{background:#1b2c3a;border-color:#2c4254}.df .no{color:#a9bfcf}.df[aria-pressed=true]{background:#3a2716;border-color:#ff9d4a}.df .chk{background:#ff9d4a;color:#0f1b26}.big.stale{background:#ff9d4a;border-color:#ff9d4a;color:#0f1b26}.chip[aria-pressed=true],.seg input:checked+span{background:#e3eef5;border-color:#e3eef5;color:#0f1b26}
 .seg,.seg label+label span,.seg.six label:nth-child(n) span{border-color:#3b5568}.lucky{color:#f0c64a}textarea{background:#0a141c}.pv{background:#12324a}}`;
 
 const ART_BY_ID = new Map(ART.map((s) => [s.id as string, s]));
@@ -148,6 +153,37 @@ export function achievementSection(list: AchievementProgress[], lang: Lang): str
     + (finished.length ? `<details class="done"><summary>${fill(T.achDone, { n: finished.length })}</summary><ul class="goals">${finished.join('')}</ul></details>` : '') + `</section>`;
 }
 
+const EVENT_ART = new Map(EVENT_FISH.map((s) => [s.id as string, s]));
+const FEST_AHEAD = 60;   // days before a holiday that /pick starts to announce it
+/** The next holiday fish, above the tank: when it comes, how long is left, and whether this year's is already in. The server
+ *  only knows the date in UTC, so the script goes over it again with the visitor's own date. That date can be a day ahead,
+ *  which is why the round after this one is in the page too. */
+export function holidayNotice(state: AquariumState, today: string, lang: Lang): string {
+  const T = TEXT[lang].fest, now = dayNum(today);
+  const day = (ymd: string, short = false) => {
+    const { m, d } = parts(dayNum(ymd));
+    return lang === 'ko' ? `${short ? '' : `${m}월 `}${d}일` : `${short ? '' : `${MONTHS[m - 1]} `}${d}`;
+  };
+  const rounds = EVENTS.flatMap((e) => e.rounds.map((r) => ({ ...r, h: e.name[lang] }))).filter((r) => dayNum(r.to) >= now - 1).sort((a, b) => (a.from < b.from ? -1 : 1)).slice(0, 2);
+  let shown = false;
+  return rounds.map((r) => {
+    const art = EVENT_ART.get(r.fish)!, got = state.collection.some((f) => f.id === r.fish);
+    const from = dayNum(r.from) - now, to = dayNum(r.to) - now;
+    const s = got ? 'got' : from > 0 ? 'before' : 'on';
+    const visible = !shown && to >= 0 && from <= FEST_AHEAD; if (to >= 0) shown = true;
+    const badge = s === 'got' ? T.have : s === 'before' ? (from === 1 ? T.in1 : fill(T.in, { n: from })) : to < 2 ? [T.left0, T.left1][Math.max(0, to)] : fill(T.left, { n: to });
+    const when = `${day(r.from)}${lang === 'ko' ? '~' : ' to '}${day(r.to, r.from.slice(0, 7) === r.to.slice(0, 7))}`;
+    const pic = (img: readonly [number, number, string], shade: boolean) => `<span class="spr${shade ? ' shade' : ''}" style="width:${img[0] * 2}px;height:${img[1] * 2}px;background-image:url(data:image/png;base64,${img[2]});background-size:auto ${img[1] * 2}px"></span>`;
+    const line = (v: string, title: string, text: string) => `<div data-v="${v}"><b>${title}</b><span>${text}</span></div>`;
+    const title = fill(T.title, { h: r.h });
+    return `<section class="fest" aria-label="${T.label}" data-s="${s}" data-from="${r.from}" data-to="${r.to}"${visible ? '' : ' hidden'}>`
+      + `<span class="bowl" aria-hidden="true"><span class="lv" style="height:${got ? 51 : 24}px"></span>${pic(got ? [art.dex[0], art.dex[1], art.dex[2]] : [art.dex[0], art.dex[1], art.dexSil.day], !got)}</span>`
+      + `<div class="what">${got ? line('got', FISH_NAME[lang].get(r.fish)!, fill(T.got, { h: r.h })) : line('before', title, fill(T.before, { when })) + line('on', title, fill(T.on, { to: day(r.to) }))}</div>`
+      + `<span class="dday">${badge}</span></section>`;
+  }).join('');
+}
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
 /** Link preview tags (Open Graph + Twitter card), so a pasted /pick link shows the picture and a short line.
  *  og:url leaves the username out: the preview is the same page for everyone. */
 function metaTags(lang: Lang, origin: string): string {
@@ -165,7 +201,7 @@ function metaTags(lang: Lang, origin: string): string {
     + `<link rel="alternate" hreflang="ko" href="${o}/pick"><link rel="alternate" hreflang="en" href="${o}/pick?lang=en">`;
 }
 
-export function renderPickPage(opts: { lang: Lang; origin: string; login: string | null; typed?: string; state: AquariumState | null; progress?: AchievementProgress[]; error: 'notFound' | 'outage' | null }): string {
+export function renderPickPage(opts: { lang: Lang; origin: string; login: string | null; typed?: string; state: AquariumState | null; today?: string; progress?: AchievementProgress[]; error: 'notFound' | 'outage' | null }): string {
   const T = TEXT[opts.lang];
   const other = opts.lang === 'ko' ? 'en' : 'ko';
   const loginAttr = opts.login ? esc(opts.login) : '';
@@ -206,6 +242,7 @@ export function renderPickPage(opts: { lang: Lang; origin: string; login: string
     const autoSlots = Array.from({ length: slots }, () => `<li class="slot auto">${T.auto}</li>`).join('');
     const seg = (name: string, legend: string, items: [string, string][], cls = '') => `<fieldset><legend>${legend}</legend><div class="seg${cls}">`
       + items.map(([v, t], i) => `<label><input type="radio" name="${name}" value="${v}"${i === 0 ? ' checked' : ''}><span>${t}</span></label>`).join('') + `</div></fieldset>`;
+    if (opts.today) body += holidayNotice(state, opts.today, opts.lang);
     body += `<section class="tank" id="tank" aria-labelledby="tank-h"><div class="tank-head"><h2 id="tank-h">${T.tank}</h2>`
       + `<span class="cnt" id="count" aria-live="polite">${fill(T.count, { used: 0, n: slots })}</span><button type="button" class="btn" id="clear">${T.clear}</button></div>`
       + `<ol class="slots" id="slots" style="--n:${slots}">${autoSlots}</ol><div class="sand"></div>`
@@ -230,7 +267,7 @@ export function renderPickPage(opts: { lang: Lang; origin: string; login: string
       + `<a class="dock" id="dock" href="#tank"><span class="say" id="docksay" aria-hidden="true"></span>${T.tank} <span id="dockn">${fill(T.count, { used: 0, n: slots })}</span></a>`;
   }
   const data = loaded
-    ? ` data-origin="${esc(opts.origin)}" data-login="${loginAttr}" data-slots="${slots}" data-lang="${opts.lang}" data-t="${esc(JSON.stringify({ count: T.count, auto: T.auto, remove: T.remove, full: T.full, noRoom: T.noRoom, copied: T.copied, copyFail: T.copyFail, mdAlt: T.mdAlt }))}"`
+    ? ` data-origin="${esc(opts.origin)}" data-login="${loginAttr}" data-slots="${slots}" data-lang="${opts.lang}" data-t="${esc(JSON.stringify({ count: T.count, auto: T.auto, remove: T.remove, full: T.full, noRoom: T.noRoom, copied: T.copied, copyFail: T.copyFail, mdAlt: T.mdAlt, fest: T.fest }))}"`
     : '';
   return `<!doctype html><html lang="${opts.lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">`
     + `<title>${T.title}</title>${metaTags(opts.lang, opts.origin)}<style>${CSS}</style></head><body><main${data}>${body}</main>`
@@ -319,6 +356,16 @@ export const PICK_JS = `(() => {
   $('copy').addEventListener('click', async () => {
     try { await navigator.clipboard.writeText($('md').value); $('copymsg').textContent = T.copied; }
     catch { $('md').select(); $('copymsg').textContent = T.copyFail; }
+  });
+  // The holiday notice, by the date on this device. The server wrote it for the date in UTC.
+  const d = new Date(), today = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()), days = (s) => Math.round((Date.parse(s) - today) / 864e5);
+  let next = true;
+  document.querySelectorAll('.fest').forEach((f) => {
+    const from = days(f.dataset.from), to = days(f.dataset.to), F = T.fest;
+    f.hidden = !next || to < 0 || from > ${FEST_AHEAD}; if (to >= 0) next = false;
+    if (f.dataset.s === 'got') return;
+    f.dataset.s = from > 0 ? 'before' : 'on';
+    f.querySelector('.dday').textContent = from > 0 ? (from === 1 ? F.in1 : fill(F.in, { n: from })) : to < 2 ? (to > 0 ? F.left1 : F.left0) : fill(F.left, { n: to });
   });
   if ($('tzhint')) $('tzhint').textContent = fill($('tzhint').dataset.t, { tz: tz || 'UTC' });
   shown = url(''); $('preview').src = shown;

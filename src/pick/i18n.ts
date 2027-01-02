@@ -37,6 +37,10 @@ export const TEXT = {
     achAll: '모든 업적을 달성했습니다.',
     achDone: '달성한 업적 {n}개', achOn: '{date} 달성', achIn: '{year}년 달성', achTimes: '{date} 처음 달성, 모두 {n}번',
     secret: '비밀 업적', secretHint: '이름과 조건은 달성하면 보입니다',
+    fest: {
+      label: '기념일 물고기', title: '{h} 물고기', before: '{when}에 한 번만 활동하면 들어옵니다.', on: '{to}까지 한 번만 활동하면 들어옵니다.', got: '올해 {h} 물고기를 받았습니다.',
+      in: '{n}일 뒤', in1: '내일부터', left: '{n}일 남음', left1: '내일까지', left0: '오늘까지', have: '받음',
+    },
     unit: { day: '일', week: '주', time: '번', item: '개', place: '곳' },
     note: {
       streak: '지금 연속 기록', weeks: '지금 이어지는 기록', dayBest: '가장 많이 활동한 하루', weekBest: '가장 많이 활동한 한 주',
@@ -81,6 +85,10 @@ export const TEXT = {
     achAll: 'You unlocked every achievement.',
     achDone: '{n} unlocked', achOn: 'Unlocked {date}', achIn: 'Unlocked in {year}', achTimes: 'First unlocked {date}, {n} times so far',
     secret: 'Hidden achievements', secretHint: 'Revealed when you unlock them',
+    fest: {
+      label: 'Holiday fish', title: '{h}', before: "Contribute once from {when} to get this year's fish.", on: "Contribute once by {to} to get this year's fish.", got: "You got this year's fish for {h}.",
+      in: 'In {n} days', in1: 'Starts tomorrow', left: '{n} days left', left1: 'Ends tomorrow', left0: 'Last day', have: 'Collected',
+    },
     unit: { day: '', week: '', time: '', item: '', place: '' },
     note: {
       streak: 'Your current streak', weeks: 'Weeks in a row right now', dayBest: 'Your best day', weekBest: 'Your best week',

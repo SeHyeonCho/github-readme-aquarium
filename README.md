@@ -67,7 +67,8 @@ GitHub 테마에 맞춰 낮·밤 어항을 바꾸려면 `<picture>`로 감쌉니
 | 설날 | 설날 3일 전부터 3일 뒤까지 (2027년은 2월 4일~10일) | 해마다 다른 물고기 |
 | 크리스마스 | 12월 18일~25일 | 해마다 다른 물고기 |
 
-기념일은 앞으로 더 늘어날 예정입니다.
+기념일은 앞으로 더 늘어날 예정입니다.\
+다가오는 기념일은 60일 전부터 [고르기 페이지](https://github-readme-aquarium.sehyeoncho.workers.dev/pick)에 나옵니다.
 
 ## <img src="docs/icons/sec_book.png" width="24" align="absmiddle" alt=""> 도감과 골라 넣기
 

@@ -18,7 +18,7 @@ export async function pickRoute(url: URL, query: (k: string) => string | undefin
     return html(renderPickPage({ lang, origin: url.origin, login: l.q.login, typed: raw.slice(0, 100), state: null, error: l.kind }), l.kind === 'notFound' ? CACHE.pick : CACHE.outage);
   }
   log({ route: 'pick', login: l.q.login, result: 'ok', ghMs: l.stats.ghMs, ghRemaining: l.stats.ghRemaining });
-  return html(renderPickPage({ lang, origin: url.origin, login: l.q.login, state: l.state, progress: achievementProgress(buildCalendar(l.snap, l.today), l.snap, l.state.collection), error: null }), CACHE.pick);
+  return html(renderPickPage({ lang, origin: url.origin, login: l.q.login, state: l.state, today: l.today, progress: achievementProgress(buildCalendar(l.snap, l.today), l.snap, l.state.collection), error: null }), CACHE.pick);
 }
 /** The page asks for /pick.js?v=<hash of the script>, so a new page never runs a script the browser kept from an older one.
  *  Only the matching version may be cached; any other request gets the current script without keeping it. */

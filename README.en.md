@@ -64,7 +64,7 @@ Which fish you get is deterministic. It comes from your GitHub user ID and the f
 | Seollal (Korean New Year) | 3 days before to 3 days after (February 4–10 in 2027) | A new fish every year |
 | Christmas | December 18–25 | A new fish every year |
 
-More holidays are on the way.
+More holidays are on the way. The [picker](https://github-readme-aquarium.sehyeoncho.workers.dev/pick?lang=en) counts down to the next one, starting 60 days ahead.
 
 ## <img src="docs/icons/sec_book.png" width="24" align="absmiddle" alt=""> Collection and pinning
 
