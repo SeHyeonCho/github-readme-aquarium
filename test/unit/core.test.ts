@@ -10,6 +10,8 @@ import { ramp, blend } from '../../src/render/colour';
 import { parsePins, parseQuery, readLogin, resolveSeason, resolveTheme } from '../../src/params/parse';
 import { isSouthern, seasonOf } from '../../src/engine/season';
 import { LOGIN_RE } from '../../src/github/client';
+import { FISH_NAME } from '../../src/content/names';
+import { EVENT_FISH_ORDER } from '../../src/content/events';
 
 describe('sha256', () => {
   it('matches node:crypto', () => {
@@ -34,6 +36,17 @@ describe('content that must never move', () => {
     for (const s of SPECIES.slice(49)) if (s.rar <= 2) expect(s.addedOn ?? `${s.id} is missing in ADDED_ON`).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     for (const s of SPECIES.slice(0, 49)) expect(s.addedOn).toBe(undefined);
     for (const id of Object.keys(ADDED_ON)) expect(SPECIES.some((s) => s.id === id)).toBe(true);
+  });
+  it('every fish has a Korean and an English name, and the README calls it the same', () => {
+    const ids = [...SPECIES.map((s) => s.id), ...EVENT_FISH_ORDER];
+    for (const lang of ['ko', 'en'] as const) {
+      expect([...FISH_NAME[lang].keys()].sort()).toEqual([...ids].sort());
+      expect(new Set(FISH_NAME[lang].values()).size).toBe(ids.length);
+      const readme = readFileSync(lang === 'ko' ? 'README.md' : 'README.en.md', 'utf8');
+      const shown = [...readme.matchAll(/docs\/fish\/(\d\d)(?:_shadow)?\.\w+" alt="[^"]*"><br><b>([^<]+)<\/b>/g)];
+      expect(shown.length).toBe(22);
+      for (const [, no, name] of shown) expect(`${no} ${name}`).toBe(`${no} ${FISH_NAME[lang].get(SPECIES[Number(no) - 1].id)}`);
+    }
   });
   it('result rules are pinned to RULES_VERSION', () => {
     expect(RULES_VERSION).toBe('2');

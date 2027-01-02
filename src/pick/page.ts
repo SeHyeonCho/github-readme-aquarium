@@ -8,11 +8,12 @@ import { sha256 } from '../lib/sha256';
 import { TEXT, fill, type Lang } from './i18n';
 import { COUNTING, SECRET_FISH } from '../content/achievements';
 import { EVENT_EMOJI } from '../content/events';
+import { FISH_NAME } from '../content/names';
 import { commas } from '../render/aquarium';
 import type { AquariumState } from '../engine/state';
 import type { AchievementProgress } from '../engine/achievements';
 
-export interface PickCell { ref: string; img: [number, number, string]; rar: number; count: number; lucky: number; kind: 'buddy' | 'gacha' | 'achievement' | 'event'; emoji?: string }
+export interface PickCell { id: string; ref: string; img: [number, number, string]; rar: number; count: number; lucky: number; kind: 'buddy' | 'gacha' | 'achievement' | 'event'; emoji?: string }
 const ICON = new Map<string, readonly [number, number, string]>([...ART.map((s) => [s.id as string, s.icon] as const), ...EVENT_FISH.map((s) => [s.id as string, s.icon] as const)]);
 /** Lucky fish show in their lucky colours, as in the tank and the collection card. */
 const LUCKY_ICON = new Map<string, readonly [number, number, string]>(ART.map((s) => [s.id as string, s.dexLucky] as const));
@@ -21,7 +22,7 @@ export function pickCells(state: AquariumState): PickCell[] {
   const b = state.buddy;
   const [w, h] = b.stage === 'fry' ? BUDDY.fryWH : b.stage === 'young' ? BUDDY.youngWH : BUDDY.adultWH;
   const strip = b.stage === 'fry' ? BUDDY.fry[b.pair] : (BUDDY[b.stage] as Record<string, string>)[b.stage === 'adult' && b.lucky > 0 ? buddyLuckyLook(b.look) : b.look];
-  const cells: PickCell[] = [{ ref: '0', img: [w, h, strip], rar: 1, count: 1, lucky: b.lucky, kind: 'buddy' }];
+  const cells: PickCell[] = [{ id: 'buddy', ref: '0', img: [w, h, strip], rar: 1, count: 1, lucky: b.lucky, kind: 'buddy' }];
   const rows = [...state.collection].sort((a, c) => {
     const ka = a.ref.startsWith('H') ? 1000 + Number(a.ref.slice(1)) : Number(a.ref);
     const kc = c.ref.startsWith('H') ? 1000 + Number(c.ref.slice(1)) : Number(c.ref);
@@ -29,7 +30,7 @@ export function pickCells(state: AquariumState): PickCell[] {
   });
   for (const f of rows) {
     const ic = (f.lucky > 0 ? LUCKY_ICON.get(f.id) : undefined) ?? ICON.get(f.id);
-    if (ic) cells.push({ ref: f.ref, img: [ic[0], ic[1], ic[2]], rar: f.rar, count: f.count, lucky: f.lucky, kind: f.kind, emoji: EVENT_EMOJI.get(f.id) });
+    if (ic) cells.push({ id: f.id, ref: f.ref, img: [ic[0], ic[1], ic[2]], rar: f.rar, count: f.count, lucky: f.lucky, kind: f.kind, emoji: EVENT_EMOJI.get(f.id) });
   }
   return cells;
 }
@@ -53,9 +54,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .cnt{font-weight:800;font-size:17px}.tank-head .btn{margin-left:auto;min-height:36px;padding:0 12px;font-size:14px;background:rgba(255,255,255,.7)}
 .slots{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:8px}
 @media (min-width:900px){.slots{grid-template-columns:repeat(var(--n),minmax(0,1fr))}}
-.slot{position:relative;height:88px;border-radius:10px;background:rgba(255,255,255,.55);border:2px dashed #7fa3bb;display:flex;align-items:center;justify-content:center}
+.slot{position:relative;height:92px;border-radius:10px;background:rgba(255,255,255,.55);border:2px dashed #7fa3bb;display:flex;align-items:center;justify-content:center}
 .slot.auto{border-style:dotted;color:#3e5a72;font-size:12px}.slot.on{background:#fff;border:2px solid #17324a}.slot.wide{grid-column:span 3}
-.slot .ord{position:absolute;left:6px;top:3px;font-size:12px;font-weight:800}.slot .lab{position:absolute;bottom:3px;font-size:11px;color:#46607a}
+.slot .ord{position:absolute;left:6px;top:3px;font-size:12px;font-weight:800}.slot .lab{position:absolute;left:2px;right:2px;bottom:3px;height:28px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:11px;font-weight:600;line-height:13px;word-break:keep-all;color:#46607a}.slot.on .art{margin-bottom:12px}
 .slot .x{position:absolute;right:3px;top:3px;width:26px;height:26px;border-radius:7px;border:0;background:#e3eef4;font-size:14px;font-weight:800;line-height:1;padding:0}
 .sand{height:10px;margin-top:12px;border-radius:6px;background:#e9d8a6}
 .hint{font-size:13px;color:#46607a;margin:8px 0 0}.msg{margin:6px 0 0;font-weight:700;color:#8a4a00;min-height:1.2em;font-size:14px}
@@ -67,13 +68,13 @@ button{font:inherit;color:inherit;cursor:pointer}
 .chip{font-size:14px;font-weight:600;border:2px solid #c9dae5;background:#fff;border-radius:999px;padding:4px 14px;min-height:36px}
 .chip[aria-pressed=true]{background:#17324a;border-color:#17324a;color:#fff}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
-.df{position:relative;min-width:0;background:#f6fafc;border:2px solid #d6e3eb;border-radius:10px;min-height:104px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:22px 4px 6px}
+.df{position:relative;min-width:0;background:#f6fafc;border:2px solid #d6e3eb;border-radius:10px;min-height:104px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:22px 4px 6px}
 .df:hover{border-color:#9db4c4}.df[hidden]{display:none}
 .df .no{position:absolute;left:7px;top:4px;font-size:12px;font-weight:700;color:#46607a}
 .df .chk{position:absolute;right:4px;top:4px;display:none;height:20px;min-width:20px;padding:0 6px;border-radius:10px;background:#17324a;color:#fff;font-size:11px;font-weight:800;line-height:20px}
 .df[aria-pressed=true]{border:3px solid #dd6a00;background:#fff1e0;padding:21px 3px 5px}.df[aria-pressed=true] .no{left:6px;top:3px}.df[aria-pressed=true] .chk{display:block;right:3px;top:3px}
 .art{height:40px;display:flex;align-items:center;justify-content:center}.spr{display:block;image-rendering:pixelated;background-repeat:no-repeat}
-.meta{display:flex;flex-direction:column;align-items:center;max-width:100%;font-size:12px;line-height:1.35;color:#46607a}.meta>span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lucky{color:#8a6500;font-weight:700}
+.meta{flex:1;width:100%;display:flex;flex-wrap:wrap;justify-content:center;align-content:space-between;gap:1px 5px;font-size:12px;line-height:1.35;color:#46607a}.meta>span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.meta b{flex-basis:100%;text-align:center;line-height:1.25;word-break:keep-all;color:#17324a}.lucky{color:#8a6500;font-weight:700}
 .side{display:grid;gap:14px}
 .big{width:100%;font-weight:800;font-size:16px;border-radius:12px;min-height:52px;border:2px solid #9db4c4;background:#fff;margin-top:12px}.big.stale{border-color:#f07f1f;background:#f07f1f;color:#17324a}
 .pv{display:block;width:100%;height:auto;border-radius:8px;margin-top:12px;image-rendering:pixelated;background:#cfe9f4}
@@ -105,7 +106,7 @@ body{background:#0f1b26;color:#e3eef5}a{color:#8cc4ea}.top .sub,.top .intro,.hin
 .bowl{background:#12283a;border-color:#6f93ad}.bowl::after{background:#8a7544}.lv{background:#2c6a8f}.lv::before{background:repeating-linear-gradient(90deg,#2c6a8f 0 9px,transparent 9px 18px)}.bowl .shade{filter:brightness(0) invert(1);opacity:.5}.bowl .q,.num strong{color:#e3eef5}.done{border-color:#2c4254}
 form.user input,.btn,.chip,.big,.seg span{background:#162430;border-color:#3b5568;color:#e3eef5}.btn.go{background:#e3eef5;border-color:#e3eef5;color:#0f1b26}
 .tank{background:#12324a;border-color:#6f93ad}.slot{background:rgba(255,255,255,.05);border-color:#4d6d85}.slot.auto{color:#9db7c9}.slot.on{background:#1d3040;border-color:#cfe3ef}
-.slot .x{background:#2a4053}.tank-head .btn{background:#162430}.sand{background:#6b5a33}.msg{color:#ffc27a}
+.meta b{color:#e3eef5}.slot .x{background:#2a4053}.tank-head .btn{background:#162430}.sand{background:#6b5a33}.msg{color:#ffc27a}
 .card{background:#162430;border-color:#2c4254}.df{background:#1b2c3a;border-color:#2c4254}.df .no{color:#a9bfcf}.df[aria-pressed=true]{background:#3a2716;border-color:#ff9d4a}.df .chk{background:#ff9d4a;color:#0f1b26}.big.stale{background:#ff9d4a;border-color:#ff9d4a;color:#0f1b26}.chip[aria-pressed=true],.seg input:checked+span{background:#e3eef5;border-color:#e3eef5;color:#0f1b26}
 .seg,.seg label+label span,.seg.six label:nth-child(n) span{border-color:#3b5568}.lucky{color:#f0c64a}textarea{background:#0a141c}.pv{background:#12324a}}`;
 
@@ -189,12 +190,13 @@ export function renderPickPage(opts: { lang: Lang; origin: string; login: string
     const dex = cells.map((c) => {
       const [w, h, b64] = c.img;
       const k = Math.max(1, Math.min(3, Math.floor(Math.min(76 / w, 36 / h))));
-      const label = c.kind === 'buddy' ? `${T.buddy} ${esc(state.buddy.name)}` : `#${c.ref}`;
+      const name = esc(c.kind === 'buddy' ? state.buddy.name : FISH_NAME[opts.lang].get(c.id) ?? `#${c.ref}`);
       const rarity = c.kind === 'buddy' ? `♥ ${T.buddy}` : `${c.kind === 'achievement' ? '🏆' : ''}${star(c.rar, c.emoji)}`;
-      const title = c.kind === 'buddy' ? label : c.kind === 'achievement' ? `#${c.ref} ${T.trophy}` : c.kind === 'event' ? `#${c.ref} ${T.event}` : `#${c.ref}`;
-      return `<button type="button" class="df" aria-pressed="false" data-ref="${c.ref}" data-cost="${c.rar === 4 ? 3 : 1}" data-g="${group(c)}" data-lucky="${c.lucky}" data-label="${c.kind === 'buddy' ? T.buddy : '#' + c.ref}" title="${title}" aria-label="${title}, ${rarity} ×${c.count}${c.lucky ? `, ✦${c.lucky}` : ''}">`
+      const what = c.kind === 'buddy' ? T.buddy : c.kind === 'achievement' ? T.trophy : c.kind === 'event' ? T.event : '';
+      const title = `#${c.ref} ${name}${what ? ` (${what})` : ''}`;
+      return `<button type="button" class="df" aria-pressed="false" data-ref="${c.ref}" data-cost="${c.rar === 4 ? 3 : 1}" data-g="${group(c)}" data-lucky="${c.lucky}" data-label="${name}" title="${title}" aria-label="${title}, ${rarity} ×${c.count}${c.lucky ? `, ✦${c.lucky}` : ''}">`
         + `<span class="no">#${c.ref}</span><span class="chk" aria-hidden="true"></span><span class="art"><span class="spr" style="width:${w * k}px;height:${h * k}px;background-image:url(data:image/png;base64,${b64});background-size:auto ${h * k}px"></span></span>`
-        + `<span class="meta"><span>${rarity}</span><span>×${c.count}${c.lucky ? ` <span class="lucky">✦${c.lucky}</span>` : ''}</span></span></button>`;
+        + `<span class="meta"><b>${name}</b><span>${rarity}</span><span>×${c.count}${c.lucky ? ` <span class="lucky">✦${c.lucky}</span>` : ''}</span></span></button>`;
     }).join('');
     const counts = { r1: 0, r2: 0, special: 0, lucky: 0 };
     for (const c of cells) { const g = group(c); if (g in counts) counts[g as 'r1']++; if (c.lucky) counts.lucky++; }

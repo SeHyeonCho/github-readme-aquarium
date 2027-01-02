@@ -56,7 +56,7 @@ If an engine change moves a golden file, that is a rule change for every existin
 
 ## Adding a species
 
-Append it at the end of the list (`SPECIES_ADDED` in the art source's `tank3/additions.py`, then `npm run assets`). A new ★ or ★★ species also needs the day it goes live in `ADDED_ON` (`src/content/species.ts`): pulls up to and including that day keep choosing from the older species, so nobody loses a fish or a lucky level, and pulls after it can land on the new one. A test fails if the date is missing. ★★★ and Legendary species come from achievements and don't need one.
+Append it at the end of the list (`SPECIES_ADDED` in the art source's `tank3/additions.py`, then `npm run assets`). A new ★ or ★★ species also needs the day it goes live in `ADDED_ON` (`src/content/species.ts`): pulls up to and including that day keep choosing from the older species, so nobody loses a fish or a lucky level, and pulls after it can land on the new one. A test fails if the date is missing. ★★★ and Legendary species come from achievements and don't need one. The Korean name comes with the art; add the English one to `src/content/names.ts`, which `/pick` uses.
 
 ## Adding a holiday fish
 

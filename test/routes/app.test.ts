@@ -9,6 +9,7 @@ import { PICK_JS, PICK_JS_V } from '../../src/pick/page';
 import { TEXT, fill } from '../../src/pick/i18n';
 import { ACHIEVEMENTS } from '../../src/content/achievements';
 import { SPECIES as ART } from '../../src/assets/generated/species';
+import { FISH_NAME } from '../../src/content/names';
 
 const NOW = Date.parse('2026-12-17T03:00:00Z'); // 12:00 in Seoul
 function deps(over: Partial<Deps> = {}): Deps {
@@ -177,6 +178,21 @@ describe('routes', () => {
     }
     const all = await (await get(deps(), '/pick')).text();
     expect(all).not.toContain('class="card ach"');   // nothing to show before a username is in
+  });
+  it('pick: every fish shows its name in the page language, and the buddy its own', async () => {
+    const s = computeState(PROFILES.student.snap, PROFILES.student.today);
+    for (const lang of ['ko', 'en'] as const) {
+      const html = await (await get(deps(), `/pick?username=sehyeon&lang=${lang}`)).text();
+      const cell = (ref: string) => html.split(`data-ref="${ref}"`)[1].split('</button>')[0];
+      for (const f of s.collection) {
+        const name = FISH_NAME[lang].get(f.id)!;
+        expect(cell(f.ref)).toContain(`<b>${name}</b>`);
+        expect(cell(f.ref)).toContain(`data-label="${name}"`);            // the tank space shows this
+        expect(cell(f.ref)).toContain(`aria-label="#${f.ref} ${name}`);
+      }
+      expect(cell('0')).toContain(`<b>${s.buddy.name}</b>`);
+      expect(cell('0')).toContain(`♥ ${TEXT[lang].buddy}`);
+    }
   });
   it('pick: lucky fish show their lucky colours', async () => {
     const html = await (await get(deps(), '/pick?username=sehyeon')).text();
